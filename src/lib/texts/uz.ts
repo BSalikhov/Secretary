@@ -58,12 +58,12 @@ export const uz: Texts = {
     leave: 'Qaysi odat yoki taşviş ortda qoladi?',
   },
 
-  add: 'Qöşiş', back: 'Orqaga', next: 'Keyingi', close: 'Yopiş', cancel: 'Bekor qiliş', undo: 'Qaytariş', home: 'Asosiy',
+  add: 'Qöşiş', back: 'Orqaga', next: 'Keyingi', close: 'Yopiş', cancel: 'Bekor qiliş', undo: 'Qaytariş', home: 'Asosiy', backToMenu: 'Menyuga qaytiş',
   when: 'Qaçon', none: 'Yöq', today: 'Bugun', settings: 'Sozlamalar', syncProblem: 'Sinxronlaşda muammo',
   servesGoal: 'Qaysi maqsad uçun', area: 'Hayot sohasi', noArea: 'Sohasiz', newGoalArea: 'Yangi maqsad sohasi',
   storageFull: 'Qurilmada joy qolmadi, şuning uçun yangi özgarişlar saqlanmayapti. Sozlamalarda nusxa saqlang, keyin joy böşating.',
 
-  planner: 'Rejalar', plan: 'Reja', review: 'Yakun', newButton: 'Yangi',
+  planner: 'Rejalar', plan: 'Reja', review: 'Yakun', goals: 'Maqsadlar', newButton: 'Yangi',
   nothingToday: 'Bugunga reja yöq', allDoneToday: 'Bugungi işlar bajarildi',
   openToday: (open, percent) => `Bugun ${open} ta vazifa qoldi, ${percent}% bajarildi`,
   openCount: n => `${n} ta vazifa qoldi`,

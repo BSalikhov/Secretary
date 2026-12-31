@@ -4,6 +4,7 @@ import { keyOf, label, relative, reviewYear } from '../lib/dates'
 import { t } from '../lib/i18n'
 import { noteText } from '../lib/items'
 import { records } from '../lib/store'
+import BackLink from './BackLink.vue'
 import { now } from './state'
 import Dial from './Dial.vue'
 import ItemList from './ItemList.vue'
@@ -19,7 +20,10 @@ const intention = computed(() => noteText(`intention:${now.value.getFullYear()}`
 <template>
   <main class="today">
     <header class="sky">
-      <h1>{{ label('day', today) }}</h1>
+      <div class="title">
+        <BackLink />
+        <h1>{{ label('day', today) }}</h1>
+      </div>
       <Dial />
       <WeekStrip :week="keyOf('week', now)" />
     </header>

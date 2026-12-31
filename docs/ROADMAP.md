@@ -15,7 +15,7 @@ Nothing is half finished. **Next: the prayer tracker** (suggested, not yet confi
 - [x] Optional description; full editing, including moving to any date
 - [x] Quick add, swipes, week strip, dark mode, laptop sidebar
 - [x] Backup file, daily server backups (30 kept), sync between devices
-- [x] Menu of apps as the main page
+- [x] Menu of apps as the main page; a back arrow leads to it, and the phone bar has Goals instead of Home
 - [x] Languages: English, Russian and Uzbek (the new Latin letters: ö, ğ, ş, ç), chosen in Settings
 - [x] Deploys to GitHub Pages (no sync) and Cloudflare (with sync)
 

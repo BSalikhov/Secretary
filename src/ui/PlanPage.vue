@@ -3,7 +3,9 @@ import { computed } from 'vue'
 import { keyOf, label, rangeOf, relative, shift, type Horizon } from '../lib/dates'
 import { t } from '../lib/i18n'
 import { noteText, setNote } from '../lib/items'
+import BackLink from './BackLink.vue'
 import { now } from './state'
+import Icon from './Icon.vue'
 import ItemList from './ItemList.vue'
 import TextBox from './TextBox.vue'
 import WeekStrip from './WeekStrip.vue'
@@ -26,20 +28,23 @@ const note = computed({
 
 <template>
   <main class="page">
+    <header class="period">
+      <BackLink />
+      <div class="heading">
+        <div>
+          <h1>{{ full }}</h1>
+          <p v-if="h !== 'later' && near !== full">{{ near }}</p>
+        </div>
+        <div v-if="h !== 'later'" class="pager">
+          <a :href="`#/plan/${h}/${shift(h, period, -1)}`" :aria-label="t.previousPeriod[h]"><Icon name="previous" /></a>
+          <a v-if="period !== current" :href="`#/plan/${h}`">{{ t.now }}</a>
+          <a :href="`#/plan/${h}/${shift(h, period, 1)}`" :aria-label="t.nextPeriod[h]"><Icon name="next" /></a>
+        </div>
+      </div>
+    </header>
     <nav class="tabs" :aria-label="t.periodLength">
       <a v-for="(name, x) in t.tabs" :key="x" :href="`#/plan/${x}`" :aria-current="x === h ? 'page' : undefined">{{ name }}</a>
     </nav>
-    <header class="period">
-      <div>
-        <h1>{{ full }}</h1>
-        <p v-if="h !== 'later' && near !== full">{{ near }}</p>
-      </div>
-      <div v-if="h !== 'later'" class="pager">
-        <a :href="`#/plan/${h}/${shift(h, period, -1)}`" :aria-label="t.previousPeriod[h]">{{ t.back }}</a>
-        <a v-if="period !== current" :href="`#/plan/${h}`">{{ t.now }}</a>
-        <a :href="`#/plan/${h}/${shift(h, period, 1)}`" :aria-label="t.nextPeriod[h]">{{ t.next }}</a>
-      </div>
-    </header>
     <p v-if="h === 'later'" class="lead">{{ t.laterLead }}</p>
     <WeekStrip v-if="h === 'week' || h === 'day'" :week="keyOf('week', rangeOf(h, period)[0])" :selected="h === 'day' ? period : undefined" />
     <ItemList :key="`${h}:${period}`" :horizon="h" :period="period" />

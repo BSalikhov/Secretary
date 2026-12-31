@@ -4,6 +4,7 @@ import { lastBackup, saveBackup } from '../lib/file'
 import { choice, LANGUAGES, setLanguage, t, type Language } from '../lib/i18n'
 import { parseBackup, restore, type Rec } from '../lib/store'
 import { connect, disconnect, getSnapshot, listSnapshots, syncNow, syncStatus as sync } from '../lib/sync'
+import BackLink from './BackLink.vue'
 import { showToast } from './state'
 import Sheet from './Sheet.vue'
 
@@ -45,8 +46,8 @@ function replace() {
 <template>
   <main class="page">
     <header class="period">
+      <BackLink />
       <h1>{{ t.settings }}</h1>
-      <div class="pager"><a href="#/">{{ t.home }}</a></div>
     </header>
     <p v-if="error" class="error" role="alert">{{ error.message }}</p>
     <section>
