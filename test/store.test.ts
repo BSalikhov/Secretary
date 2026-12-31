@@ -1,5 +1,5 @@
 import { beforeEach, expect, test } from 'vitest'
-import { addItem, average, carry, items, percentOf, progress, setProgress, setState, visible, type Item } from '../src/lib/items'
+import { addItem, average, carry, items, percentOf, progress, reorder, setProgress, setState, visible, type Item } from '../src/lib/items'
 import { exportBackup, getRecord, getState, markSent, merge, parseBackup, put, restore, undoPoint } from '../src/lib/store'
 
 const nye = new Date(2026, 11, 31, 12), jan1 = new Date(2027, 0, 1, 9)
@@ -119,4 +119,37 @@ test('carrying a goal keeps its percentage', () => {
   const id = addItem({ title: 'Learn', horizon: 'year', period: '2026', percent: 30 })
   carry(get(id), '2027')
   expect(all().find(i => i.period === '2027')!.percent).toBe(30)
+})
+
+test('an item can be put anywhere in its list, and stays there', () => {
+  restore([])
+  const list = () => items(getState().records)
+  const names = () => list().map(i => i.title).join('')
+  for (const [n, title] of ['a', 'b', 'c', 'd'].entries()) {
+    put({ id: title, type: 'item', title, createdAt: 1000 + n, horizon: 'day', period: '2026-12-31', state: 'open' })
+  }
+  reorder(list(), 3, 0)
+  expect(names()).toBe('dabc')
+  reorder(list(), 0, 2)
+  expect(names()).toBe('abdc')
+  reorder(list(), 1, 3)
+  expect(names()).toBe('adcb')
+  addItem({ title: 'new', horizon: 'day', period: '2026-12-31' })
+  expect(names()).toBe('adcbnew')
+})
+test('only the moved item is written, so other devices keep their own edits', () => {
+  restore([])
+  for (const [n, id] of ['a', 'b', 'c'].entries()) put({ id, type: 'item', title: id, createdAt: 1000 * n })
+  const before = getState().records
+  reorder(items(before), 2, 1)
+  expect(Object.keys(before).filter(id => getState().records[id] !== before[id])).toEqual(['c'])
+})
+test('order survives any number of moves into the same gap', () => {
+  restore([])
+  for (const id of ['a', 'b', 'c']) put({ id, type: 'item', title: id, createdAt: Date.now() })
+  for (let i = 0; i < 200; i++) {
+    const l = items(getState().records)
+    reorder(l, 2, 1)
+    expect(items(getState().records).map(x => x.id)).toEqual([l[0]!.id, l[2]!.id, l[1]!.id])
+  }
 })

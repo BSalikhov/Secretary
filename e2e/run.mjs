@@ -138,6 +138,37 @@ try {
   await seen(phone, 'Moved to tomorrow')
   assert.equal(await phone.getByRole('dialog').count(), 0)
 
+  // Sorting: a real touch drag on the handle, then with the keyboard. It is kept after a reload
+  const order = p => p.locator('.lists section').first().getByRole('checkbox').evaluateAll(l => l.filter(c => !c.checked).map(c => c.getAttribute('aria-label')))
+  await add(phone, 'Add a task for today', 'Sort me')
+  await phone.waitForTimeout(500)
+  const was = await order(phone)
+  assert.equal(was.at(-1), 'Sort me')
+  const grip = phone.getByRole('button', { name: /^Reorder Sort me/ })
+  await grip.scrollIntoViewIfNeeded()
+  const g = await grip.boundingBox(), top = await phone.getByRole('button', { name: `Reorder ${was[0]}` }).boundingBox()
+  assert.ok(g.width >= 40 && g.height >= 40, 'the handle is too small to touch')
+  const finger = (type, y) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x: g.x + 20, y }] })
+  const from = g.y + g.height / 2, to = top.y + 5
+  await finger('touchStart', from)
+  for (const part of [.25, .5, .75, 1]) await finger('touchMove', from + (to - from) * part)
+  await phone.waitForTimeout(250)
+  // The held row is drawn where the finger took it: at the top of the list
+  const heldAt = (await phone.locator('.held').boundingBox()).y, listAt = (await phone.locator('.sorting').boundingBox()).y
+  assert.ok(Math.abs(heldAt - listAt) < 2, `the held row is ${heldAt - listAt}px from the top of the list`)
+  if (shots) await phone.screenshot({ path: join(shots, 'sorting.png') })
+  await finger('touchEnd')
+  await phone.waitForTimeout(400)
+  assert.deepEqual(await order(phone), ['Sort me', ...was.slice(0, -1)])
+  assert.equal(await phone.getByRole('dialog').count(), 0)
+  await phone.reload()
+  await seen(phone, 'Sort me')
+  assert.deepEqual(await order(phone), ['Sort me', ...was.slice(0, -1)])
+  await grip.press('ArrowDown'); await phone.keyboard.press('ArrowUp')
+  assert.deepEqual(await order(phone), ['Sort me', ...was.slice(0, -1)])
+  await phone.getByRole('button', { name: 'Edit Sort me' }).click()
+  await phone.getByRole('button', { name: 'Delete' }).click()
+
   // Backup file: save, delete something, restore
   await go(phone, '/settings')
   const [file] = await Promise.all([phone.waitForEvent('download'), phone.getByText('Save a backup').click()])

@@ -71,6 +71,8 @@ export const en = {
 
   // Items
   editItem: (title: string) => `Edit ${title}`,
+  /** The label of the handle that sorts by hand. */
+  reorder: (title: string, n: number, total: number) => `Reorder ${title}, ${n} of ${total}`,
   forGoal: (title: string) => `For ${title}`,
   byYear: (year: string) => `By ${year}`,
   stepsDone: (done: number, total: number) => `${done} of ${total} steps`,

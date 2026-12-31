@@ -18,6 +18,7 @@ npm run e2e        # builds, then drives the app in Chromium against the local s
 
 ## How we work
 
+- Use the superpowers skills for every task: brainstorming, test-driven development, debugging, verification.
 - Test first: write a failing test, see it fail for the right reason, then write the code.
 - Before pushing, `npm test`, `vue-tsc` and `npm run e2e` must all pass.
 - **A push to `main` publishes the app** to Cloudflare and GitHub Pages. Check the runs afterwards.
@@ -40,7 +41,7 @@ npm run e2e        # builds, then drives the app in Chromium against the local s
 
 An astrolabe on glazed tile: lapis, turquoise and saffron, with Reem Kufi for headings and Commissioner for text.
 The dial is the one bold element; keep everything around it quiet. Colours are variables at the top of `src/styles.css`, with a dark set.
-Patterns in use: edit in a sheet, + adds from anywhere, swipe right for done and left to postpone, undo after every destructive action.
+Patterns in use: edit in a sheet, + adds from anywhere, swipe right for done and left to postpone, drag the handle to sort, undo after every destructive action.
 Touch targets are at least 40px, and nothing may scroll sideways at 320px.
 
 ## Traps

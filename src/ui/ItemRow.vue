@@ -9,7 +9,13 @@ import { all, now, withUndo } from './state'
 import { useSwipe } from './useSwipe'
 
 /** `period` is the one on screen; a leftover's own period is earlier. */
-const { item, period } = defineProps<{ item: Item; period: string }>()
+const { item, period } = defineProps<{
+  item: Item
+  period: string
+  /** Its place and how many can be sorted. Without it there is no handle. */
+  place?: [n: number, total: number]
+}>()
+const emit = defineEmits<{ grab: [e: PointerEvent]; nudge: [by: -1 | 1, e: KeyboardEvent] }>()
 const open = ref(false)
 
 const h = computed(() => item.horizon)
@@ -58,6 +64,11 @@ const hint = computed(() => dx.value > 0 ? (item.state === 'done' ? t.value.notD
           <span v-if="item.area" class="area" :class="item.area">{{ t.areas[item.area] }}</span>
           <span v-for="m in meta" :key="m">{{ m }}</span>
         </span>
+      </button>
+      <!-- .stop: dragging it must not also swipe the row. -->
+      <button v-if="place" class="grip" :aria-label="t.reorder(item.title, ...place)" aria-keyshortcuts="ArrowUp ArrowDown"
+        @pointerdown.stop="emit('grab', $event)" @keydown.up.prevent="emit('nudge', -1, $event)" @keydown.down.prevent="emit('nudge', 1, $event)">
+        <Icon name="grip" />
       </button>
     </div>
     <EditSheet v-if="open" :item="item" :period="period" @close="open = false" />

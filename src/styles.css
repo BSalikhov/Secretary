@@ -107,6 +107,11 @@ input:placeholder-shown { text-overflow: ellipsis; }
 .entry { flex: 1 1 12rem; display: block; min-height: 44px; padding: .6rem 0; background: none; color: inherit; font-weight: 400; text-align: left; border-radius: 6px; }
 .row :focus-visible { outline-offset: -3px; }
 .row input:focus-visible { outline-offset: 1px; }
+.grip { flex: none; align-self: stretch; width: 40px; min-height: 44px; padding: 0; background: none; color: var(--muted); border-radius: 6px; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.grip .icon { stroke-width: 3; }
+.sorting .item { transition: translate .2s; }
+.sorting .held { z-index: 1; transition: none; box-shadow: 0 6px 20px rgb(12 21 56 / .3); }
+.sorting .grip { cursor: grabbing; }
 .title, .for { display: block; }
 .done .title, .dropped .title, .carried .title { color: var(--muted); }
 .done .title, .dropped .title { text-decoration: line-through; }

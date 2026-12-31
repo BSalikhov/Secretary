@@ -1,7 +1,9 @@
 // @vitest-environment happy-dom
-import { fireEvent, render } from '@testing-library/vue'
-import { beforeEach, expect, test } from 'vitest'
+import userEvent from '@testing-library/user-event'
+import { fireEvent, render, waitFor } from '@testing-library/vue'
+import { beforeEach, expect, test, vi } from 'vitest'
 import { addItem } from '../src/lib/items'
+import { put } from '../src/lib/store'
 import { now, toast } from '../src/ui/state'
 import ItemList from '../src/ui/ItemList.vue'
 import { byTitle, click, pick, reset, screen, type } from './ui'
@@ -271,4 +273,74 @@ test('a name cannot be left empty', async () => {
   await fireEvent.blur(screen.getByLabelText('Name'))
   expect(byTitle('Read')).toBeDefined()
   expect(screen.getByLabelText('Name')).toHaveProperty('value', 'Read')
+})
+
+const titles = () => screen.getAllByRole('checkbox').map(c => c.getAttribute('aria-label'))
+const three = () => {
+  for (const [n, title] of ['One', 'Two', 'Three'].entries()) addItem({ title, horizon: 'day', period: '2026-12-31', createdAt: n + 1 })
+  render(ItemList, { props: { horizon: 'day', period: '2026-12-31' } })
+}
+/** Starts dragging "One" by its handle, in rows of the given height. */
+const dragOne = (height = 50, init: PointerEventInit = {}) => {
+  document.querySelectorAll('li').forEach((r, i) => { r.getBoundingClientRect = () => new DOMRect(0, i * height, 300, height) })
+  const grip = screen.getByRole('button', { name: /^Reorder One/ })
+  const at = (type: string, y: number) => fireEvent(grip, new PointerEvent(type, { clientX: 280, clientY: y, pointerId: 1, isPrimary: true, bubbles: true, cancelable: true, ...init }))
+  return at('pointerdown', height / 2).then(() => at)
+}
+test('dragging the handle puts an item in a new place', async () => {
+  three()
+  const at = await dragOne()
+  await at('pointermove', 80)
+  await at('pointerup', 80)
+  expect(titles()).toEqual(['Two', 'One', 'Three'])
+  expect(screen.queryByRole('dialog')).toBeNull()
+})
+test('a drag that the system cancels changes nothing', async () => {
+  three()
+  const at = await dragOne()
+  await at('pointermove', 80)
+  await at('pointercancel', 80)
+  expect(document.querySelector('.held')).toBeNull()
+  await at('pointerup', 80)
+  expect(titles()).toEqual(['One', 'Two', 'Three'])
+})
+test('a drag is dropped when the list changes under it, as when another device syncs', async () => {
+  three()
+  const at = await dragOne()
+  await at('pointermove', 80)
+  put({ id: byTitle('One').id, deleted: true })
+  await at('pointerup', 80)
+  expect(titles()).toEqual(['Two', 'Three'])
+})
+test('only the main button drags', async () => {
+  three()
+  await dragOne(50, { button: 2 })
+  expect(document.querySelector('.held')).toBeNull()
+})
+test('dragging to the edge of the screen scrolls the page, until the drag ends', async () => {
+  three()
+  const scrolled = vi.spyOn(window, 'scrollBy').mockImplementation(() => {})
+  const at = await dragOne(innerHeight / 2)
+  await at('pointermove', innerHeight - 10)
+  await waitFor(() => expect(scrolled).toHaveBeenCalledWith(0, 8))
+  await at('pointerup', innerHeight - 10)
+  scrolled.mockClear()
+  await new Promise(r => setTimeout(r, 60))
+  expect(scrolled).not.toHaveBeenCalled()
+  scrolled.mockRestore()
+})
+test('the arrow keys move an item too, and it keeps the focus', async () => {
+  three()
+  screen.getByRole('button', { name: 'Reorder One, 1 of 3' }).focus()
+  await userEvent.keyboard('{ArrowDown}{ArrowDown}{ArrowDown}')
+  expect(titles()).toEqual(['Two', 'Three', 'One'])
+  expect(document.activeElement?.getAttribute('aria-label')).toBe('Reorder One, 3 of 3')
+  await userEvent.keyboard('{ArrowUp}')
+  expect(titles()).toEqual(['Two', 'One', 'Three'])
+})
+test('only open items have a handle, and only when there is something to sort', async () => {
+  addItem({ title: 'Alone', horizon: 'day', period: '2026-12-31' })
+  addItem({ title: 'Finished', horizon: 'day', period: '2026-12-31', state: 'done', doneOn: '2026-12-31' })
+  render(ItemList, { props: { horizon: 'day', period: '2026-12-31' } })
+  expect(screen.queryByRole('button', { name: /^Reorder/ })).toBeNull()
 })

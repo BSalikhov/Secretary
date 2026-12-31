@@ -12,6 +12,8 @@ export interface Item extends Rec {
   period: string
   state: 'open' | 'done' | 'dropped' | 'carried'
   createdAt: number
+  /** Its place among others, set by sorting by hand. Until then, `createdAt` is its place. */
+  order?: number
   doneOn?: string
   area?: Area
   parentId?: string
@@ -23,8 +25,10 @@ export interface Item extends Rec {
 }
 export type Records = Record<string, Rec>
 
+const placeOf = (i: Item) => i.order ?? i.createdAt
+
 export const items = (r: Records): Item[] =>
-  (Object.values(r) as Item[]).filter(x => x.type === 'item' && !x.deleted).sort((a, b) => a.createdAt - b.createdAt)
+  (Object.values(r) as Item[]).filter(x => x.type === 'item' && !x.deleted).sort((a, b) => placeOf(a) - placeOf(b))
 
 /** A period's items. The current period also shows what earlier ones left open. */
 export function visible(all: Item[], h: Horizon, period: string, now: Date): Item[] {
@@ -50,6 +54,21 @@ export const setState = (i: Item, state: Item['state'], now = new Date()) =>
 export function reschedule(i: Item, horizon: Horizon, period: string) {
   const fits = possibleParents(items(getState().records), horizon).some(p => p.id === i.parentId)
   put({ id: i.id, horizon, period, parentId: horizon === i.horizon || fits ? i.parentId : undefined, by: horizon === 'later' ? i.by : undefined })
+}
+
+/** Moves one item of a list to another place in it. */
+export function reorder(list: Item[], from: number, to: number) {
+  const next = [...list]
+  const [item] = next.splice(from, 1)
+  if (!item || from === to) return
+  next.splice(to, 0, item)
+  const before = next[to - 1], after = next[to + 1]
+  const a = before ? placeOf(before) : -Infinity, b = after ? placeOf(after) : Infinity
+  const order = !before ? b - 1000 : !after ? a + 1 : (a + b) / 2
+  if (a < order && order < b) return put({ id: item.id, order })
+  // No number fits between its neighbours: number the whole list again.
+  const first = Math.min(...list.map(placeOf))
+  put(...next.map((i, n) => ({ id: i.id, order: first - next.length + n })))
 }
 
 /** Copies a year's goal into a later year, keeping the old one as history. Open steps follow it. */
