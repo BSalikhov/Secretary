@@ -21,6 +21,12 @@ async function sameKey(a: string, b: string) {
   return x.reduce((diff, byte, i) => diff | (byte ^ y[i]!), 0) === 0
 }
 
+/** Keys are sent URL-encoded, as headers can't hold every character. Encoders differ on symbols like "!". */
+function sentKey(req: Request): string {
+  const sent = req.headers.get('authorization')?.replace(/^Bearer /, '') ?? ''
+  try { return decodeURIComponent(sent).trim() } catch { return '' }
+}
+
 const validRecord = (r: any) =>
   !!r && typeof r.id === 'string' && r.id.length > 0 && r.id.length <= 100 && typeof r.type === 'string'
   && Number.isSafeInteger(r.updatedAt) && JSON.stringify(r).length <= 200_000
@@ -58,9 +64,10 @@ async function sync(req: Request, db: DB): Promise<Response> {
 export default {
   async fetch(req: Request, env: Env): Promise<Response> {
     const { pathname } = new URL(req.url)
-    if (!env.SYNC_KEY) return json({ error: 'SYNC_KEY is not set' }, 503)
-    const sent = req.headers.get('authorization')?.replace(/^Bearer /, '') ?? ''
-    if (!(await sameKey(sent, encodeURIComponent(env.SYNC_KEY)))) return json({ error: 'Wrong key' }, 401)
+    // Pasted secrets often end in a line break.
+    const key = env.SYNC_KEY?.trim()
+    if (!key) return json({ error: 'SYNC_KEY is not set' }, 503)
+    if (!(await sameKey(sentKey(req), key))) return json({ error: 'Wrong key' }, 401)
 
     if (pathname === '/api/sync' && req.method === 'POST') return sync(req, env.DB)
     if (req.method === 'GET' && /^\/api\/backups(\/|$)/.test(pathname)) {

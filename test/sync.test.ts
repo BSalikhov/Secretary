@@ -80,3 +80,16 @@ test('client: tries again a few seconds after losing the connection', async () =
   expect(calls).toBe(settled)
   disconnect()
 })
+test('accepts the key however its symbols are encoded, and ignores stray spaces around it', async () => {
+  const status = async (header: string) => (await worker.fetch(new Request('https://x/api/backups', { headers: { authorization: header } }), env)).status
+  env.SYNC_KEY = "Long!key*(it's) 100%\n"
+  const key = env.SYNC_KEY.trim()
+  const strict = encodeURIComponent(key).replace(/[!'()*]/g, c => '%' + c.charCodeAt(0).toString(16).toUpperCase())
+  expect(await status(`Bearer ${encodeURIComponent(key)}`)).toBe(200)
+  expect(await status(`Bearer ${strict}`)).toBe(200)
+  expect(await status(`Bearer ${strict}x`)).toBe(401)
+  expect(await status('Bearer %')).toBe(401)
+  expect(await status('Bearer ')).toBe(401)
+  env.SYNC_KEY = ' \n'
+  expect(await status('Bearer ')).toBe(503)
+})
