@@ -1,9 +1,10 @@
 # Secretary
 
-A personal life planner that installs on a phone or laptop and works offline.
-Plan by day, week, month, year and 5 to 10 years, and close each year with a guided review.
+Several personal apps in one, for a phone or laptop. It installs and works offline.
 
-Planned next: prayer times and tracking, books, a backend learning roadmap, Fantasy Premier League, money and business.
+**Planner**, the first app: plan by day, week, month, year and 5 to 10 years, and close each year with a guided review.
+
+Planned apps: prayer times and tracking, books, a backend learning roadmap, Fantasy Premier League, money and business.
 
 ## Run it
 
@@ -60,4 +61,5 @@ Open the address on your phone and add it to the home screen. In Settings, enter
 | `test`, `e2e` | Tests |
 | `docs/superpowers` | Design and plan |
 
-A new module adds a record `type`; the server and sync need no change.
+To add an app, write its component and menu tile, then list it in `src/ui/apps.ts`.
+Give its records their own `type`; storage, backup, sync and the server need no change.

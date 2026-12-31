@@ -43,7 +43,10 @@ function replace() {
 
 <template>
   <main class="page">
-    <h1>Settings</h1>
+    <header class="period">
+      <h1>Settings</h1>
+      <div class="pager"><a href="#/">Home</a></div>
+    </header>
     <p v-if="error" class="error" role="alert">{{ error }}</p>
     <section>
       <h2>Sync</h2>

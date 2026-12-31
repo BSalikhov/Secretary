@@ -48,6 +48,9 @@ const seen = (p, text) => p.getByText(text, { exact: true }).first().waitFor({ t
 
 try {
   const phone = await device('2026-12-31T15:30:00', { hasTouch: true, isMobile: true })
+  await shot(phone, 'home')
+  await phone.getByRole('link', { name: /^Planner/ }).click()
+  await phone.getByRole('heading', { name: 'Thursday 31 December' }).waitFor()
   await shot(phone, 'empty')
   await add(phone, 'Add a task for today', 'Write the year review')
   await phone.getByRole('checkbox', { name: 'Write the year review' }).check()
@@ -166,6 +169,9 @@ try {
   await seen(laptop, 'From yesterday'); await seen(laptop, 'Fewer things, finished well')
   assert.equal(await laptop.getByText('Write the year review').count(), 0)
   await shot(laptop, 'today-dark')
+  await laptop.getByRole('link', { name: 'Home' }).click()
+  await seen(laptop, 'Call the bank, Swipe me'); await shot(laptop, 'home-dark')
+  await laptop.getByRole('link', { name: /^Planner/ }).click()
   await laptop.getByRole('checkbox', { name: 'Call the bank' }).check()
   await laptop.waitForFunction(() => JSON.parse(localStorage['secretary.data']).dirty.length === 0)
   await phone.getByRole('button', { name: 'Sync now' }).click()
@@ -185,7 +191,7 @@ try {
 
   // Smallest phone
   const small = await device('2026-12-31T15:30:00', { viewport: { width: 320, height: 640 } })
-  for (const h of ['/today', '/plan/year/2026', '/review/2026/2', '/settings']) { await go(small, h); await small.waitForTimeout(100); await shot(small, `small${h.replaceAll('/', '-')}`) }
+  for (const h of ['/', '/today', '/plan/year/2026', '/review/2026/2', '/settings']) { await go(small, h); await small.waitForTimeout(100); await shot(small, `small${h.replaceAll('/', '-')}`) }
   assert.deepEqual(errors, [])
   console.log('e2e passed')
 } catch (e) {

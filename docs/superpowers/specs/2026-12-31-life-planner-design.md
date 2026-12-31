@@ -23,6 +23,7 @@ Failure would be: losing what was written, or needing the network to write.
 - Vue 3 + TypeScript + Vite (the user's choice), built test first; one Cloudflare Worker serves the app and `/api`; D1 (SQLite) stores data.
 - Everything is a record `{id, type, updatedAt, deleted?}`. Newest `updatedAt` wins. Later modules add types, not tables.
 - Interface patterns from popular planners: quick add from anywhere (+ or N), tap to edit in a sheet, swipe right for done and left to postpone, week strip, sidebar on wide screens.
+- The main page is a menu of apps (`src/ui/apps.ts`); the planner is the first. Settings belong to the menu, since sync and backup cover every app.
 - One user, one secret `SYNC_KEY`. No accounts.
 - A snapshot is taken before the first sync of each UTC day; the newest 30 are kept.
 - Restoring replaces current data, can be undone, and syncs like any other edit.

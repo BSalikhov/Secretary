@@ -14,7 +14,7 @@ import { byTitle, click, pick, reset, screen, type } from './ui'
 startApp()
 beforeEach(() => reset())
 afterEach(() => { disconnect(); vi.unstubAllGlobals(); vi.restoreAllMocks() })
-const open = async (hash = '') => {
+const open = async (hash = '#/today') => {
   location.hash = hash
   dispatchEvent(new Event('hashchange'))
   render(App)
@@ -144,4 +144,42 @@ test('quick add takes an optional description, and clears it for the next task',
   expect(byTitle('Call bank').note).toBe('Ask about fees')
   await type('What do you want to do?', 'Gym{Enter}')
   expect(byTitle('Gym').note).toBeUndefined()
+})
+const href = (name: string | RegExp) => screen.getByRole('link', { name }).getAttribute('href')
+test('the main page is a menu of apps, with the planner and its day at a glance', async () => {
+  addItem({ title: 'Call the bank', horizon: 'day', period: '2026-12-31', percent: 50 })
+  addItem({ title: 'Read', horizon: 'day', period: '2026-12-31' })
+  await open('')
+  expect(screen.getAllByRole('listitem')).toHaveLength(1)
+  expect(href(/^Planner/)).toBe('#/today')
+  screen.getByText('2 open today, 25% done')
+  screen.getByText('Call the bank, Read')
+  expect(href('Settings')).toBe('#/settings')
+  expect(screen.queryByRole('button', { name: 'New' })).toBeNull()
+})
+test('the planner tile tells an empty day from a finished one', async () => {
+  await open('')
+  await screen.findByText('Nothing planned today')
+  addItem({ title: 'Read', horizon: 'day', period: '2026-12-31', state: 'done', doneOn: '2026-12-31' })
+  await screen.findByText('All done today')
+})
+test('an unknown address opens the menu', async () => {
+  await open('#/nowhere')
+  expect(href(/^Planner/)).toBe('#/today')
+})
+test('the planner and the settings lead back home', async () => {
+  await open('#/today')
+  expect(href('Home')).toBe('#/')
+  location.hash = '#/settings'
+  dispatchEvent(new Event('hashchange'))
+  await screen.findByRole('heading', { name: 'Settings' })
+  expect(href('Home')).toBe('#/')
+})
+test('N does nothing outside the planner', async () => {
+  await open('')
+  await userEvent.keyboard('n')
+  location.hash = '#/today'
+  dispatchEvent(new Event('hashchange'))
+  await screen.findByRole('button', { name: 'New' })
+  expect(screen.queryByRole('dialog')).toBeNull()
 })

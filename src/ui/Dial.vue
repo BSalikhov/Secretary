@@ -5,6 +5,9 @@ import { elapsed, keyOf, rangeOf, relative, type Horizon } from '../lib/dates'
 import { average, visible } from '../lib/items'
 import { all, now } from './state'
 
+/** `bare` leaves out the links to each period. */
+defineProps<{ bare?: boolean }>()
+
 const C = 120
 const RADII = { year: 108, month: 90, week: 72, day: 54 }
 
@@ -32,7 +35,7 @@ const rings = computed(() => (Object.keys(RADII) as (keyof typeof RADII)[]).map(
 </script>
 
 <template>
-  <div class="dial">
+  <div class="dial" :class="{ bare }">
     <svg viewBox="0 0 240 240" aria-hidden="true">
       <g v-for="g in rings" :key="g.h">
         <circle class="track" :cx="C" :cy="C" :r="g.r" />
@@ -45,7 +48,7 @@ const rings = computed(() => (Object.keys(RADII) as (keyof typeof RADII)[]).map(
       <text :x="C" :y="C + 3">{{ now.getDate() }}</text>
       <text class="month" :x="C" :y="C + 18">{{ now.toLocaleDateString('en-GB', { month: 'short' }) }}</text>
     </svg>
-    <nav aria-label="Plans by period">
+    <nav v-if="!bare" aria-label="Plans by period">
       <a v-for="g in rings" :key="g.h" :href="`#/plan/${g.h}/${g.key}`">
         <b>{{ g.name }}</b>{{ ' ' }}<span>{{ Math.floor(g.gone * 100) }}% gone</span>{{ ' ' }}<span>{{ g.done }}</span>
       </a>
