@@ -102,7 +102,8 @@ textarea { display: block; resize: vertical; }
 .title, .for { display: block; }
 .done .title, .dropped .title, .carried .title { color: var(--muted); }
 .done .title, .dropped .title { text-decoration: line-through; }
-.for, .meta { color: var(--muted); font-size: .875rem; }
+.note { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.note, .for, .meta { color: var(--muted); font-size: .875rem; }
 .meta { display: flex; flex-wrap: wrap; column-gap: .9rem; }
 .area::before { content: ''; display: inline-block; width: 9px; height: 9px; margin-right: .4rem; border-radius: 50%; background: var(--c); }
 .faith { --c: #2ba89f; } .health { --c: #d9485f; } .family { --c: #e58a2b; } .learning { --c: #4f7be0; }
@@ -123,6 +124,7 @@ textarea { display: block; resize: vertical; }
 .sheet-body { padding: .75rem 1.25rem calc(1.25rem + env(safe-area-inset-bottom)); }
 .sheet header { display: flex; justify-content: space-between; align-items: center; margin-bottom: .5rem; }
 .sheet .big { font-size: 1.15rem; min-height: 52px; }
+.sheet .describe { margin-top: .5rem; }
 .fields { display: grid; gap: .9rem; }
 .fields label { font-size: .875rem; color: var(--muted); }
 .fields label > * { margin-top: .25rem; font-size: 1rem; }

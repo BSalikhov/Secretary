@@ -136,3 +136,12 @@ test('a copy without a server says so instead of asking for a sync key', async (
   expect(screen.queryByLabelText('Sync key')).toBeNull()
   screen.getByRole('button', { name: 'Save a backup' })
 })
+test('quick add takes an optional description, and clears it for the next task', async () => {
+  await open()
+  await click('New')
+  await type('Description (optional)', 'Ask about fees')
+  await type('What do you want to do?', 'Call bank{Enter}')
+  expect(byTitle('Call bank').note).toBe('Ask about fees')
+  await type('What do you want to do?', 'Gym{Enter}')
+  expect(byTitle('Gym').note).toBeUndefined()
+})

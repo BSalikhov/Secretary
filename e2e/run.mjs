@@ -53,6 +53,7 @@ try {
   await phone.getByRole('checkbox', { name: 'Write the year review' }).check()
   await phone.getByRole('button', { name: 'New' }).click()
   await phone.getByLabel('What do you want to do?').fill('Call the bank')
+  await phone.getByLabel('Description (optional)').fill('Ask about the card fee, the new limit and how long a transfer abroad takes')
   await phone.getByLabel('Area of life').selectOption({ label: 'Money' })
   await phone.waitForTimeout(300); await shot(phone, 'quick-add')
   await phone.getByRole('dialog').getByRole('button', { name: 'Add' }).click()

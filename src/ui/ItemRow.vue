@@ -71,6 +71,7 @@ const hint = computed(() => dx.value > 0 ? (item.state === 'done' ? 'Not done' :
       </span>
       <button class="open" :aria-label="`Edit ${item.title}${percentText && `, ${percentText}`}`" aria-haspopup="dialog" @click="open = true">
         <span class="title">{{ item.title }}</span>
+        <span v-if="item.note?.trim()" class="note">{{ item.note }}</span>
         <span v-if="parent" class="for">For {{ parent.title }}</span>
         <span v-if="meta.length || item.area" class="meta">
           <span v-if="item.area" class="area" :class="item.area">{{ AREAS[item.area] }}</span>
@@ -81,7 +82,8 @@ const hint = computed(() => dx.value > 0 ? (item.state === 'done' ? 'Not done' :
     <Sheet v-if="open" :title="h === 'day' || h === 'week' ? 'Edit task' : 'Edit goal'" @close="open = false">
       <div class="fields">
         <ProgressField v-if="live" class="wide" :item="item" />
-        <label>Name<input :value="item.title" @input="edit({ title: valueOf($event) })"></label>
+        <label class="wide">Name<input :value="item.title" @input="edit({ title: valueOf($event) })"></label>
+        <label class="wide">Description<textarea rows="2" :value="item.note" @input="edit({ note: valueOf($event) })" /></label>
         <label v-if="h !== 'later'">Serves the goal
           <select :value="item.parentId ?? ''" @change="edit({ parentId: valueOf($event) || undefined })">
             <option value="">None</option>
@@ -92,7 +94,6 @@ const hint = computed(() => dx.value > 0 ? (item.state === 'done' ? 'Not done' :
         <label v-if="h === 'later'">Reach it by (year)
           <input inputmode="numeric" maxlength="5" :value="item.by" @input="setBy">
         </label>
-        <label class="wide">Notes<textarea rows="2" :value="item.note" @input="edit({ note: valueOf($event) })" /></label>
         <div class="actions wide">
           <button v-if="item.state === 'open' && h === 'year'" @click="carryOn">Carry to {{ next }}</button>
           <button v-else-if="canMove" @click="move(next)">Move to {{ inSentence(h, next, now) }}</button>

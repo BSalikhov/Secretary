@@ -17,6 +17,7 @@ export interface Item extends Rec {
   doneOn?: string
   area?: Area
   parentId?: string
+  /** The description. */
   note?: string
   by?: string
   /** How much is done, 0 to 99. Kept while the item is done, so that unticking returns to it. */

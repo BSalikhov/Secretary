@@ -22,6 +22,7 @@ const onScreen = choices.value.find(c => page === 'plan' && c.h === h && (period
 const chosen = ref((onScreen ?? choices.value[0]!).id)
 const choice = computed(() => choices.value.find(c => c.id === chosen.value) ?? choices.value[0]!)
 const title = ref('')
+const note = ref('')
 const area = ref<Area>()
 const parentId = ref('')
 const added = ref('')
@@ -32,9 +33,10 @@ watch(parents, (list) => { if (!list.some(p => p.id === parentId.value)) parentI
 function submit() {
   if (!title.value.trim()) return
   const { h: horizon, period: to } = choice.value
-  addItem({ title: title.value.trim(), horizon, period: to, area: area.value, parentId: parentId.value || undefined })
+  addItem({ title: title.value.trim(), horizon, period: to, note: note.value.trim() || undefined, area: area.value, parentId: parentId.value || undefined })
   added.value = `Added to ${horizon === 'later' ? 'the next 5 to 10 years' : inSentence(horizon, to, now.value)}`
   title.value = ''
+  note.value = ''
 }
 </script>
 
@@ -42,6 +44,7 @@ function submit() {
   <Sheet title="New plan" @close="emit('close')">
     <form @submit.prevent="submit">
       <input v-model="title" class="big" autofocus aria-label="What do you want to do?" placeholder="What do you want to do?" enterkeyhint="done">
+      <textarea v-model="note" class="describe" rows="2" aria-label="Description (optional)" placeholder="Description (optional)" />
       <fieldset class="chips">
         <legend>When</legend>
         <label v-for="c in choices" :key="c.id"><input v-model="chosen" type="radio" name="when" :value="c.id"><span>{{ c.name }}</span></label>
