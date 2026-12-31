@@ -1,0 +1,130 @@
+// @vitest-environment happy-dom
+import userEvent from '@testing-library/user-event'
+import { render, waitFor } from '@testing-library/vue'
+import { afterEach, beforeEach, expect, test, vi } from 'vitest'
+import worker from '../worker/index'
+import { addItem } from '../src/lib/items'
+import { exportBackup, getState } from '../src/lib/store'
+import { disconnect } from '../src/lib/sync'
+import App from '../src/ui/App.vue'
+import { showToast, startApp } from '../src/ui/state'
+import { d1 } from './d1'
+import { byTitle, click, pick, reset, screen, type } from './ui'
+
+startApp()
+beforeEach(() => reset())
+afterEach(() => { disconnect(); vi.unstubAllGlobals(); vi.restoreAllMocks() })
+const open = async (hash = '') => {
+  location.hash = hash
+  dispatchEvent(new Event('hashchange'))
+  render(App)
+}
+
+test('shows the page in the address', async () => {
+  await open('#/plan/month/2027-01')
+  screen.getByRole('heading', { name: 'January 2027' })
+  expect(screen.getByRole('link', { name: 'Plan' }).getAttribute('aria-current')).toBe('page')
+})
+test('quick add puts a task on the chosen day and stays open for the next', async () => {
+  await open()
+  await click('New')
+  await click('Tomorrow', 'radio')
+  await type('What do you want to do?', 'Buy dates{Enter}')
+  expect(byTitle('Buy dates')).toMatchObject({ horizon: 'day', period: '2027-01-01' })
+  screen.getByText('Added to tomorrow')
+  await type('What do you want to do?', 'Call home{Enter}')
+  expect(byTitle('Call home').period).toBe('2027-01-01')
+})
+test('quick add can set a goal and an area', async () => {
+  const goal = addItem({ title: 'Backend', horizon: 'year', period: '2027' })
+  await open()
+  await click('New')
+  await click('This week', 'radio')
+  await pick('Serves the goal', 'Backend (next year)')
+  await pick('Area of life', 'Learning')
+  await type('What do you want to do?', 'Node{Enter}')
+  expect(byTitle('Node')).toMatchObject({ horizon: 'week', parentId: goal, area: 'learning' })
+})
+test('changing to a longer period drops a goal that no longer fits', async () => {
+  addItem({ title: 'Backend', horizon: 'year', period: '2027' })
+  await open()
+  await click('New')
+  await pick('Serves the goal', 'Backend (next year)')
+  await click('5 to 10 years', 'radio')
+  await type('What do you want to do?', 'Own business{Enter}')
+  expect(byTitle('Own business').parentId).toBeUndefined()
+})
+test('quick add starts from the period on screen', async () => {
+  await open('#/plan/year/2027')
+  await click('New')
+  expect(screen.getByRole('radio', { name: '2027' })).toHaveProperty('checked', true)
+})
+test('N opens quick add, but not while typing', async () => {
+  await open()
+  await type('Add a task for today', 'n')
+  expect(screen.queryByRole('dialog')).toBeNull()
+  ;(document.activeElement as HTMLElement).blur()
+  await userEvent.keyboard('n')
+  screen.getByRole('dialog', { name: 'New plan' })
+})
+test('a message offers undo once', async () => {
+  const undo = vi.fn()
+  await open()
+  showToast('Deleted', undo)
+  await screen.findByText('Deleted')
+  await click('Undo')
+  expect(undo).toHaveBeenCalledOnce()
+  expect(screen.queryByText('Deleted')).toBeNull()
+})
+
+const file = (text: string) => new File([text], 'secretary-2026-12-31.json', { type: 'application/json' })
+test('restores a file after asking, with undo', async () => {
+  addItem({ title: 'Kept', horizon: 'year', period: '2027' })
+  const backup = exportBackup()
+  addItem({ title: 'Later', horizon: 'year', period: '2027' })
+  await open('#/settings')
+  await userEvent.upload(screen.getByLabelText('Restore from a file'), file(backup))
+  await screen.findByText(/It has 1 plan or goal/)
+  expect(byTitle('Later')).toBeDefined()
+  await click('Replace everything')
+  expect(byTitle('Later')).toBeUndefined()
+  await click('Undo')
+  expect(byTitle('Later')).toBeDefined()
+})
+test('refuses a wrong file', async () => {
+  addItem({ title: 'Kept', horizon: 'year', period: '2027' })
+  await open('#/settings')
+  await userEvent.upload(screen.getByLabelText('Restore from a file'), file('hello'))
+  expect((await screen.findByRole('alert')).textContent).toContain('not a Secretary backup')
+  expect(byTitle('Kept')).toBeDefined()
+})
+test('saves a backup file and says when', async () => {
+  const names: string[] = []
+  vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (this: HTMLAnchorElement) { names.push(this.download) })
+  await open('#/settings')
+  screen.getByText(/You have not saved a backup/)
+  await click('Save a backup')
+  await screen.findByText(/^Last saved/)
+  expect(names).toEqual([expect.stringMatching(/^secretary-\d{4}-\d\d-\d\d\.json$/)])
+})
+test('connects to the server, reports a wrong key, and restores a server backup', async () => {
+  const env = { DB: d1(), SYNC_KEY: 'k' }
+  vi.stubGlobal('fetch', (p: string, init: RequestInit) => worker.fetch(new Request('https://x' + p, init), env))
+  addItem({ title: 'Kept', horizon: 'year', period: '2027' })
+  await open('#/settings')
+  await type('Sync key', 'wrong')
+  await click('Connect')
+  expect((await screen.findByRole('alert')).textContent).toContain('refused this sync key')
+  await type('Sync key', 'k')
+  await click('Connect')
+  await screen.findByText(/^Up to date/)
+  expect(getState().dirty).toEqual([])
+  addItem({ title: 'Later', horizon: 'year', period: '2027' })
+  await click('Sync now')
+  await waitFor(() => expect(getState().dirty).toEqual([]))
+  await click('Show server backups')
+  await click(/^Restore 20/)
+  await click('Replace everything')
+  expect(byTitle('Later')).toBeUndefined()
+  expect(byTitle('Kept')).toBeDefined()
+})

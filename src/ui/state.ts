@@ -1,0 +1,35 @@
+import { computed, shallowRef } from 'vue'
+import { items } from '../lib/items'
+import { records } from '../lib/store'
+
+/** The current time. Refreshed each minute, and when the app comes back to the front. */
+export const now = shallowRef(new Date())
+/** All plans and goals that are not deleted. */
+export const all = computed(() => items(records.value))
+export const toast = shallowRef<{ text: string; undo?: () => void }>()
+let timer: ReturnType<typeof setTimeout> | undefined
+export function showToast(text: string, undo?: () => void) {
+  clearTimeout(timer)
+  toast.value = { text, undo }
+  timer = setTimeout(() => { toast.value = undefined }, 7000)
+}
+
+/** The address after #, split: "#/plan/week/2026-W53" is ['plan', 'week', '2026-W53']. */
+export const route = shallowRef<string[]>([])
+export const quickAddOpen = shallowRef(false)
+
+const typing = (el: EventTarget | null) => el instanceof HTMLElement && !!el.closest('input, textarea, select, dialog')
+
+export function startApp() {
+  const readRoute = () => { route.value = location.hash.replace(/^#\/?/, '').split('/').filter(Boolean) }
+  const tick = () => { now.value = new Date() }
+  readRoute()
+  addEventListener('hashchange', () => { readRoute(); scrollTo(0, 0) })
+  setInterval(tick, 60_000)
+  document.addEventListener('visibilitychange', tick)
+  addEventListener('keydown', (e) => {
+    if (e.key !== 'n' || e.ctrlKey || e.metaKey || e.altKey || typing(e.target)) return
+    e.preventDefault()
+    quickAddOpen.value = true
+  })
+}

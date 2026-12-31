@@ -1,0 +1,14 @@
+<script setup lang="ts">
+const PATHS = {
+  today: 'M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10M12 1.5v2M12 20.500v2M1.500 12h2M20.500 12h2M4.600 4.600 6 6M18 18l1.400 1.400M4.600 19.400 6 18M18 6l1.400-1.400',
+  plan: 'M4 5.500h16v15H4zM4 10h16M8.500 3v4M15.500 3v4',
+  review: 'M4 4v5h5M4.600 9A8.500 8.500 0 1 1 3.500 13M12 8v4.500l3 2',
+  settings: 'M4 7h9M18 7h2M4 17h2M11 17h9M15.500 4.500a2.500 2.500 0 1 0 0 5 2.500 2.500 0 0 0 0-5M8.500 14.500a2.500 2.500 0 1 0 0 5 2.500 2.500 0 0 0 0-5',
+  plus: 'M12 5v14M5 12h14',
+}
+defineProps<{ name: keyof typeof PATHS }>()
+</script>
+
+<template>
+  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path :d="PATHS[name]" /></svg>
+</template>

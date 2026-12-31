@@ -1,0 +1,176 @@
+// @vitest-environment happy-dom
+import { fireEvent, render } from '@testing-library/vue'
+import { beforeEach, expect, test } from 'vitest'
+import { addItem } from '../src/lib/items'
+import { now, toast } from '../src/ui/state'
+import ItemList from '../src/ui/ItemList.vue'
+import { byTitle, click, pick, reset, screen, type } from './ui'
+
+beforeEach(() => reset())
+const day = '2026-12-31'
+const show = (horizon: any, period: string) => render(ItemList, { props: { horizon, period } })
+
+test('adds a task and clears the field', async () => {
+  show('day', day)
+  await type('Add a task for today', '  Pay rent {Enter}')
+  expect(byTitle('Pay rent')).toMatchObject({ horizon: 'day', period: day, state: 'open' })
+  expect(screen.getByLabelText('Add a task for today')).toHaveProperty('value', '')
+})
+test('will not add an empty task', () => {
+  show('day', day)
+  expect(screen.getByRole('button', { name: 'Add' })).toHaveProperty('disabled', true)
+})
+test('a goal takes an area, and the next goal starts without one', async () => {
+  show('year', '2027')
+  await pick('Area for the new goal', 'Health')
+  await type('Add a goal for next year', 'Run 10 km{Enter}')
+  expect(byTitle('Run 10 km').area).toBe('health')
+  expect(screen.getByLabelText('Area for the new goal')).toHaveProperty('value', '')
+})
+test('ticking marks it done today; unticking reopens it', async () => {
+  addItem({ title: 'Read', horizon: 'day', period: day })
+  show('day', day)
+  await click('Read', 'checkbox')
+  expect(byTitle('Read')).toMatchObject({ state: 'done', doneOn: day })
+  await click('Read', 'checkbox')
+  expect(byTitle('Read').state).toBe('open')
+})
+test('says where a leftover came from and which goal it serves', () => {
+  const goal = addItem({ title: 'Learn backend', horizon: 'year', period: '2026' })
+  addItem({ title: 'Read', horizon: 'day', period: '2026-12-30', parentId: goal })
+  show('day', day)
+  screen.getByText('From yesterday')
+  screen.getByText('For Learn backend')
+})
+test('moves to the next period, and undo brings it back', async () => {
+  addItem({ title: 'Read', horizon: 'day', period: day })
+  show('day', day)
+  await click('Edit Read')
+  await click('Move to tomorrow')
+  expect(byTitle('Read').period).toBe('2027-01-01')
+  toast.value!.undo!()
+  expect(byTitle('Read').period).toBe(day)
+})
+test('keeps capitals in month names', async () => {
+  addItem({ title: 'API', horizon: 'month', period: '2027-01' })
+  show('month', '2027-01')
+  await click('Edit API')
+  screen.getByRole('button', { name: 'Move to February 2027' })
+})
+test('a yearly goal is carried, keeping the old year as history', async () => {
+  addItem({ title: 'Learn', horizon: 'year', period: '2026' })
+  show('year', '2026')
+  await click('Edit Learn')
+  await click('Carry to 2027')
+  screen.getByText('Carried forward')
+})
+test('a future task can be pulled to today', async () => {
+  addItem({ title: 'Read', horizon: 'day', period: '2027-01-05' })
+  show('day', '2027-01-05')
+  await click('Edit Read')
+  await click('Do it today')
+  expect(byTitle('Read').period).toBe(day)
+})
+test('let go, then make active again', async () => {
+  addItem({ title: 'Read', horizon: 'day', period: day })
+  show('day', day)
+  await click('Edit Read')
+  await click('Let it go')
+  screen.getByText('Let go')
+  await click('Edit Read')
+  await click('Make it active again')
+  expect(byTitle('Read').state).toBe('open')
+})
+test('edits name, goal, area and notes', async () => {
+  const goal = addItem({ title: 'Big', horizon: 'year', period: '2026' })
+  addItem({ title: 'Read', horizon: 'day', period: day })
+  show('day', day)
+  await click('Edit Read')
+  await pick('Serves the goal', 'Big (this year)')
+  await pick('Area of life', 'Faith')
+  await type('Notes', 'p. 40')
+  await type('Name', 'Read more')
+  expect(byTitle('Read more')).toMatchObject({ parentId: goal, area: 'faith', note: 'p. 40' })
+})
+test('a long-term goal takes a target year, digits only', async () => {
+  addItem({ title: 'Own business', horizon: 'later', period: 'later' })
+  show('later', 'later')
+  await click('Edit Own business')
+  await type('Reach it by (year)', '20x31')
+  expect(byTitle('Own business').by).toBe('2031')
+  screen.getByText('By 2031')
+})
+test('deletes, with undo', async () => {
+  addItem({ title: 'Read', horizon: 'day', period: day })
+  show('day', day)
+  await click('Edit Read')
+  await click('Delete')
+  expect(byTitle('Read')).toBeUndefined()
+  toast.value!.undo!()
+  expect(byTitle('Read')).toBeDefined()
+})
+test('at midnight, open tasks appear in the new day', async () => {
+  addItem({ title: 'Read', horizon: 'day', period: day })
+  show('day', '2027-01-01')
+  expect(screen.queryByText('Read')).toBeNull()
+  now.value = new Date(2027, 0, 1, 0, 1)
+  await screen.findByText('Read')
+})
+test('editing opens a sheet, which closes with Done', async () => {
+  addItem({ title: 'Read', horizon: 'day', period: day })
+  show('day', day)
+  await click('Edit Read')
+  screen.getByRole('dialog', { name: 'Edit task' })
+  await click('Done')
+  expect(screen.queryByRole('dialog')).toBeNull()
+})
+test('moving a task closes its sheet', async () => {
+  addItem({ title: 'Read', horizon: 'day', period: day })
+  show('day', day)
+  await click('Edit Read')
+  await click('Move to tomorrow')
+  expect(screen.queryByRole('dialog')).toBeNull()
+})
+const swipe = async (title: string, dx: number, pointerType = 'touch') => {
+  const row = screen.getByRole('checkbox', { name: title }).closest('.row')!
+  const at = (x: number) => ({ clientX: x, clientY: 0, pointerId: 1, pointerType })
+  await fireEvent.pointerDown(row, at(200))
+  await fireEvent.pointerMove(row, at(200 + dx))
+  await fireEvent.pointerUp(row, at(200 + dx))
+}
+test('swiping right marks done, swiping left moves to the next period', async () => {
+  addItem({ title: 'Read', horizon: 'day', period: day })
+  addItem({ title: 'Gym', horizon: 'day', period: day })
+  show('day', day)
+  await swipe('Read', 120)
+  expect(byTitle('Read').state).toBe('done')
+  await swipe('Gym', -120)
+  expect(byTitle('Gym').period).toBe('2027-01-01')
+  toast.value!.undo!()
+  expect(byTitle('Gym').period).toBe(day)
+})
+test('a short swipe or a mouse drag does nothing', async () => {
+  addItem({ title: 'Read', horizon: 'day', period: day })
+  show('day', day)
+  await swipe('Read', 40)
+  await swipe('Read', 120, 'mouse')
+  expect(byTitle('Read').state).toBe('open')
+})
+test('finished tasks sink below open ones', async () => {
+  addItem({ title: 'First', horizon: 'day', period: day })
+  addItem({ title: 'Second', horizon: 'day', period: day })
+  show('day', day)
+  await click('First', 'checkbox')
+  expect(screen.getAllByRole('checkbox').map(c => c.getAttribute('aria-label'))).toEqual(['Second', 'First'])
+})
+test('a finished task does not slide left, as there is nowhere to move it', async () => {
+  addItem({ title: 'Read', horizon: 'day', period: day, state: 'done', doneOn: day })
+  show('day', day)
+  const row = screen.getByRole('checkbox', { name: 'Read' }).closest<HTMLElement>('.row')!
+  const at = (x: number) => ({ clientX: x, clientY: 0, pointerId: 1, pointerType: 'touch' })
+  await fireEvent.pointerDown(row, at(200))
+  await fireEvent.pointerMove(row, at(80))
+  expect(row.style.transform).toBe('')
+  await fireEvent.pointerMove(row, at(320))
+  expect(row.style.transform).toBe('translateX(120px)')
+})
