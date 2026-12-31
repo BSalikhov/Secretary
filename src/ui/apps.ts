@@ -1,6 +1,8 @@
 import type { Component } from 'vue'
 import PlannerApp from './PlannerApp.vue'
 import PlannerTile from './PlannerTile.vue'
+import PrayerApp from './PrayerApp.vue'
+import PrayerTile from './PrayerTile.vue'
 
 export interface MiniApp {
   /** Where its tile leads. */
@@ -15,4 +17,5 @@ export interface MiniApp {
 /** Every app in the menu, in order. Add an app by adding it here. */
 export const apps: MiniApp[] = [
   { href: '#/today', pages: ['today', 'plan', 'review'], app: PlannerApp, tile: PlannerTile },
+  { href: '#/prayer', pages: ['prayer'], app: PrayerApp, tile: PrayerTile },
 ]

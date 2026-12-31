@@ -8,12 +8,13 @@
     "build": "vue-tsc --noEmit && vite build",
     "start": "npm run build && wrangler dev",
     "test": "vitest run",
-    "e2e": "npm run build && node e2e/run.mjs",
+    "e2e": "npm run build && (PORT=8798 node e2e/planner.mjs & a=$!; PORT=8799 node e2e/prayer.mjs; b=$?; wait $a && exit $b)",
     "deploy": "npm run build && wrangler deploy"
   },
   "dependencies": {
     "@fontsource-variable/commissioner": "^6.0.2",
     "@fontsource-variable/reem-kufi": "^6.0.2",
+    "adhan": "^4.4.6",
     "vue": "^3.5.48"
   },
   "devDependencies": {

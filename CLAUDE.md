@@ -1,6 +1,6 @@
 # Secretary
 
-A personal "super app": a menu of small apps in one installable, offline-first PWA. The planner is the first app.
+A personal "super app": a menu of small apps in one installable, offline-first PWA. It has a planner and a prayer app.
 Read `docs/ROADMAP.md` for what is done, what is next and what is already decided. Update it when you finish something.
 
 ## Commands
@@ -11,7 +11,7 @@ npm run dev        # app only
 npm start          # app and server; needs .dev.vars with SYNC_KEY=any-test-key
 npm test           # logic, components and server (Vitest)
 npx vue-tsc --noEmit
-npm run e2e        # builds, then drives the app in Chromium against the local server
+npm run e2e        # builds, then runs e2e/planner.mjs and e2e/prayer.mjs in Chromium, side by side
 ```
 
 `e2e` needs Playwright. `SHOTS=/some/existing/folder npm run e2e` also saves screenshots; look at them after any visual change.
@@ -35,6 +35,7 @@ npm run e2e        # builds, then drives the app in Chromium against the local s
 - To add an app: a component, a menu tile, and an entry in `src/ui/apps.ts`. Settings belong to the menu, not to an app.
 - Interface text lives in `src/lib/texts/{en,ru,uz}.ts`, never in a component. Use `t` from `src/lib/i18n.ts` (`t.value` in scripts).
   Add each text to all three as a whole phrase; `vue-tsc` fails if one is missing. Records keep keys, never translated words.
+- `src/lib/prayer.ts` holds prayer times (the `adhan` library) and marks. Times are shown in the place's time zone, not the device's. Isha lasts until the next day's Fajr.
 - `src/ui/state.ts` holds shared state: the clock, the address, messages with undo, and `all` (the planner's items).
 
 ## Design

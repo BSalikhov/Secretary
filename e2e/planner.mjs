@@ -1,52 +1,10 @@
-// Drives the built app in Chromium against the real worker (local, empty database).
+// The menu, the planner, backup, sync, offline use and languages.
 import assert from 'node:assert/strict'
-import { spawn } from 'node:child_process'
-import { mkdtempSync, readFileSync } from 'node:fs'
-import { createRequire } from 'node:module'
-import { tmpdir } from 'node:os'
+import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-const { chromium } = createRequire(import.meta.url)('playwright')
+import { add, device, go, run, seen, shot, shots } from './app.mjs'
 
-const PORT = 8799, url = `http://localhost:${PORT}/`
-const shots = process.env.SHOTS
-const server = spawn('npx', ['wrangler', 'dev', '--port', PORT, '--persist-to', mkdtempSync(join(tmpdir(), 'secretary-')), '--var', 'SYNC_KEY:e2e-key'],
-  { detached: true, stdio: ['ignore', 'pipe', 'pipe'], env: { ...process.env, CI: '1', WRANGLER_SEND_METRICS: 'false' } })
-let log = ''
-server.stdout.on('data', d => log += d); server.stderr.on('data', d => log += d)
-const stop = () => { try { process.kill(-server.pid) } catch {} }
-process.on('exit', stop)
-for (let i = 0; ; i++) {
-  if (await fetch(url).then(r => r.ok, () => false)) break
-  if (i > 60) { console.error(log); process.exit(1) }
-  await new Promise(r => setTimeout(r, 500))
-}
-
-const browser = await chromium.launch()
-const errors = []
-async function device(date, opts = {}) {
-  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, ...opts })
-  const page = await context.newPage()
-  await page.clock.install({ time: new Date(date) })
-  page.setDefaultTimeout(8000)
-  page.on('pageerror', e => errors.push(e.message))
-  await page.goto(url)
-  return page
-}
-const go = (p, hash) => p.evaluate(h => { location.hash = h }, hash)
-const shot = async (p, name) => {
-  const wide = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth)
-  assert.ok(wide <= 0, `${name} scrolls sideways by ${wide}px`)
-  if (shots) await p.screenshot({ path: join(shots, `${name}.png`), fullPage: true })
-}
-const add = async (p, label, text, area) => {
-  const form = p.locator('form.add', { has: p.getByLabel(label, { exact: true }) })
-  await form.getByLabel(label, { exact: true }).fill(text)
-  if (area) await form.locator('select').selectOption({ label: area })
-  await form.getByRole('button', { name: 'Add' }).click()
-}
-const seen = (p, text) => p.getByText(text, { exact: true }).first().waitFor({ timeout: 8000 })
-
-try {
+await run('planner', async () => {
   const phone = await device('2026-12-31T15:30:00', { hasTouch: true, isMobile: true })
   await shot(phone, 'home')
   await phone.getByRole('link', { name: /^Planner/ }).click()
@@ -256,10 +214,4 @@ try {
     await p.reload()
     await p.getByRole('heading', { name: 'Settings' }).waitFor()
   }
-  assert.deepEqual(errors, [])
-  console.log('e2e passed')
-} catch (e) {
-  console.error(e, errors, log.slice(-1500)); process.exitCode = 1
-} finally {
-  await browser.close(); stop()
-}
+})

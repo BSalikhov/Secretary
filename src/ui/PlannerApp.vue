@@ -18,7 +18,7 @@ const current = (p: string) => page.value === p ? 'page' : undefined
 </script>
 
 <template>
-  <div class="planner">
+  <div class="frame">
     <nav class="main" :aria-label="t.planner">
       <a href="#/" class="only-wide"><Icon name="home" />{{ t.home }}<span v-if="syncStatus.error" class="dot" role="img" :aria-label="t.syncProblem" /></a>
       <a href="#/today" :aria-current="current('today')"><Icon name="today" />{{ t.today }}</a>

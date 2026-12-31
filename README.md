@@ -4,7 +4,9 @@ Several personal apps in one, for a phone or laptop. It installs and works offli
 
 **Planner**, the first app: plan by day, week, month, year and 5 to 10 years, and close each year with a guided review.
 
-Planned apps: prayer times and tracking, books, a backend learning roadmap, Fantasy Premier League, money and business.
+**Prayer**, the second: today's times calculated on the device, one tap to mark each prayer, a monthly history and a count of prayers to make up.
+
+Planned apps: books, a backend learning roadmap, Fantasy Premier League, money and business.
 
 ## Run it
 

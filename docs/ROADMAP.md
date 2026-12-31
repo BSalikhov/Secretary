@@ -5,7 +5,7 @@ Updated 31 December 2026. Tick things off here as they are finished.
 ## Now
 
 The app is live on Cloudflare with sync, deployed by GitHub Actions. The address is in the summary of the latest "Deploy to Cloudflare" run.
-Nothing is half finished. **Next: the prayer tracker** (suggested, not yet confirmed by the owner).
+Nothing is half finished. **Next: prayer reminders** (suggested, not yet confirmed by the owner).
 
 ## Done
 
@@ -19,6 +19,7 @@ Nothing is half finished. **Next: the prayer tracker** (suggested, not yet confi
 - [x] Sorting open plans by dragging a handle, or with the arrow keys on it; the order syncs
 - [x] Languages: English, Russian and Uzbek (the new Latin letters: ö, ğ, ş, ç), chosen in Settings
 - [x] Deploys to GitHub Pages (no sync) and Cloudflare (with sync)
+- [x] Prayer app: times by city or location, twelve calculation methods, Asr by school, minutes to match a mosque; on time, late, missed; monthly history; prayers to make up. In all three languages
 
 ## Small things offered, not yet decided
 
@@ -29,12 +30,10 @@ Nothing is half finished. **Next: the prayer tracker** (suggested, not yet confi
 
 Each gets its own short design, agreed with the owner before building. These are the first ideas, not final decisions.
 
-### Prayer tracker
-- Today's five times for the owner's location, with a choice of calculation method and Asr setting; a countdown to the next one
-- Mark each prayer on time, late or missed; streaks; a count of missed prayers to make up
-- Times and tracking work offline, calculated on the device
-- Reminders while the app is closed need web push from the server on a schedule. On iPhone the app must be on the home screen
-- To ask: city, calculation method, Asr setting, phone type
+### Prayer reminders
+- A notification when a prayer's time begins, and optionally before it ends if it is not marked. Needs web push from the server on a schedule (a Worker cron trigger)
+- The server doesn't know the times: the app could send it the coming days' times, or it could calculate them with the same library
+- On iPhone the app must be on the home screen. To ask: phone type, which prayers, how long before
 
 ### Books
 - Reading list, current page, notes, a daily page target; show the current book on its menu tile
@@ -63,6 +62,9 @@ Each gets its own short design, agreed with the owner before building. These are
 | Local first, server second | Works offline and never waits for the network |
 | One user, one key | Personal app; accounts would add work and risk |
 | A typed dictionary of whole phrases, without a library | Three languages; endings and word order differ, and a missing text fails the build |
+| Uzbekistan's prayer times: 15.5° for Fajr and Isha, Hanafi Asr, Maghrib 4 minutes after sunset | Fits a published Tashkent timetable to the minute or one off in midwinter and midsummer. Not from an official statement of the method, so check it against the owner's mosque |
+| One record per prayer | Marks made on two devices never replace each other |
+| No streak that resets on an unfinished day | One bad day should not feel like starting over |
 | A menu with only working apps | No "coming soon" tiles |
 
 Design and first plan of the planner: `docs/superpowers/`.

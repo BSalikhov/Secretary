@@ -219,6 +219,81 @@ label.button { position: relative; }
 label.button input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
 label.button:focus-within { outline: 3px solid var(--focus); outline-offset: 2px; }
 
+/* Prayer. Colours of a mark: in rings, arcs and rows alike. */
+.ontime { --mark: var(--turquoise); } .late, .madeup { --mark: #8aa4ea; } .missed { --mark: #e2607a; }
+.prayer-dial { position: relative; width: min(100%, 13.5rem); margin: 0 auto; }
+.prayer-dial svg { display: block; width: 100%; }
+.prayer-dial :is(path, .base) { fill: none; stroke-width: 15; stroke: #2f458f; }
+.prayer-dial .base { stroke: #1d3070; }
+.prayer-dial path:not(.none) { stroke: var(--mark); }
+.prayer-dial path { transition: stroke .3s; }
+.prayer-dial line { stroke: #7f93d6; stroke-width: 1.5; }
+.prayer-dial .sun { fill: var(--saffron); stroke: var(--lapis); stroke-width: 4; }
+.prayer-dial .middle { position: absolute; inset: 20%; display: grid; place-content: center; text-align: center; line-height: 1.25; }
+.prayer-dial b { font: 500 2.3rem/1.1 var(--display); font-variant-numeric: tabular-nums; }
+.prayer-dial .middle span:last-child { color: #c3cef0; font-size: .95rem; }
+
+.ring { width: 100%; display: block; }
+.ring circle { fill: none; stroke-width: 4; stroke: var(--ring, var(--line)); }
+.ring circle:not(.none) { stroke: var(--mark); }
+.sky .ring { --ring: #2f458f; }
+.day { text-decoration: none; }
+.day i { position: relative; display: block; width: 100%; max-width: 44px; aspect-ratio: 1; font-style: normal; }
+.day b { position: absolute; inset: 0; display: grid; place-items: center; font-weight: 500; font-size: .9rem; font-variant-numeric: tabular-nums; }
+.day[aria-current] b { inset: 7px; border-radius: 50%; background: var(--saffron); color: var(--night); font-weight: 700; font-size: .85rem; }
+span.day { opacity: .45; }
+.week.rings .day { display: grid; justify-items: center; gap: 2px; min-height: 60px; }
+.week.rings .day::after { content: none; }
+.week.rings [aria-current] { background: none; color: inherit; }
+.week.rings [aria-current] b { color: var(--night); }
+
+.prayers { margin-top: .75rem; }
+.prayer { border-bottom: 1px solid var(--line); }
+.tap { width: 100%; min-height: 60px; justify-content: flex-start; gap: .9rem; padding: .4rem 0; border-radius: 0; background: none; color: inherit; font-weight: 400; text-align: left; outline-offset: -3px; }
+.tap:active { scale: 1; }
+.tap:disabled { opacity: 1; }
+.tap:disabled :is(.what, time) { color: var(--muted); }
+.tap time { margin-left: auto; font: 500 1.35rem/1 var(--display); font-variant-numeric: tabular-nums; }
+.what b { display: block; font-size: 1.05rem; font-weight: 600; }
+.what > span { color: var(--muted); font-size: .9rem; }
+.disc { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border: 2px solid var(--muted); border-radius: 50%; }
+.disc .icon { width: 20px; height: 20px; stroke-width: 2.4; }
+.upcoming.none .disc { border-style: dotted; opacity: .6; }
+.prayer:not(.none) .disc { border-color: var(--mark); background: var(--mark); color: var(--night); }
+.current.none .disc { border: 3px solid var(--saffron); }
+.current.none .what > span { color: var(--ink); }
+.answers { display: flex; flex-wrap: wrap; gap: .5rem; padding: 0 0 .9rem; }
+.answers button { flex: 1 1 auto; padding: 0 .8rem; background: var(--surface); color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--line); }
+.answers button:not(.clear)::before { content: ''; width: 10px; height: 10px; margin-right: .5rem; border-radius: 50%; background: var(--mark); }
+.answers [aria-pressed=true] { box-shadow: inset 0 0 0 2.5px var(--mark); }
+.answers .clear { background: none; box-shadow: none; color: var(--muted); }
+.prayers + .quiet { margin-top: 1rem; }
+.forgotten { display: flex; align-items: center; min-height: 44px; margin-top: 1rem; padding: 0 1rem; border-radius: 12px; background: var(--surface); font-weight: 600; }
+.place { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .75rem; }
+.place > :is(button, select) { flex: 1 1 11rem; width: auto; }
+.place .error { flex: 1 0 100%; margin: 0; }
+
+.calendar { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: .5rem .4rem; justify-items: center; max-width: 26rem; margin: 1.25rem auto 0; }
+.calendar .head { color: var(--muted); font-size: .85rem; }
+.calendar .day { width: 100%; display: grid; place-items: center; min-height: 44px; }
+.in-a-row { margin-top: .75rem; font: 400 1.25rem/1.35 var(--display); }
+.legend { display: flex; flex-wrap: wrap; justify-content: center; gap: .25rem 1.25rem; margin-top: 1rem; color: var(--muted); font-size: .9rem; }
+.legend span::before { content: ''; display: inline-block; width: 10px; height: 10px; margin-right: .45rem; border-radius: 50%; background: var(--mark); }
+.shares li { display: grid; grid-template-columns: 1fr auto; gap: .1rem .5rem; margin-top: .9rem; }
+.shares span { color: var(--muted); }
+.shares .bar { grid-column: 1 / -1; height: 10px; border-radius: 5px; background: linear-gradient(to right, var(--turquoise) var(--percent), var(--line) 0); }
+.none:is(p) { margin-top: 1.25rem; font: 400 1.35rem/1.35 var(--display); }
+.owed b { font-size: 1.05rem; font-weight: 600; }
+.before { display: grid; grid-template-columns: repeat(auto-fit, minmax(6.5rem, 1fr)); gap: .75rem; }
+.before label { color: var(--muted); font-size: .9rem; }
+.before input { font-size: 1rem; margin-top: .2rem; }
+.nudges li { flex-wrap: nowrap; }
+.nudges b { flex: 1; font-weight: 600; min-width: 0; }
+.nudges time { font: 500 1.2rem/1 var(--display); font-variant-numeric: tabular-nums; }
+.nudge { display: flex; align-items: center; }
+.nudge button { width: 44px; padding: 0; }
+.nudge output { width: 2.6rem; text-align: center; font-variant-numeric: tabular-nums; }
+
 /* Home: the menu of apps */
 .home { max-width: 64rem; margin: 0 auto; padding: calc(1.5rem + env(safe-area-inset-top)) 1.25rem 2rem; }
 .home header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; }
@@ -235,10 +310,10 @@ label.button:focus-within { outline: 3px solid var(--focus); outline-offset: 2px
 .dial.bare { display: block; }
 .page:not(.content *) { padding-bottom: 3rem; }
 
-/* Planner: tab bar on phones, sidebar on wide screens */
-.shell:has(.planner) { --bar: calc(60px + env(safe-area-inset-bottom)); }
+/* Inside an app: tab bar on phones, sidebar on wide screens */
+.shell:has(.frame) { --bar: calc(60px + env(safe-area-inset-bottom)); }
 @media (max-width: 59.99rem) { .only-wide { display: none !important; } }
-nav.main { position: fixed; inset: auto 0 0; z-index: 2; height: var(--bar); display: grid; grid-template-columns: repeat(5, 1fr); align-items: center; background: var(--surface); border-top: 1px solid var(--line); padding: 0 .25rem env(safe-area-inset-bottom); }
+nav.main { position: fixed; inset: auto 0 0; z-index: 2; height: var(--bar); display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; align-items: center; background: var(--surface); border-top: 1px solid var(--line); padding: 0 .25rem env(safe-area-inset-bottom); }
 nav.main > a { position: relative; display: grid; justify-items: center; align-content: center; height: 100%; font-size: .8rem; line-height: 1.3; text-decoration: none; color: var(--muted); border-radius: 12px; outline-offset: -4px; }
 nav.main > a[aria-current] { color: var(--ink); font-weight: 600; }
 nav.main > a[aria-current] .icon { stroke: var(--focus); }
@@ -250,15 +325,15 @@ nav.main > a[aria-current] .icon { stroke: var(--focus); }
 /* At the top in the review, clear of its Next button. */
 .shell:has(.stepper) .toast { inset: calc(1rem + env(safe-area-inset-top)) 1rem auto; }
 .toast p { pointer-events: auto; display: flex; align-items: center; gap: 1rem; min-height: 48px; padding: 0 1.1rem; border-radius: 14px; background: var(--night); color: #fff; box-shadow: 0 0 0 1px var(--lapis-soft); }
-.toast button { background: none; color: var(--saffron); padding: 0 .25rem; }
+.toast button { flex: none; background: none; color: var(--saffron); padding: 0 .25rem; }
 
 @media (min-width: 40rem) {
   .sheet { margin: auto; border-radius: 24px; }
   .fields .half { grid-column: auto; }
 }
 @media (min-width: 60rem) {
-  .shell:has(.planner) { --bar: 0px; }
-  .planner { display: grid; grid-template-columns: 15rem 1fr; }
+  .shell:has(.frame) { --bar: 0px; }
+  .frame { display: grid; grid-template-columns: 15rem 1fr; }
   nav.main { position: sticky; inset: 0 auto auto; height: 100vh; display: flex; flex-direction: column; align-items: stretch; gap: 2px; padding: 1.5rem .75rem; border: 0; border-right: 1px solid var(--line); }
   nav.main > a, .periods a { display: flex; align-items: center; justify-content: flex-start; gap: .75rem; height: 44px; padding: 0 .75rem; font-size: 1rem; }
   nav.main > a[aria-current] { background: var(--ground); }
@@ -267,7 +342,7 @@ nav.main > a[aria-current] .icon { stroke: var(--focus); }
   .periods [aria-current] { color: var(--ink); font-weight: 600; }
   .new { order: -1; width: auto; height: 48px; border-radius: 14px; gap: .5rem; margin-bottom: 1rem; justify-self: auto; }
   .new span { display: inline; }
-  .planner .back, .only-phone { display: none !important; }
+  .frame .back, .only-phone { display: none !important; }
   nav.main .dot { position: static; }
   .page { padding-top: 2.5rem; }
   .today { display: grid; grid-template-columns: minmax(0, 1fr) 22rem; align-items: start; }
@@ -278,7 +353,9 @@ nav.main > a[aria-current] .icon { stroke: var(--focus); }
   .dial nav b { grid-column: auto; }
   .dial nav span { font-size: .9rem; text-align: right; }
   .today .lists { width: 100%; padding: 1rem 2.5rem 3rem; }
-  .shell:has(.planner) .toast { left: 15rem; }
+  .prayer-dial { width: 16rem; }
+  .prayer-dial b { font-size: 2.6rem; }
+  .shell:has(.frame) .toast { left: 15rem; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .sheet { animation: rise .25s cubic-bezier(.2, .8, .2, 1); }

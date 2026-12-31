@@ -1,0 +1,155 @@
+// @vitest-environment happy-dom
+import { render, waitFor, within } from '@testing-library/vue'
+import { afterEach, beforeEach, expect, test, vi } from 'vitest'
+import { defaultsFor, markOf, owed, prayerSettings, PRAYERS, saveSettings, setMark } from '../src/lib/prayer'
+import App from '../src/ui/App.vue'
+import { now, startApp, toast } from '../src/ui/state'
+import { click, pick, reset, screen } from './ui'
+
+startApp()
+const day = '2026-12-31'
+/** 13:00 in Tashkent, during Dhuhr. */
+const ONE = new Date(Date.UTC(2026, 11, 31, 8))
+beforeEach(() => reset(ONE))
+afterEach(() => { vi.unstubAllGlobals() })
+const open = (hash = '#/prayer', tashkent = true) => {
+  if (tashkent) saveSettings({ place: { city: 'tashkent' }, ...defaultsFor('UZ') })
+  location.hash = hash
+  dispatchEvent(new Event('hashchange'))
+  return render(App)
+}
+const row = (name: string) => screen.getByRole('button', { name: new RegExp(`^${name}`) })
+const href = (name: string | RegExp) => screen.getByRole('link', { name }).getAttribute('href')
+
+test('without a place, prayers can be marked at once and setup is one step', async () => {
+  open('#/prayer', false)
+  screen.getByRole('heading', { name: 'Where do you pray?' })
+  await click(/^Fajr/)
+  await click('Late')
+  expect(markOf(day, 'fajr')).toBe('late')
+  await pick('City', 'Tashkent')
+  expect(prayerSettings()).toMatchObject({ place: { city: 'tashkent' }, method: 'uzbekistan', hanafi: true })
+  await waitFor(() => expect(screen.queryByRole('heading', { name: 'Where do you pray?' })).toBeNull())
+  expect(row('Fajr').textContent).toContain('06:23')
+})
+test('shows the next prayer and how long until it', () => {
+  open()
+  screen.getByText('in 2 h 22 min')
+  expect(row('Dhuhr').textContent).toContain('Now, until 15:22')
+})
+test('one tap marks the prayer whose time it is', async () => {
+  open()
+  await click(/^Dhuhr/)
+  expect(markOf(day, 'dhuhr')).toBe('ontime')
+  expect(row('Dhuhr').textContent).toContain('On time')
+})
+test('an earlier prayer asks how it went; a missed one is owed', async () => {
+  open()
+  expect(row('Fajr').textContent).toContain('Not marked')
+  await click(/^Fajr/)
+  expect(markOf(day, 'fajr')).toBeUndefined()
+  await click('Missed')
+  expect(owed().fajr).toBe(1)
+  expect(toast.value!.text).toBe('Added to the prayers to make up')
+  expect(screen.queryByRole('button', { name: 'Late' })).toBeNull()
+})
+test('a prayer whose time has not come can\'t be marked', () => {
+  open()
+  expect(row('Asr')).toHaveProperty('disabled', true)
+})
+test('a mark can be changed and cleared', async () => {
+  setMark(day, 'dhuhr', 'ontime')
+  open()
+  await click(/^Dhuhr/)
+  expect(screen.getByRole('button', { name: 'On time' }).getAttribute('aria-pressed')).toBe('true')
+  await click('Late')
+  expect(markOf(day, 'dhuhr')).toBe('late')
+  await click(/^Dhuhr/)
+  await click('Clear')
+  expect(markOf(day, 'dhuhr')).toBeUndefined()
+})
+test('a forgotten day can be filled with one tap, keeping what was marked', async () => {
+  setMark('2026-12-30', 'asr', 'missed')
+  open()
+  expect(href('Yesterday: 4 not marked')).toBe('#/prayer/2026-12-30')
+  location.hash = '#/prayer/2026-12-30'
+  dispatchEvent(new Event('hashchange'))
+  await click('The rest were on time')
+  expect(PRAYERS.map(p => markOf('2026-12-30', p))).toEqual(['ontime', 'ontime', 'missed', 'ontime', 'ontime'])
+  toast.value!.undo!()
+  expect(markOf('2026-12-30', 'fajr')).toBeUndefined()
+})
+test('a new user is not asked about yesterday', () => {
+  open()
+  expect(screen.queryByText(/^Yesterday/)).toBeNull()
+})
+test('after midnight, yesterday\'s Isha can still be prayed on time', async () => {
+  open()
+  now.value = new Date(Date.UTC(2026, 11, 31, 0, 30)) // 05:30 in Tashkent
+  await click(/^Isha, yesterday/)
+  expect(markOf('2026-12-30', 'isha')).toBe('ontime')
+  await waitFor(() => expect(screen.queryByRole('button', { name: /^Isha, yesterday/ })).toBeNull())
+})
+test('prayers to make up are counted and made up one by one', async () => {
+  setMark('2026-12-29', 'asr', 'missed'); setMark('2026-12-30', 'asr', 'missed')
+  open('#/prayer/makeup')
+  screen.getByText('2 left')
+  await click('I made up one: Asr')
+  await screen.findByText('1 left')
+  await click('Undo')
+  await screen.findByText('2 left')
+  expect(screen.queryByRole('button', { name: 'I made up one: Fajr' })).toBeNull()
+})
+test('older missed prayers can be entered', async () => {
+  open('#/prayer/makeup')
+  screen.getByText('Nothing to make up')
+  const input = screen.getByLabelText('Fajr') as HTMLInputElement
+  input.value = '12'
+  input.dispatchEvent(new Event('change'))
+  await screen.findByText('12 left')
+})
+test('history shows each day and names the prayer missed most', () => {
+  setMark('2026-12-30', 'fajr', 'missed'); setMark('2026-12-29', 'fajr', 'missed'); setMark('2026-12-30', 'asr', 'ontime')
+  open('#/prayer/history')
+  screen.getByRole('heading', { name: 'December 2026' })
+  expect(href('Wednesday 30 December, 1 of 5 prayed')).toBe('#/prayer/2026-12-30')
+  screen.getByText('Fajr is the one you miss most.')
+  screen.getByText('1 of 1 on time')
+  expect(href('Previous month')).toBe('#/prayer/history/2026-11')
+})
+test('days in a row are shown only once there are some', async () => {
+  open('#/prayer/history')
+  expect(screen.queryByText(/in a row/)).toBeNull()
+  for (const d of ['2026-12-29', '2026-12-30']) PRAYERS.forEach(p => setMark(d, p, 'ontime'))
+  await screen.findByText('2 days in a row with all five on time')
+})
+test('method, Asr and minutes can be changed, and show their effect', async () => {
+  open('#/prayer/times')
+  const fajr = () => within(screen.getByRole('listitem', { name: 'Fajr' }))
+  fajr().getByText('06:23')
+  await click('Fajr: one minute later')
+  await waitFor(() => fajr().getByText('06:24'))
+  fajr().getByText('+1')
+  await pick('Calculation method', 'Muslim World League')
+  expect(prayerSettings().method).toBe('mwl')
+  await pick('Asr by school', 'Standard (Shafi, Maliki, Hanbali)')
+  expect(prayerSettings().hanafi).toBe(false)
+})
+test('finds the place from the device', async () => {
+  vi.stubGlobal('navigator', { ...navigator, geolocation: { getCurrentPosition: (ok: any) => ok({ coords: { latitude: 41.311, longitude: 69.279 } }) } })
+  open('#/prayer', false)
+  await click('Use my location')
+  expect(prayerSettings()).toMatchObject({ place: { lat: 41.31, lng: 69.28 }, method: 'uzbekistan' })
+})
+test('says what to do when the location is refused', async () => {
+  vi.stubGlobal('navigator', { ...navigator, geolocation: { getCurrentPosition: (_: any, fail: any) => fail({ code: 1 }) } })
+  open('#/prayer', false)
+  await click('Use my location')
+  expect((await screen.findByRole('alert')).textContent).toContain('choose a city')
+})
+test('its tile in the menu tells the next prayer', async () => {
+  open('')
+  expect(href(/^Prayer/)).toBe('#/prayer')
+  screen.getByText('Asr in 2 h 22 min')
+  screen.getByText('0 of 5 prayed')
+})

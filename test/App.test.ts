@@ -150,7 +150,7 @@ test('the main page is a menu of apps, with the planner and its day at a glance'
   addItem({ title: 'Call the bank', horizon: 'day', period: '2026-12-31', percent: 50 })
   addItem({ title: 'Read', horizon: 'day', period: '2026-12-31' })
   await open('')
-  expect(screen.getAllByRole('listitem')).toHaveLength(1)
+  expect(screen.getAllByRole('listitem')).toHaveLength(2)
   expect(href(/^Planner/)).toBe('#/today')
   screen.getByText('2 open today, 25% done')
   screen.getByText('Call the bank, Read')
@@ -169,7 +169,7 @@ test('an unknown address opens the menu', async () => {
 })
 test('every planner page and the settings have a back arrow to the menu', async () => {
   await open('#/today')
-  for (const hash of ['#/today', '#/plan/month', '#/review', '#/settings']) {
+  for (const hash of ['#/today', '#/plan/month', '#/review', '#/settings', '#/prayer', '#/prayer/history', '#/prayer/makeup', '#/prayer/times']) {
     location.hash = hash
     dispatchEvent(new Event('hashchange'))
     await waitFor(() => expect(href('Back to menu')).toBe('#/'))
