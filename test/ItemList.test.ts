@@ -116,12 +116,12 @@ test('at midnight, open tasks appear in the new day', async () => {
   now.value = new Date(2027, 0, 1, 0, 1)
   await screen.findByText('Read')
 })
-test('editing opens a sheet, which closes with Done', async () => {
+test('editing opens a sheet, which closes with Close', async () => {
   addItem({ title: 'Read', horizon: 'day', period: day })
   show('day', day)
   await click('Edit Read')
   screen.getByRole('dialog', { name: 'Edit task' })
-  await click('Done')
+  await click('Close')
   expect(screen.queryByRole('dialog')).toBeNull()
 })
 test('moving a task closes its sheet', async () => {
@@ -173,4 +173,37 @@ test('a finished task does not slide left, as there is nowhere to move it', asyn
   expect(row.style.transform).toBe('')
   await fireEvent.pointerMove(row, at(320))
   expect(row.style.transform).toBe('translateX(120px)')
+})
+const slide = async (value: number) => {
+  const el = screen.getByRole('slider', { name: 'How much is done' })
+  await fireEvent.update(el, String(value))
+  await fireEvent.change(el)
+}
+test('the slider sets how much is done, and the row shows it', async () => {
+  addItem({ title: 'Read', horizon: 'day', period: day })
+  show('day', day)
+  expect(screen.queryByText(/% done/)).toBeNull()
+  await click('Edit Read')
+  await slide(40)
+  expect(byTitle('Read').percent).toBe(40)
+  screen.getByRole('button', { name: 'Edit Read, 40% done' })
+  await slide(100)
+  expect(byTitle('Read').state).toBe('done')
+  expect(screen.getByRole('checkbox', { name: 'Read' })).toHaveProperty('checked', true)
+})
+test('while dragging, the number moves but nothing is saved yet', async () => {
+  addItem({ title: 'Read', horizon: 'day', period: day, percent: 20 })
+  show('day', day)
+  await click('Edit Read, 20% done')
+  await fireEvent.update(screen.getByRole('slider', { name: 'How much is done' }), '65')
+  screen.getByText('65%')
+  expect(byTitle('Read').percent).toBe(20)
+})
+test('a goal with steps has no slider, and says where its percentage comes from', async () => {
+  const goal = addItem({ title: 'Learn', horizon: 'year', period: '2027' })
+  addItem({ title: 'Node', horizon: 'month', period: '2027-01', parentId: goal, percent: 50 })
+  show('year', '2027')
+  await click('Edit Learn, 50% done')
+  expect(screen.queryByRole('slider')).toBeNull()
+  screen.getByText('Counted from its steps: 0 of 1 done')
 })

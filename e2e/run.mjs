@@ -88,10 +88,25 @@ try {
   await seen(phone, 'For Learn backend')
   await phone.getByRole('button', { name: 'Edit Build a small API with Node' }).click()
   await phone.waitForTimeout(300); await shot(phone, 'plan-month')
-  await phone.getByRole('button', { name: 'Done', exact: true }).click()
-  await go(phone, '/plan/year/2027'); await seen(phone, '0 of 1 steps done')
+  await phone.getByRole('button', { name: 'Close', exact: true }).click()
+  await go(phone, '/plan/year/2027'); await seen(phone, '0 of 1 steps')
   await go(phone, '/plan/later'); await add(phone, 'Add a goal', 'Run my own business', 'Business')
   await shot(phone, 'plan-later')
+
+  // Percentage: dragging the slider fills the ring
+  await go(phone, '/today')
+  await phone.getByRole('button', { name: 'Edit Call the bank' }).click()
+  await phone.waitForTimeout(300)
+  const bar = await phone.getByRole('slider').boundingBox()
+  await phone.mouse.move(bar.x + 5, bar.y + bar.height / 2)
+  await phone.mouse.down()
+  await phone.mouse.move(bar.x + bar.width * 0.6, bar.y + bar.height / 2, { steps: 5 })
+  await phone.mouse.up()
+  await seen(phone, '60%')
+  await shot(phone, 'progress-edit')
+  await phone.getByRole('button', { name: 'Close', exact: true }).click()
+  await seen(phone, '60% done')
+  await shot(phone, 'progress-list')
 
   // A real touch swipe postpones a task, and does not open it
   await go(phone, '/today')

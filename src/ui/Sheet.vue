@@ -2,7 +2,7 @@
 // A dialog that rises from the bottom on phones and sits in the centre on wide screens.
 import { onBeforeUnmount, onMounted, ref, useId } from 'vue'
 
-const { closeLabel = 'Done' } = defineProps<{ title: string; closeLabel?: string }>()
+const { closeLabel = 'Close' } = defineProps<{ title: string; closeLabel?: string }>()
 const emit = defineEmits<{ close: [] }>()
 const dialog = ref<HTMLDialogElement>()
 const keyboard = ref(0)

@@ -2,7 +2,7 @@
 // An astrolabe of nested time: each ring is a period, filled as far as it has run.
 import { computed } from 'vue'
 import { elapsed, keyOf, rangeOf, relative, type Horizon } from '../lib/dates'
-import { visible } from '../lib/items'
+import { average, visible } from '../lib/items'
 import { all, now } from './state'
 
 const C = 120
@@ -20,14 +20,13 @@ function parts(h: Horizon) {
 const rings = computed(() => (Object.keys(RADII) as (keyof typeof RADII)[]).map((h) => {
   const r = RADII[h], key = keyOf(h, now.value), gone = elapsed(h, now.value), n = parts(h)
   const live = visible(all.value, h, key, now.value).filter(i => i.state === 'open' || i.state === 'done')
-  const done = live.filter(i => i.state === 'done').length
   return {
     h, r, key,
     length: 2 * Math.PI * r, gone,
     now: point(r, gone),
     ticks: Array.from({ length: n }, (_, i) => [point(r - 5, i / n), point(r + 5, i / n)] as const),
     name: h === 'year' ? key : relative(h, key, now.value),
-    done: live.length ? `${done} of ${live.length} done` : 'No plans',
+    done: live.length ? `${average(all.value, live)}% done` : 'No plans',
   }
 }))
 </script>

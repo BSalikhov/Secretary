@@ -39,7 +39,7 @@ function submit() {
 </script>
 
 <template>
-  <Sheet title="New plan" close-label="Close" @close="emit('close')">
+  <Sheet title="New plan" @close="emit('close')">
     <form @submit.prevent="submit">
       <input v-model="title" class="big" autofocus aria-label="What do you want to do?" placeholder="What do you want to do?" enterkeyhint="done">
       <fieldset class="chips">

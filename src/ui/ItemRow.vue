@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { inSentence, keyOf, shift } from '../lib/dates'
-import { AREAS, carry, possibleParents, progress, setState, type Item } from '../lib/items'
+import { AREAS, carry, percentOf, possibleParents, progress, setState, type Item } from '../lib/items'
 import { put, undoPoint } from '../lib/store'
 import { all, now, showToast } from './state'
 import AreaSelect from './AreaSelect.vue'
+import ProgressField from './ProgressField.vue'
 import Sheet from './Sheet.vue'
 import { useSwipe } from './useSwipe'
 
@@ -18,14 +19,17 @@ const parent = computed(() => all.value.find(p => p.id === item.parentId))
 const parents = computed(() => [...new Set([...(parent.value ? [parent.value] : []), ...possibleParents(all.value, h.value)])])
 const next = computed(() => shift(h.value, period, 1))
 const today = computed(() => keyOf('day', now.value))
+const percent = computed(() => percentOf(all.value, item))
+const percentText = computed(() => item.state === 'open' && percent.value ? `${percent.value}% done` : '')
 const meta = computed(() => {
-  const steps = progress(all.value, item.id)
+  const steps = progress(all.value, item)
   return [
+    percentText.value,
     item.period < period && `From ${inSentence(h.value, item.period, now.value)}`,
     item.state === 'dropped' && 'Let go',
     item.state === 'carried' && 'Carried forward',
     item.by && `By ${item.by}`,
-    steps.total > 0 && `${steps.done} of ${steps.total} steps done`,
+    steps.total > 0 && `${steps.done} of ${steps.total} steps`,
   ].filter(m => !!m) as string[]
 })
 
@@ -62,9 +66,10 @@ const hint = computed(() => dx.value > 0 ? (item.state === 'done' ? 'Not done' :
     <span v-if="dx" class="swipe" :class="dx > 0 ? 'right' : 'left'" aria-hidden="true">{{ hint }}</span>
     <div class="row" :class="{ dragging: dx }" :style="dx ? { transform: `translateX(${dx}px)` } : undefined" v-on="handlers" @click.capture="click">
       <span class="tick-area">
-        <input type="checkbox" :aria-label="item.title" :checked="item.state === 'done'" :disabled="!live" @change="toggle">
+        <input type="checkbox" :aria-label="item.title" :checked="item.state === 'done'" :disabled="!live"
+          :class="{ part: percentText }" :style="{ '--percent': `${percent}%` }" @change="toggle">
       </span>
-      <button class="open" :aria-label="`Edit ${item.title}`" aria-haspopup="dialog" @click="open = true">
+      <button class="open" :aria-label="`Edit ${item.title}${percentText && `, ${percentText}`}`" aria-haspopup="dialog" @click="open = true">
         <span class="title">{{ item.title }}</span>
         <span v-if="parent" class="for">For {{ parent.title }}</span>
         <span v-if="meta.length || item.area" class="meta">
@@ -75,6 +80,7 @@ const hint = computed(() => dx.value > 0 ? (item.state === 'done' ? 'Not done' :
     </div>
     <Sheet v-if="open" :title="h === 'day' || h === 'week' ? 'Edit task' : 'Edit goal'" @close="open = false">
       <div class="fields">
+        <ProgressField v-if="live" class="wide" :item="item" />
         <label>Name<input :value="item.title" @input="edit({ title: valueOf($event) })"></label>
         <label v-if="h !== 'later'">Serves the goal
           <select :value="item.parentId ?? ''" @change="edit({ parentId: valueOf($event) || undefined })">

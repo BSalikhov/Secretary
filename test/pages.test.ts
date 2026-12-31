@@ -19,10 +19,10 @@ test('Today shows the date with today\'s and this week\'s lists', async () => {
 })
 test('the dial links to each period, with how much is gone and done', () => {
   addItem({ title: 'a', horizon: 'day', period: '2026-12-31', state: 'done', doneOn: '2026-12-31' })
-  addItem({ title: 'b', horizon: 'day', period: '2026-12-31' })
+  addItem({ title: 'b', horizon: 'day', period: '2026-12-31', percent: 30 })
   addItem({ title: 'c', horizon: 'day', period: '2026-12-31', state: 'dropped' })
   render(TodayPage)
-  expect(link('Today 50% gone 1 of 2 done')).toBe('#/plan/day/2026-12-31')
+  expect(link('Today 50% gone 65% done')).toBe('#/plan/day/2026-12-31')
   expect(link('2026 99% gone No plans')).toBe('#/plan/year/2026')
 })
 test('Today invites the year review in December and January until it is finished', async () => {

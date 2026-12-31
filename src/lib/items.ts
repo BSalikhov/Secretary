@@ -19,6 +19,8 @@ export interface Item extends Rec {
   parentId?: string
   note?: string
   by?: string
+  /** How much is done, 0 to 99. Kept while the item is done, so that unticking returns to it. */
+  percent?: number
 }
 export type Records = Record<string, Rec>
 
@@ -49,7 +51,7 @@ export const setState = (i: Item, state: Item['state'], now = new Date()) =>
 export function carry(i: Item, period: string): () => void {
   const steps = items(getState().records).filter(c => c.parentId === i.id && c.state === 'open')
   const undoOld = undoPoint([i.id, ...steps.map(s => s.id)])
-  const id = addItem({ title: i.title, horizon: i.horizon, period, area: i.area, note: i.note, parentId: i.parentId })
+  const id = addItem({ title: i.title, horizon: i.horizon, period, area: i.area, note: i.note, percent: i.percent, parentId: i.parentId })
   put({ id: i.id, state: 'carried' }, ...steps.map(s => ({ id: s.id, parentId: id })))
   return () => { undoOld(); put({ id, deleted: true }) }
 }
@@ -58,9 +60,28 @@ export function carry(i: Item, period: string): () => void {
 export const possibleParents = (all: Item[], h: Horizon) =>
   all.filter(i => i.state === 'open' && HORIZONS.indexOf(i.horizon) > HORIZONS.indexOf(h))
 
-export const progress = (all: Item[], id: string) => {
-  const steps = all.filter(i => i.parentId === id && i.state !== 'dropped' && i.state !== 'carried')
+/** A step always has a shorter horizon than its goal, which also rules out loops. */
+const stepsOf = (all: Item[], goal: Item) => all.filter(i => i.parentId === goal.id
+  && i.state !== 'dropped' && i.state !== 'carried' && HORIZONS.indexOf(i.horizon) < HORIZONS.indexOf(goal.horizon))
+
+export function progress(all: Item[], goal: Item) {
+  const steps = stepsOf(all, goal)
   return { done: steps.filter(s => s.state === 'done').length, total: steps.length }
+}
+
+/** How much of an item is done, 0 to 100. A goal with steps gets it from them. */
+export function percentOf(all: Item[], i: Item): number {
+  if (i.state === 'done') return 100
+  const steps = stepsOf(all, i)
+  return steps.length ? average(all, steps) : i.percent ?? 0
+}
+/** Rounded down, so that 100% means everything. */
+export const average = (all: Item[], list: Item[]): number =>
+  list.length ? Math.floor(list.reduce((sum, i) => sum + percentOf(all, i), 0) / list.length) : 0
+
+export function setProgress(i: Item, percent: number, now = new Date()) {
+  if (percent >= 100) setState(i, 'done', now)
+  else put({ id: i.id, percent: percent || undefined, state: 'open', doneOn: undefined })
 }
 
 export function noteText(id: string): string {
