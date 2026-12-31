@@ -109,6 +109,16 @@ try {
   await seen(phone, '60% done')
   await shot(phone, 'progress-list')
 
+  // Editing: another date, chosen in the sheet
+  await add(phone, 'Add a task for today', 'Dentist')
+  await phone.getByRole('button', { name: 'Edit Dentist' }).click()
+  await phone.getByLabel('Date').fill('2027-01-15')
+  await phone.waitForTimeout(300); await shot(phone, 'edit-date')
+  await phone.getByRole('button', { name: 'Move to Friday 15 January' }).click()
+  await seen(phone, 'Moved to Friday 15 January')
+  await go(phone, '/plan/day/2027-01-15'); await seen(phone, 'Dentist')
+  await go(phone, '/today')
+
   // A real touch swipe postpones a task, and does not open it
   await go(phone, '/today')
   await add(phone, 'Add a task for today', 'Swipe me')

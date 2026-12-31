@@ -87,3 +87,17 @@ export function inSentence(h: Horizon, key: string, now: Date): string {
   const r = relative(h, key, now)
   return h !== 'later' && r === label(h, key) ? r : r.toLowerCase()
 }
+
+export interface When { h: Horizon; period: string; id: string; name: string }
+
+/** The periods people plan for most, nearest first. */
+export function whenChoices(now: Date): When[] {
+  const at = (h: Horizon, n: number, name?: string): When => {
+    const period = shift(h, keyOf(h, now), n)
+    return { h, period, id: `${h}/${period}`, name: name ?? period }
+  }
+  return [
+    at('day', 0, 'Today'), at('day', 1, 'Tomorrow'), at('week', 0, 'This week'), at('week', 1, 'Next week'),
+    at('month', 0, 'This month'), at('month', 1, 'Next month'), at('year', 0), at('year', 1), at('later', 0, '5 to 10 years'),
+  ]
+}

@@ -48,6 +48,12 @@ export function addItem(f: Partial<Item> & { title: string; horizon: Horizon; pe
 export const setState = (i: Item, state: Item['state'], now = new Date()) =>
   put({ id: i.id, state, doneOn: state === 'done' ? keyOf('day', now) : undefined })
 
+/** Plans an item for another period. A goal it no longer fits under is dropped. */
+export function reschedule(i: Item, horizon: Horizon, period: string) {
+  const fits = possibleParents(items(getState().records), horizon).some(p => p.id === i.parentId)
+  put({ id: i.id, horizon, period, parentId: horizon === i.horizon || fits ? i.parentId : undefined, by: horizon === 'later' ? i.by : undefined })
+}
+
 /** Copies a year's goal into a later year, keeping the old one as history. Open steps follow it. */
 export function carry(i: Item, period: string): () => void {
   const steps = items(getState().records).filter(c => c.parentId === i.id && c.state === 'open')

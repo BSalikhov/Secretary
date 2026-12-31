@@ -1,22 +1,13 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import { inSentence, keyOf, shift, type Horizon } from '../lib/dates'
+import { inSentence, whenChoices } from '../lib/dates'
 import { addItem, possibleParents, type Area } from '../lib/items'
 import { all, now, route } from './state'
 import AreaSelect from './AreaSelect.vue'
 import Sheet from './Sheet.vue'
 
 const emit = defineEmits<{ close: [] }>()
-const choices = computed(() => {
-  const at = (h: Horizon, n: number, name?: string) => {
-    const period = shift(h, keyOf(h, now.value), n)
-    return { h, period, id: `${h}/${period}`, name: name ?? period }
-  }
-  return [
-    at('day', 0, 'Today'), at('day', 1, 'Tomorrow'), at('week', 0, 'This week'), at('week', 1, 'Next week'),
-    at('month', 0, 'This month'), at('month', 1, 'Next month'), at('year', 0), at('year', 1), at('later', 0, '5 to 10 years'),
-  ]
-})
+const choices = computed(() => whenChoices(now.value))
 const [page, h, period] = route.value
 const onScreen = choices.value.find(c => page === 'plan' && c.h === h && (period ? c.period === period : true))
 const chosen = ref((onScreen ?? choices.value[0]!).id)
@@ -50,13 +41,13 @@ function submit() {
         <label v-for="c in choices" :key="c.id"><input v-model="chosen" type="radio" name="when" :value="c.id"><span>{{ c.name }}</span></label>
       </fieldset>
       <div class="fields">
-        <label v-if="parents.length">Serves the goal
+        <label v-if="parents.length" class="half">Serves the goal
           <select v-model="parentId">
             <option value="">None</option>
             <option v-for="p in parents" :key="p.id" :value="p.id">{{ p.title }} ({{ inSentence(p.horizon, p.period, now) }})</option>
           </select>
         </label>
-        <label>Area of life<AreaSelect v-model="area" /></label>
+        <label class="half">Area of life<AreaSelect v-model="area" /></label>
       </div>
       <div class="submit">
         <span role="status">{{ added }}</span>

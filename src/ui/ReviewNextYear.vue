@@ -4,6 +4,7 @@ import { addItem, AREAS, noteText, setNote, visible, type Item } from '../lib/it
 import { AREA_KEYS, getReview } from '../lib/review'
 import AddItem from './AddItem.vue'
 import { all, now } from './state'
+import EditEntry from './EditEntry.vue'
 import ItemList from './ItemList.vue'
 import TextBox from './TextBox.vue'
 
@@ -39,7 +40,7 @@ const addStep = (g: Item, title: string) =>
     <p class="lead">What would move each goal this month? Steps appear in your January plan.</p>
     <div v-for="g in goals" :key="g.id" class="first">
       <h3>{{ g.title }}</h3>
-      <ul class="plain"><li v-for="s in steps(g)" :key="s.id">{{ s.title }}</li></ul>
+      <ul class="plain"><li v-for="s in steps(g)" :key="s.id"><EditEntry :item="s" /></li></ul>
       <AddItem :label="`First step for ${g.title}`" @add="t => addStep(g, t)" />
     </div>
   </section>

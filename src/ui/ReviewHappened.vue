@@ -1,11 +1,12 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { keyOf } from '../lib/dates'
-import { addItem, AREAS, carry, setState, type Area, type Item } from '../lib/items'
+import { addItem, carry, setState, type Area, type Item } from '../lib/items'
 import { goalsOf } from '../lib/review'
-import { put, undoPoint } from '../lib/store'
+import { put } from '../lib/store'
 import AddItem from './AddItem.vue'
-import { all, now, showToast } from './state'
+import EditEntry from './EditEntry.vue'
+import { all, now, showToast, withUndo } from './state'
 
 const { year } = defineProps<{ year: number }>()
 const next = computed(() => year + 1)
@@ -17,11 +18,7 @@ const add = (state: 'done' | 'open', title: string, area?: Area) => addItem({
   title, area, state, horizon: 'year', period: String(year),
   doneOn: state === 'done' ? keyOf('day', now.value) : undefined,
 })
-function act(i: Item, text: string, f: () => void) {
-  const undo = undoPoint([i.id])
-  f()
-  showToast(text, undo)
-}
+const act = (i: Item, text: string, f: () => void) => withUndo(i.id, text, f)
 </script>
 
 <template>
@@ -30,7 +27,7 @@ function act(i: Item, text: string, f: () => void) {
     <p class="lead">Big or small. Your photos, calendar and bank history are good reminders.</p>
     <ul class="plain">
       <li v-for="i in done" :key="i.id">
-        <span>{{ i.title }}<small v-if="i.area">{{ AREAS[i.area] }}</small></span>
+        <EditEntry :item="i" />
         <button class="quiet" :aria-label="`Remove ${i.title}`" @click="act(i, 'Removed', () => put({ id: i.id, deleted: true }))">Remove</button>
       </li>
     </ul>
@@ -41,7 +38,7 @@ function act(i: Item, text: string, f: () => void) {
     <p class="lead">Add each one, then decide: does it still matter in {{ next }}?</p>
     <ul class="plain">
       <li v-for="i in open" :key="i.id">
-        <span>{{ i.title }}<small v-if="i.area">{{ AREAS[i.area] }}</small></span>
+        <EditEntry :item="i" />
         <span class="actions">
           <button :aria-label="`Carry ${i.title} to ${next}`" @click="showToast('Carried forward', carry(i, String(next)))">Carry to {{ next }}</button>
           <button class="quiet" :aria-label="`Let ${i.title} go`" @click="act(i, 'Let go', () => setState(i, 'dropped'))">Let it go</button>

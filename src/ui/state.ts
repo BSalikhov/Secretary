@@ -1,6 +1,6 @@
 import { computed, shallowRef } from 'vue'
 import { items } from '../lib/items'
-import { records } from '../lib/store'
+import { records, undoPoint } from '../lib/store'
 
 /** The current time. Refreshed each minute, and when the app comes back to the front. */
 export const now = shallowRef(new Date())
@@ -12,6 +12,12 @@ export function showToast(text: string, undo?: () => void) {
   clearTimeout(timer)
   toast.value = { text, undo }
   timer = setTimeout(() => { toast.value = undefined }, 7000)
+}
+/** Does something to one item, and offers to undo it. */
+export function withUndo(id: string, text: string, f: () => void) {
+  const undo = undoPoint([id])
+  f()
+  showToast(text, undo)
 }
 
 /** The address after #, split: "#/plan/week/2026-W53" is ['plan', 'week', '2026-W53']. */
