@@ -4,6 +4,7 @@ import { reviewYear } from '../lib/dates'
 import { t } from '../lib/i18n'
 import { AREAS } from '../lib/items'
 import { getReview, QUESTIONS, saveReview } from '../lib/review'
+import BackLink from './BackLink.vue'
 import { now } from './state'
 import ReviewHappened from './ReviewHappened.vue'
 import ReviewNextYear from './ReviewNextYear.vue'
@@ -20,10 +21,13 @@ const review = computed(() => getReview(year.value))
 <template>
   <main class="page">
     <header class="period">
-      <h1>{{ t.inReview(year) }}</h1>
-      <div class="pager">
-        <a :href="`#/review/${year - 1}`">{{ year - 1 }}</a>
-        <a v-if="year < now.getFullYear()" :href="`#/review/${year + 1}`">{{ year + 1 }}</a>
+      <BackLink />
+      <div class="heading">
+        <h1>{{ t.inReview(year) }}</h1>
+        <div class="pager">
+          <a :href="`#/review/${year - 1}`">{{ year - 1 }}</a>
+          <a v-if="year < now.getFullYear()" :href="`#/review/${year + 1}`">{{ year + 1 }}</a>
+        </div>
       </div>
     </header>
     <p class="step-name">{{ t.stepOf(step, steps.length, steps[step - 1]!) }}</p>

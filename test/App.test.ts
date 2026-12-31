@@ -167,13 +167,24 @@ test('an unknown address opens the menu', async () => {
   await open('#/nowhere')
   expect(href(/^Planner/)).toBe('#/today')
 })
-test('the planner and the settings lead back home', async () => {
+test('every planner page and the settings have a back arrow to the menu', async () => {
   await open('#/today')
-  expect(href('Home')).toBe('#/')
-  location.hash = '#/settings'
-  dispatchEvent(new Event('hashchange'))
-  await screen.findByRole('heading', { name: 'Settings' })
-  expect(href('Home')).toBe('#/')
+  for (const hash of ['#/today', '#/plan/month', '#/review', '#/settings']) {
+    location.hash = hash
+    dispatchEvent(new Event('hashchange'))
+    await waitFor(() => expect(href('Back to menu')).toBe('#/'))
+  }
+})
+test('Goals in the bar opens this year\'s goals', async () => {
+  await open('#/plan/week')
+  expect(href('Goals')).toBe('#/plan/year')
+  const current = (name: string) => screen.getByRole('link', { name }).getAttribute('aria-current')
+  expect([current('Plan'), current('Goals')]).toEqual(['page', null])
+  for (const h of ['year/2027', 'later']) {
+    location.hash = `#/plan/${h}`
+    dispatchEvent(new Event('hashchange'))
+    await waitFor(() => expect([current('Plan'), current('Goals')]).toEqual([null, 'page']))
+  }
 })
 test('N does nothing outside the planner', async () => {
   await open('')

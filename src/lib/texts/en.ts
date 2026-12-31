@@ -47,13 +47,13 @@ export const en = {
   },
 
   // Used in many places
-  add: 'Add', back: 'Back', next: 'Next', close: 'Close', cancel: 'Cancel', undo: 'Undo', home: 'Home',
+  add: 'Add', back: 'Back', next: 'Next', close: 'Close', cancel: 'Cancel', undo: 'Undo', home: 'Home', backToMenu: 'Back to menu',
   when: 'When', none: 'None', today: 'Today', settings: 'Settings', syncProblem: 'Sync problem',
   servesGoal: 'Serves the goal', area: 'Area of life', noArea: 'No area', newGoalArea: 'Area for the new goal',
   storageFull: 'This device is out of storage, so new changes are not saved. Save a backup in Settings, then free some space.',
 
   // Planner
-  planner: 'Planner', plan: 'Plan', review: 'Review', newButton: 'New',
+  planner: 'Planner', plan: 'Plan', review: 'Review', goals: 'Goals', newButton: 'New',
   nothingToday: 'Nothing planned today', allDoneToday: 'All done today',
   openToday: (open: number, percent: number) => `${open} open today, ${percent}% done`,
   openCount: (n: number) => `${n} open`,
