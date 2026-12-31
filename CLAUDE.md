@@ -1,0 +1,51 @@
+# Secretary
+
+A personal "super app": a menu of small apps in one installable, offline-first PWA. The planner is the first app.
+Read `docs/ROADMAP.md` for what is done, what is next and what is already decided. Update it when you finish something.
+
+## Commands
+
+```bash
+npm install
+npm run dev        # app only
+npm start          # app and server; needs .dev.vars with SYNC_KEY=any-test-key
+npm test           # logic, components and server (Vitest)
+npx vue-tsc --noEmit
+npm run e2e        # builds, then drives the app in Chromium against the local server
+```
+
+`e2e` needs Playwright. `SHOTS=/some/existing/folder npm run e2e` also saves screenshots; look at them after any visual change.
+
+## How we work
+
+- Test first: write a failing test, see it fail for the right reason, then write the code.
+- Before pushing, `npm test`, `vue-tsc` and `npm run e2e` must all pass.
+- **A push to `main` publishes the app** to Cloudflare and GitHub Pages. Check the runs afterwards.
+- The repository is public. Never commit keys, personal details or anyone's plans.
+- Interface text is plain English in sentence case. Say what a button does, and use the same word in its message.
+
+## Architecture
+
+- `src/lib` has no interface code. `src/ui` holds Vue 3 components. `worker/index.ts` is the whole server.
+- Everything saved is a record `{ id, type, updatedAt, deleted? }` in local storage, written with `put()` from `src/lib/store.ts`.
+  Backup, restore, undo and sync work on records of any type, so a new app only needs its own `type`.
+- Sync: `POST /api/sync` exchanges changed records; the newest `updatedAt` wins. Deleting sets `deleted`, never removes.
+- The server creates its own tables. It has one user and one secret, `SYNC_KEY`.
+- To add an app: a component, a menu tile, and an entry in `src/ui/apps.ts`. Settings belong to the menu, not to an app.
+- `src/ui/state.ts` holds shared state: the clock, the address, messages with undo, and `all` (the planner's items).
+
+## Design
+
+An astrolabe on glazed tile: lapis, turquoise and saffron, with Reem Kufi for headings and Commissioner for text.
+The dial is the one bold element; keep everything around it quiet. Colours are variables at the top of `src/styles.css`, with a dark set.
+Patterns in use: edit in a sheet, + adds from anywhere, swipe right for done and left to postpone, undo after every destructive action.
+Touch targets are at least 40px, and nothing may scroll sideways at 320px.
+
+## Traps
+
+- TypeScript stays on 6.x: `vue-tsc` does not run on 7.
+- Vue ignores a click whose time equals the moment its button appeared. In browser tests use `clock.install`, not `setFixedTime`.
+- A prop's default can't refer to another prop; use a `computed`.
+- After an update, an installed app shows the old version once more while the new one downloads.
+- GitHub Pages has no server. That build sets `VITE_NO_SERVER` and `BASE_URL`.
+- Each web address has its own local data. Moving to another address needs a backup file.
