@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue'
+import { t } from '../lib/i18n'
 import type { Area } from '../lib/items'
 import AreaSelect from './AreaSelect.vue'
 
@@ -19,7 +20,7 @@ function submit() {
 <template>
   <form class="add" @submit.prevent="submit">
     <input v-model="title" :aria-label="label" :placeholder="label" enterkeyhint="done">
-    <AreaSelect v-if="withArea" v-model="area" label="Area for the new goal" />
-    <button :disabled="!title.trim()">Add</button>
+    <AreaSelect v-if="withArea" v-model="area" :label="t.newGoalArea" />
+    <button :disabled="!title.trim()">{{ t.add }}</button>
   </form>
 </template>

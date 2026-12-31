@@ -1,0 +1,153 @@
+// Uzbek in the Latin letters of the 2026 law: ö, ğ, ş, ç.
+import type { Span } from '../dates'
+import type { Texts } from './en'
+
+// Browsers have no month and weekday names for Uzbek in Latin letters.
+const MONTHS = ['yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun', 'iyul', 'avgust', 'sentabr', 'oktabr', 'noyabr', 'dekabr']
+const DAYS = ['yakşanba', 'duşanba', 'seşanba', 'çorşanba', 'payşanba', 'juma', 'şanba']
+
+const upper = (s: string) => s.replace(/^./, c => c.toUpperCase())
+const two = (n: number) => String(n).padStart(2, '0')
+const dayMonth = (d: Date) => `${d.getDate()}-${MONTHS[d.getMonth()]}`
+const week = (p: Span) => p.start.getMonth() === p.last.getMonth()
+  ? `${p.start.getDate()}–${dayMonth(p.last)}` : `${dayMonth(p.start)} – ${dayMonth(p.last)}`
+
+function label(p: Span): string {
+  if (p.h === 'later') return 'Keyingi 5–10 yil'
+  if (p.h === 'year') return p.key
+  if (p.h === 'day') return `${dayMonth(p.start)}, ${DAYS[p.start.getDay()]}`
+  return p.h === 'month' ? `${p.start.getFullYear()}-yil ${MONTHS[p.start.getMonth()]}` : week(p)
+}
+const UNIT = { week: 'hafta', month: 'oy', year: 'yil' }
+function within(p: Span): string {
+  if (p.h === 'later') return 'keyinroq'
+  if (p.near === undefined) return label(p)
+  if (p.h === 'day') return ['keça', 'bugun', 'ertaga'][p.near + 1]!
+  return `${['ötgan', 'şu', 'keyingi'][p.near + 1]} ${UNIT[p.h]}`
+}
+const name = (p: Span) => upper(within(p))
+/** The form that takes an ending: "ertangi kun" + "ga". */
+function stem(p: Span): string {
+  if (p.h === 'later') return 'keyingi 5–10 yil'
+  if (p.h === 'day' && p.near === 1) return 'ertangi kun'
+  if (p.near !== undefined || p.h === 'day' || p.h === 'month') return within(p)
+  return p.h === 'week' ? `${week(p)} haftasi` : `${p.key}-yil`
+}
+const to = (p: Span) => upper(`${stem(p)}ga`)
+const list = (l: string[]) => l.length < 2 ? l.join('') : `${l.slice(0, -1).join(', ')} va ${l.at(-1)}`
+
+export const uz: Texts = {
+  label, name, within,
+  moved: p => `${to(p)} köçirildi`,
+  move: p => `${to(p)} köçiriş`,
+  from: p => `${upper(stem(p))}dan qolgan`,
+  addedTo: p => `${to(p)} qöşildi`,
+  addFor: (p, goal) => p.h === 'later' ? `${goal ? 'Maqsad' : 'Vazifa'} qöşiş` : `${to(p)} ${goal ? 'maqsad' : 'vazifa'} qöşiş`,
+  years5to10: '5–10 yil',
+  weekdays: ['Du', 'Se', 'Ço', 'Pa', 'Ju', 'Şa', 'Ya'],
+  monthShort: d => MONTHS[d.getMonth()]!.slice(0, 3),
+  stamp: d => `${dayMonth(d)}, ${two(d.getHours())}:${two(d.getMinutes())}`,
+
+  areas: { faith: 'Iymon', health: 'Salomatlik', family: 'Oila', learning: 'Bilim', work: 'Iş', money: 'Pul', business: 'Biznes' },
+  scores: ['Qarovsiz', 'Sust', 'Örta', 'Yaxşi', 'A’lo'],
+  questions: {
+    proud: 'Nimadan eng köp minnatdorsiz va nima bilan faxrlanasiz?',
+    hard: 'Nima qiyin böldi va uni qanday yengdingiz?',
+    learned: 'Özingiz haqingizda nimani bilib oldingiz?',
+    people: 'Sizga kim yordam berdi va kimga köproq vaqt ajratiş kerak?',
+    leave: 'Qaysi odat yoki taşviş ortda qoladi?',
+  },
+
+  add: 'Qöşiş', back: 'Orqaga', next: 'Keyingi', close: 'Yopiş', cancel: 'Bekor qiliş', undo: 'Qaytariş', home: 'Asosiy',
+  when: 'Qaçon', none: 'Yöq', today: 'Bugun', settings: 'Sozlamalar', syncProblem: 'Sinxronlaşda muammo',
+  servesGoal: 'Qaysi maqsad uçun', area: 'Hayot sohasi', noArea: 'Sohasiz', newGoalArea: 'Yangi maqsad sohasi',
+  storageFull: 'Qurilmada joy qolmadi, şuning uçun yangi özgarişlar saqlanmayapti. Sozlamalarda nusxa saqlang, keyin joy böşating.',
+
+  planner: 'Rejalar', plan: 'Reja', review: 'Yakun', newButton: 'Yangi',
+  nothingToday: 'Bugunga reja yöq', allDoneToday: 'Bugungi işlar bajarildi',
+  openToday: (open, percent) => `Bugun ${open} ta vazifa qoldi, ${percent}% bajarildi`,
+  openCount: n => `${n} ta vazifa qoldi`,
+  plansByPeriod: 'Davrlar böyiça rejalar', daysOfWeek: 'Hafta kunlari',
+  gonePercent: n => `${n}% ötdi`, donePercent: n => `${n}% bajarildi`, noPlans: 'Reja yöq',
+  continueReview: year => `${year}-yil yakunini davom ettiriş`,
+  startReview: year => `${year}-yilni yakunlang, ${year + 1}-yilni boşlang`,
+  reviewInvite: 'Ötgan yilga nazar taşlang, keyin yangi yil uçun maqsad qöying.',
+  periodLength: 'Davr uzunligi',
+  tabs: { day: 'Kun', week: 'Hafta', month: 'Oy', year: 'Yil', later: '5–10 yil' },
+  previousPeriod: { day: 'Oldingi kun', week: 'Oldingi hafta', month: 'Oldingi oy', year: 'Oldingi yil', later: 'Orqaga' },
+  nextPeriod: { day: 'Keyingi kun', week: 'Keyingi hafta', month: 'Keyingi oy', year: 'Keyingi yil', later: 'Keyingi' },
+  now: 'Hozir', laterLead: 'Hayotingizni qanday körmoqçisiz? Yillik maqsadlar şunga xizmat qilişi mumkin.',
+  notes: 'Qaydlar', notesHint: 'Nima yaxşi böldi, nimani özgartiriş kerak', laterNotesHint: 'Bular siz uçun nega muhim',
+
+  editItem: title => `Tahrirlaş: ${title}`,
+  forGoal: title => `Maqsad: ${title}`,
+  byYear: year => `${year}-yilgaça`,
+  stepsDone: (done, total) => `${total} qadamdan ${done} tasi`,
+  done: 'Bajarildi', notDone: 'Bajarilmadi', letGo: 'Voz keçildi', carriedForward: 'Keyinga köçirildi',
+  editTask: 'Vazifani tahrirlaş', editGoal: 'Maqsadni tahrirlaş', name_: 'Nomi', description: 'Tavsif', date: 'Sana', reachBy: 'Qaysi yilgaça erişiş kerak',
+  carryTo: year => `${year}-yilga köçiriş`, carriedTo: year => `${year}-yilga köçirildi`,
+  doToday: 'Bugun bajariş', letItGo: 'Voz keçiş', makeActive: 'Rejaga qaytariş', activeAgain: 'Rejaga qaytarildi',
+  delete: 'Öçiriş', deleted: 'Öçirildi',
+  howMuchDone: 'Qança qismi bajarildi',
+  countedFromSteps: (done, total) => `Qadamlar böyiça: ${total} tadan ${done} tasi bajarildi`,
+  newPlan: 'Yangi reja', whatToDo: 'Nima qilmoqçisiz?', descriptionOptional: 'Tavsif (ixtiyoriy)',
+
+  inReview: year => `${year}-yil yakuni`,
+  reviewSteps: year => ['Nimalar böldi', 'Hayot sohalari', 'Savollar', `${year + 1}-yil rejasi`, 'Xulosa'],
+  stepOf: (n, total, step) => `${total} qadamdan ${n}-qadam: ${step}`,
+  nextStep: step => `Keyingi: ${step}`,
+  rateLead: year => `${year}-yil har bir sohada qanday ötdi?`,
+  questionsLead: 'Qisqa javob ham yetadi. Yozganingiz darhol saqlanadi.',
+  whatYouDid: year => `${year}-yilda nimalar qildingiz`,
+  whatYouDidLead: 'Katta-kiçik hamma iş. Suratlar, taqvim va tölovlar tarixi eslaşga yordam beradi.',
+  somethingDone: 'Qilgan işingiz', remove: 'Olib taşlaş', removed: 'Olib taşlandi', removeItem: title => `Olib taşlaş: ${title}`,
+  unfinished: 'Qilmoqçi bölib, tugatmagan işlaringiz',
+  unfinishedLead: year => `Har birini qöşing va qaror qiling: u ${year}-yilda ham muhimmi?`,
+  somethingUnfinished: 'Tugallanmagan iş',
+  carryItem: (title, year) => `${year}-yilga köçiriş: ${title}`,
+  letItemGo: title => `Voz keçiş: ${title}`,
+  itemIsDone: title => `Bajarganman: ${title}`,
+  iDidIt: 'Bajarganman', markedDone: 'Bajarilgan deb belgilandi',
+  intention: year => `${year}-yil uçun niyatingiz`,
+  intentionHint: 'Bitta gap. U yil böyi «Bugun» sahifasining tepasida turadi.',
+  goalsFor: year => `${year}-yil maqsadlari`,
+  lowScores: areas => `Past baholangan sohalar: ${list(areas).toLowerCase()}.`,
+  goalsLead: 'Amalga oşadigan bir neçta maqsad uzun röyxatdan yaxşiroq.',
+  firstSteps: 'Yanvardagi birinçi qadamlar',
+  firstStepsLead: 'Bu oy har bir maqsadga nima yaqinlaştiradi? Qadamlar yanvar rejasida körinadi.',
+  firstStepFor: title => `Birinçi qadam: ${title}`,
+  doneIn: year => `${year}-yilda bajarildi`, areasTitle: 'Hayot sohalari',
+  intentionFor: year => `${year}-yil uçun niyat`,
+  summaryEmpty: ['Bu yerda hali heç narsa yöq. Boşlang:', '«Nimalar böldi»', '.'],
+  summaryText: 'Nusxalaş uçun xulosa matni', copySummary: 'Xulosani nusxalaş', summaryCopied: 'Xulosa nusxalandi',
+  openYear: year => `${year}-yilni oçiş`,
+  finishReview: year => `${year}-yilni yakunlaş`, reviewFinished: year => `${year}-yil yakunlandi`,
+
+  language: 'Til', sameAsDevice: 'Qurilmadagidek',
+  sync: 'Sinxronlaş', syncing: 'Sinxronlanmoqda…', waitingSync: 'Birinçi sinxronlaş kutilmoqda.',
+  upToDate: when => `Hammasi sinxronlangan. Oxirgi marta: ${when}.`,
+  noServer: 'Ilovaning bu nusxasida server yöq, şuning uçun rejalar şu qurilmada qoladi. Boşqa qurilmaga ötkaziş uçun nusxa saqlang.',
+  syncNow: 'Hozir sinxronlaş', disconnect: 'Bu qurilmani uziş',
+  connectLead: 'Rejalaringiz faqat şu qurilmada. Boşqa qurilmalarda ham köriş uçun serverda belgilagan sinxronlaş kalitini kiriting.',
+  syncKey: 'Sinxronlaş kaliti', connect: 'Ulaş',
+  backupFile: 'Zaxira nusxa', lastSaved: when => `Oxirgi nusxa: ${when}.`, neverSaved: 'Bu qurilmada hali nusxa saqlamagansiz.',
+  keepCopy: 'Nusxani boşqa joyda ham saqlang.',
+  saveBackup: 'Nusxa saqlaş', restoreFile: 'Fayldan tiklaş', backupRestored: 'Nusxa tiklandi',
+  serverBackups: 'Serverdagi nusxalar',
+  serverBackupsLead: 'Server ilovadan foydalangan har bir kuningiz boşidagi nusxani saqlaydi: oxirgi 30 ta şunday kun uçun.',
+  showServerBackups: 'Serverdagi nusxalarni körsatiş', noServerBackups: 'Hali yöq. Birinçisi keyingi sinxronlaşda paydo böladi.',
+  records: n => `${n} ta yozuv`,
+  restore: 'Tiklaş', restoreFrom: from => `Tiklaş: ${from}`,
+  replaceTitle: 'Hammasi almaştirilsinmi?', replaceButton: 'Hammasini almaştiriş',
+  size: n => `Unda ${n} ta reja va maqsad bor`,
+  replaceText: (from, size) => `Nusxa (${from}) ilovadagi hamma narsaning örnini egallaydi. ${size}. Buni darhol qaytariş mumkin.`,
+
+  errors: {
+    offline: 'Aloqa yöq. Özgarişlar şu yerda saqlandi va keyinroq sinxronlanadi.',
+    wrongKey: 'Server bu kalitni qabul qilmadi. Uni tekşirib, qayta ulang.',
+    noKey: 'Serverda hali SYNC_KEY belgilanmagan. Uni belgilab, qayta ulang.',
+    server: status => `Server notöğri javob berdi (${status}). Özgarişlar şu yerda saqlandi.`,
+    notBackup: 'Bu fayl Secretary nusxasi emas. Nomi secretary-….json bölgan faylni tanlang.',
+    damaged: 'Bu nusxa buzilgan. Heç narsa özgarmadi. Eskiroq nusxani sinab köring.',
+  },
+}

@@ -32,6 +32,8 @@ npm run e2e        # builds, then drives the app in Chromium against the local s
 - Sync: `POST /api/sync` exchanges changed records; the newest `updatedAt` wins. Deleting sets `deleted`, never removes.
 - The server creates its own tables. It has one user and one secret, `SYNC_KEY`.
 - To add an app: a component, a menu tile, and an entry in `src/ui/apps.ts`. Settings belong to the menu, not to an app.
+- Interface text lives in `src/lib/texts/{en,ru,uz}.ts`, never in a component. Use `t` from `src/lib/i18n.ts` (`t.value` in scripts).
+  Add each text to all three as a whole phrase; `vue-tsc` fails if one is missing. Records keep keys, never translated words.
 - `src/ui/state.ts` holds shared state: the clock, the address, messages with undo, and `all` (the planner's items).
 
 ## Design
@@ -43,6 +45,8 @@ Touch targets are at least 40px, and nothing may scroll sideways at 320px.
 
 ## Traps
 
+- Uzbek uses the letters of the 2026 law (ö, ğ, ş, ç), not oʻ, gʻ, sh, ch. Browsers have no Uzbek Latin month names, so ours are in `uz.ts`.
+- Reem Kufi has no Cyrillic; Russian headings use Commissioner. Don't name a variable `t` in a component: it hides the texts.
 - TypeScript stays on 6.x: `vue-tsc` does not run on 7.
 - Vue ignores a click whose time equals the moment its button appeared. In browser tests use `clock.install`, not `setFixedTime`.
 - A prop's default can't refer to another prop; use a `computed`.

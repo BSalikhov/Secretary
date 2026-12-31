@@ -1,3 +1,5 @@
+import { t } from './i18n'
+
 export type Horizon = 'day' | 'week' | 'month' | 'year' | 'later'
 export const HORIZONS: Horizon[] = ['day', 'week', 'month', 'year', 'later']
 
@@ -57,47 +59,38 @@ export function elapsed(h: Horizon, now: Date): number {
   return (now.getTime() - a.getTime()) / (b.getTime() - a.getTime())
 }
 
-const fmt = (d: Date, o: Intl.DateTimeFormatOptions) => d.toLocaleDateString('en-GB', o)
-
-export function label(h: Horizon, key: string): string {
-  if (h === 'later') return 'The next 5 to 10 years'
-  if (h === 'year') return key
-  const [a, b] = rangeOf(h, key)
-  if (h === 'day') return fmt(a, { weekday: 'long', day: 'numeric', month: 'long' })
-  if (h === 'month') return fmt(a, { month: 'long', year: 'numeric' })
-  const short = { day: 'numeric', month: 'short' } as const
-  return `${fmt(a, short)} to ${fmt(addDays(b, -1), short)}`
+/** A period, as the texts need it. */
+export interface Span {
+  h: Horizon
+  key: string
+  /** -1, 0 or 1 for the period before, now and after. */
+  near?: -1 | 0 | 1
+  /** First and last day. "Later" has none, so both are today. */
+  start: Date
+  last: Date
+}
+export function spanOf(h: Horizon, key: string, now: Date): Span {
+  if (h === 'later') return { h, key, start: now, last: now }
+  const [start, end] = rangeOf(h, key), cur = keyOf(h, now)
+  return { h, key, near: ([-1, 0, 1] as const).find(n => shift(h, cur, n) === key), start, last: addDays(end, -1) }
 }
 
-export function relative(h: Horizon, key: string, now: Date): string {
-  const cur = keyOf(h, now)
-  if (h === 'later') return 'Later'
-  const day = h === 'day'
-  if (key === cur) return day ? 'Today' : `This ${h}`
-  if (key === shift(h, cur, 1)) return day ? 'Tomorrow' : `Next ${h}`
-  if (key === shift(h, cur, -1)) return day ? 'Yesterday' : `Last ${h}`
-  return label(h, key)
-}
+export const label = (h: Horizon, key: string): string => t.value.label(spanOf(h, key, new Date()))
+export const relative = (h: Horizon, key: string, now: Date): string => t.value.name(spanOf(h, key, now))
 
 /** The year to review: the current one in December, otherwise the last one. */
 export const reviewYear = (now: Date) => now.getFullYear() - (now.getMonth() === 11 ? 0 : 1)
-
-/** `relative`, for the middle of a sentence: "tomorrow", but "February 2027". */
-export function inSentence(h: Horizon, key: string, now: Date): string {
-  const r = relative(h, key, now)
-  return h !== 'later' && r === label(h, key) ? r : r.toLowerCase()
-}
 
 export interface When { h: Horizon; period: string; id: string; name: string }
 
 /** The periods people plan for most, nearest first. */
 export function whenChoices(now: Date): When[] {
-  const at = (h: Horizon, n: number, name?: string): When => {
+  const at = (h: Horizon, n: number): When => {
     const period = shift(h, keyOf(h, now), n)
-    return { h, period, id: `${h}/${period}`, name: name ?? period }
+    return { h, period, id: `${h}/${period}`, name: h === 'year' ? period : h === 'later' ? t.value.years5to10 : relative(h, period, now) }
   }
   return [
-    at('day', 0, 'Today'), at('day', 1, 'Tomorrow'), at('week', 0, 'This week'), at('week', 1, 'Next week'),
-    at('month', 0, 'This month'), at('month', 1, 'Next month'), at('year', 0), at('year', 1), at('later', 0, '5 to 10 years'),
+    at('day', 0), at('day', 1), at('week', 0), at('week', 1),
+    at('month', 0), at('month', 1), at('year', 0), at('year', 1), at('later', 0),
   ]
 }

@@ -1,8 +1,9 @@
 <script setup lang="ts">
 // A dialog that rises from the bottom on phones and sits in the centre on wide screens.
 import { onBeforeUnmount, onMounted, ref, useId } from 'vue'
+import { t } from '../lib/i18n'
 
-const { closeLabel = 'Close' } = defineProps<{ title: string; closeLabel?: string }>()
+defineProps<{ title: string; closeLabel?: string }>()
 const emit = defineEmits<{ close: [] }>()
 const dialog = ref<HTMLDialogElement>()
 const keyboard = ref(0)
@@ -26,7 +27,7 @@ onBeforeUnmount(() => window.visualViewport?.removeEventListener('resize', measu
     <div class="sheet-body">
       <header>
         <h2 :id="id">{{ title }}</h2>
-        <button type="button" class="plain-button" @click="dialog!.close()">{{ closeLabel }}</button>
+        <button type="button" class="plain-button" @click="dialog!.close()">{{ closeLabel ?? t.close }}</button>
       </header>
       <slot />
     </div>

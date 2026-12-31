@@ -2,6 +2,7 @@
 // An astrolabe of nested time: each ring is a period, filled as far as it has run.
 import { computed } from 'vue'
 import { elapsed, keyOf, rangeOf, relative, type Horizon } from '../lib/dates'
+import { t } from '../lib/i18n'
 import { average, visible } from '../lib/items'
 import { all, now } from './state'
 
@@ -29,7 +30,7 @@ const rings = computed(() => (Object.keys(RADII) as (keyof typeof RADII)[]).map(
     now: point(r, gone),
     ticks: Array.from({ length: n }, (_, i) => [point(r - 5, i / n), point(r + 5, i / n)] as const),
     name: h === 'year' ? key : relative(h, key, now.value),
-    done: live.length ? `${average(all.value, live)}% done` : 'No plans',
+    done: live.length ? t.value.donePercent(average(all.value, live)) : t.value.noPlans,
   }
 }))
 </script>
@@ -46,11 +47,11 @@ const rings = computed(() => (Object.keys(RADII) as (keyof typeof RADII)[]).map(
       <rect class="star" :x="C - 27" :y="C - 27" width="54" height="54" />
       <rect class="star" :x="C - 27" :y="C - 27" width="54" height="54" :transform="`rotate(45 ${C} ${C})`" />
       <text :x="C" :y="C + 3">{{ now.getDate() }}</text>
-      <text class="month" :x="C" :y="C + 18">{{ now.toLocaleDateString('en-GB', { month: 'short' }) }}</text>
+      <text class="month" :x="C" :y="C + 18">{{ t.monthShort(now) }}</text>
     </svg>
-    <nav v-if="!bare" aria-label="Plans by period">
+    <nav v-if="!bare" :aria-label="t.plansByPeriod">
       <a v-for="g in rings" :key="g.h" :href="`#/plan/${g.h}/${g.key}`">
-        <b>{{ g.name }}</b>{{ ' ' }}<span>{{ Math.floor(g.gone * 100) }}% gone</span>{{ ' ' }}<span>{{ g.done }}</span>
+        <b>{{ g.name }}</b>{{ ' ' }}<span>{{ t.gonePercent(Math.floor(g.gone * 100)) }}</span>{{ ' ' }}<span>{{ g.done }}</span>
       </a>
     </nav>
   </div>

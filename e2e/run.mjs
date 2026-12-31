@@ -192,6 +192,39 @@ try {
   // Smallest phone
   const small = await device('2026-12-31T15:30:00', { viewport: { width: 320, height: 640 } })
   for (const h of ['/', '/today', '/plan/year/2026', '/review/2026/2', '/settings']) { await go(small, h); await small.waitForTimeout(100); await shot(small, `small${h.replaceAll('/', '-')}`) }
+
+  // Other languages, on the smallest phone: the device's language is the default, and everything fits
+  for (const [locale, date, add_, edit, heading] of [
+    ['ru-RU', 'Четверг, 31 декабря', 'Добавить', /^Изменить: Прочитать/, 'Настройки'],
+    ['uz-UZ', '31-dekabr, payşanba', 'Qöşiş', /^Tahrirlaş: Прочитать/, 'Sozlamalar'],
+  ]) {
+    const p = await device('2026-12-31T15:30:00', { viewport: { width: 320, height: 640 }, locale })
+    const code = locale.slice(0, 2)
+    await go(p, '/today')
+    await p.getByRole('heading', { name: date }).waitFor()
+    assert.equal(await p.evaluate(() => document.documentElement.lang), code)
+    await p.locator('form.add input').first().fill('Прочитать книгу Navoiy')
+    await p.getByRole('button', { name: add_, exact: true }).click()
+    await p.getByRole('button', { name: edit }).waitFor()
+    for (const h of ['/', '/today', '/plan/day', '/plan/week', '/plan/month', '/plan/year/2026', '/plan/later',
+      '/review/2026/1', '/review/2026/2', '/review/2026/3', '/review/2026/4', '/review/2026/5', '/settings']) {
+      await go(p, h); await p.waitForTimeout(100); await shot(p, `${code}${h.replaceAll('/', '-')}`)
+    }
+    await p.getByRole('heading', { name: heading }).waitFor()
+    await go(p, '/today')
+    await p.getByRole('button', { name: edit }).click()
+    await p.waitForTimeout(300); await shot(p, `${code}-edit`)
+    await p.keyboard.press('Escape')
+    await p.locator('.new').click()
+    await p.waitForTimeout(300); await shot(p, `${code}-quick-add`)
+    await p.keyboard.press('Escape')
+    // Switching by hand works without a reload, and is remembered
+    await go(p, '/settings')
+    await p.locator('select.language').selectOption('en')
+    await p.getByRole('heading', { name: 'Settings' }).waitFor()
+    await p.reload()
+    await p.getByRole('heading', { name: 'Settings' }).waitFor()
+  }
   assert.deepEqual(errors, [])
   console.log('e2e passed')
 } catch (e) {

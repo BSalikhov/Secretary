@@ -68,7 +68,7 @@ test('client: tries again a few seconds after losing the connection', async () =
   online = false
   put({ id: 'offline', title: 't' })
   await syncNow()
-  expect(syncStatus.value.error).toContain('No connection')
+  expect(syncStatus.value.error?.message).toContain('No connection')
   await vi.advanceTimersByTimeAsync(5000)
   online = true
   await vi.advanceTimersByTimeAsync(10_000)

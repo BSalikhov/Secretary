@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { keyOf, label, reviewYear } from '../lib/dates'
+import { keyOf, label, relative, reviewYear } from '../lib/dates'
+import { t } from '../lib/i18n'
 import { noteText } from '../lib/items'
 import { records } from '../lib/store'
 import { now } from './state'
@@ -25,15 +26,15 @@ const intention = computed(() => noteText(`intention:${now.value.getFullYear()}`
     <div class="lists">
       <p v-if="intention" class="intention">{{ intention }}</p>
       <a v-if="inSeason" class="season" :href="`#/review/${year}`">
-        <b>{{ review && !review.deleted ? `Continue your ${year} review` : `Close ${year}, open ${year + 1}` }}</b>
-        <span>Look back at the year, then set your goals for the next one.</span>
+        <b>{{ review && !review.deleted ? t.continueReview(year) : t.startReview(year) }}</b>
+        <span>{{ t.reviewInvite }}</span>
       </a>
       <section>
-        <h2>Today</h2>
+        <h2>{{ t.today }}</h2>
         <ItemList horizon="day" :period="today" />
       </section>
       <section>
-        <h2>This week</h2>
+        <h2>{{ relative('week', keyOf('week', now), now) }}</h2>
         <ItemList horizon="week" :period="keyOf('week', now)" />
       </section>
     </div>

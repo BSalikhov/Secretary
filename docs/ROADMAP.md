@@ -16,6 +16,7 @@ Nothing is half finished. **Next: the prayer tracker** (suggested, not yet confi
 - [x] Quick add, swipes, week strip, dark mode, laptop sidebar
 - [x] Backup file, daily server backups (30 kept), sync between devices
 - [x] Menu of apps as the main page
+- [x] Languages: English, Russian and Uzbek (the new Latin letters: ö, ğ, ş, ç), chosen in Settings
 - [x] Deploys to GitHub Pages (no sync) and Cloudflare (with sync)
 
 ## Small things offered, not yet decided
@@ -60,6 +61,7 @@ Each gets its own short design, agreed with the owner before building. These are
 | Cloudflare Worker and D1, without a framework | Free, can run on a schedule later; three endpoints don't need one. Reconsider Hono as it grows |
 | Local first, server second | Works offline and never waits for the network |
 | One user, one key | Personal app; accounts would add work and risk |
+| A typed dictionary of whole phrases, without a library | Three languages; endings and word order differ, and a missing text fails the build |
 | A menu with only working apps | No "coming soon" tiles |
 
 Design and first plan of the planner: `docs/superpowers/`.

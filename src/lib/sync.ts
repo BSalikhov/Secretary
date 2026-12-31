@@ -1,8 +1,9 @@
 import { shallowRef } from 'vue'
+import { AppError } from './i18n'
 import { getState, markAllDirty, markSent, merge, setOnEdit, type Rec } from './store'
 
 interface Conf { key: string; seq: number; lastAt: number }
-export interface SyncStatus { on: boolean; busy: boolean; error?: string; lastAt: number }
+export interface SyncStatus { on: boolean; busy: boolean; error?: Error; lastAt: number }
 
 const KEY = 'secretary.sync'
 const BATCH = 100
@@ -20,14 +21,13 @@ async function api(path: string, body?: unknown, key = conf.key): Promise<any> {
       method: body ? 'POST' : 'GET', body: body ? JSON.stringify(body) : undefined,
       headers: { authorization: `Bearer ${encodeURIComponent(key)}`, 'content-type': 'application/json' },
     })
-  } catch { throw new Offline('No connection. Changes are saved here and will sync later.') }
-  if (res.status === 401) throw new Error('The server refused this sync key. Check it and connect again.')
-  if (res.status === 503) throw new Error('The server has no SYNC_KEY yet. Set one, then connect again.')
-  if (!res.ok || !res.headers.get('content-type')?.includes('json')) throw new Error(`The server did not answer properly (${res.status}). Changes are saved here.`)
+  } catch { throw new AppError('offline') }
+  if (res.status === 401) throw new AppError('wrongKey')
+  if (res.status === 503) throw new AppError('noKey')
+  if (!res.ok || !res.headers.get('content-type')?.includes('json')) throw new AppError('server', res.status)
   return res.json()
 }
 
-class Offline extends Error {}
 let retry: ReturnType<typeof setTimeout> | undefined
 let wait = 5000
 
@@ -42,8 +42,8 @@ export function syncNow(): Promise<void> {
   running = run()
     .then(() => { save({ lastAt: Date.now() }); setStatus({ error: undefined, lastAt: conf.lastAt }); wait = 5000 })
     .catch((e: Error) => {
-      setStatus({ error: e.message })
-      if (!(e instanceof Offline)) return
+      setStatus({ error: e })
+      if (!(e instanceof AppError && e.key === 'offline')) return
       retry = setTimeout(syncNow, wait)
       wait = Math.min(wait * 2, 60_000)
     })

@@ -1,15 +1,9 @@
+import { t } from './i18n'
 import { AREAS, noteText, visible, type Area, type Item } from './items'
 import { getState, put } from './store'
 
-export const QUESTIONS: Record<string, string> = {
-  proud: 'What are you most grateful for and proud of?',
-  hard: 'What was hard, and how did you get through it?',
-  learned: 'What did you learn about yourself?',
-  people: 'Who helped you, and who needs more of your time?',
-  leave: 'Which habit or worry stays behind?',
-}
-export const SCORES = ['Neglected', 'Weak', 'Fair', 'Good', 'Strong']
-export const AREA_KEYS = Object.keys(AREAS) as Area[]
+/** Answers are saved by these keys. */
+export const QUESTIONS = ['proud', 'hard', 'learned', 'people', 'leave'] as const
 
 export interface Review { ratings: Partial<Record<Area, number>>; answers: Record<string, string>; finished: boolean }
 
@@ -29,15 +23,16 @@ export function summarise(year: number, all: Item[], now: Date): Block[] {
   const { ratings, answers } = getReview(year)
   const titles = (l: Item[]) => l.map(i => i.title)
   const next = visible(all, 'year', String(year + 1), now).filter(i => i.state === 'open' || i.state === 'done')
+  const x = t.value
   return [
-    { title: `Done in ${year}`, lines: titles(goalsOf(all, year, 'done')) },
-    { title: 'Areas of life', lines: AREA_KEYS.filter(a => ratings[a]).map(a => `${AREAS[a]}: ${SCORES[ratings[a]! - 1]}`) },
-    ...Object.entries(QUESTIONS).map(([k, title]) => ({ title, lines: [answers[k]?.trim() ?? ''].filter(Boolean) })),
-    { title: 'Let go', lines: titles(goalsOf(all, year, 'dropped')) },
-    { title: `Intention for ${year + 1}`, lines: [noteText(`intention:${year + 1}`).trim()].filter(Boolean) },
-    { title: `Goals for ${year + 1}`, lines: titles(next) },
+    { title: x.doneIn(year), lines: titles(goalsOf(all, year, 'done')) },
+    { title: x.areasTitle, lines: AREAS.filter(a => ratings[a]).map(a => `${x.areas[a]}: ${x.scores[ratings[a]! - 1]}`) },
+    ...QUESTIONS.map(k => ({ title: x.questions[k], lines: [answers[k]?.trim() ?? ''].filter(Boolean) })),
+    { title: x.letGo, lines: titles(goalsOf(all, year, 'dropped')) },
+    { title: x.intentionFor(year + 1), lines: [noteText(`intention:${year + 1}`).trim()].filter(Boolean) },
+    { title: x.goalsFor(String(year + 1)), lines: titles(next) },
   ].filter(b => b.lines.length)
 }
 
 export const asText = (year: number, blocks: Block[]) =>
-  [`${year} in review`, ...blocks.map(b => [b.title, ...b.lines.map(l => `- ${l}`)].join('\n'))].join('\n\n')
+  [t.value.inReview(year), ...blocks.map(b => [b.title, ...b.lines.map(l => `- ${l}`)].join('\n'))].join('\n\n')

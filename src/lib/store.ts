@@ -1,4 +1,5 @@
 import { computed, shallowRef } from 'vue'
+import { AppError } from './i18n'
 
 export interface Rec { id: string; type: string; updatedAt: number; deleted?: boolean; [k: string]: unknown }
 type Map_ = Record<string, Rec>
@@ -87,9 +88,9 @@ export const exportBackup = () => JSON.stringify(
 
 export function parseBackup(text: string): Rec[] {
   let data: any
-  try { data = JSON.parse(text) } catch { throw new Error('This file is not a Secretary backup. Choose a file named secretary-….json.') }
-  if (data?.app !== 'secretary' || !Array.isArray(data.records)) throw new Error('This file is not a Secretary backup. Choose a file named secretary-….json.')
-  if (!data.records.every(isRec)) throw new Error('This backup is damaged. Nothing was changed. Try an older one.')
+  try { data = JSON.parse(text) } catch { throw new AppError('notBackup') }
+  if (data?.app !== 'secretary' || !Array.isArray(data.records)) throw new AppError('notBackup')
+  if (!data.records.every(isRec)) throw new AppError('damaged')
   return data.records
 }
 export const isRec = (r: any): r is Rec =>

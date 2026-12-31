@@ -1,0 +1,174 @@
+import type { Span } from '../dates'
+import type { Texts } from './en'
+
+const fmt = (d: Date, o: Intl.DateTimeFormatOptions) => d.toLocaleDateString('ru', o)
+const upper = (s: string) => s.replace(/^./, c => c.toUpperCase())
+const rules = new Intl.PluralRules('ru')
+/** 1 запись, 2 записи, 5 записей. */
+const plural = (n: number, one: string, few: string, many: string) => ({ one, few }[rules.select(n) as string] ?? many)
+
+// Monday first, as in "on Friday" and "since Friday".
+const ON = ['понедельник', 'вторник', 'среду', 'четверг', 'пятницу', 'субботу', 'воскресенье']
+const SINCE = ['с понедельника', 'со вторника', 'со среды', 'с четверга', 'с пятницы', 'с субботы', 'с воскресенья']
+const weekday = (d: Date) => (d.getDay() + 6) % 7
+
+/** "31 декабря": the month after a day is in the genitive. */
+const dayMonth = (d: Date) => fmt(d, { day: 'numeric', month: 'long' })
+const monthOf = (d: Date) => dayMonth(d).replace(/^\d+ /, '')
+const month = (d: Date) => `${fmt(d, { month: 'long' })} ${d.getFullYear()}`
+const week = (p: Span) => p.start.getMonth() === p.last.getMonth()
+  ? `${p.start.getDate()}–${dayMonth(p.last)}` : `${dayMonth(p.start)} – ${dayMonth(p.last)}`
+
+function label(p: Span): string {
+  if (p.h === 'later') return 'Ближайшие 5–10 лет'
+  if (p.h === 'year') return p.key
+  if (p.h === 'day') return upper(`${fmt(p.start, { weekday: 'long' })}, ${dayMonth(p.start)}`)
+  return p.h === 'month' ? upper(month(p.start)) : week(p)
+}
+const NEAR = {
+  day: ['вчера', 'сегодня', 'завтра'],
+  week: ['прошлая неделя', 'эта неделя', 'следующая неделя'],
+  month: ['прошлый месяц', 'этот месяц', 'следующий месяц'],
+  year: ['прошлый год', 'этот год', 'следующий год'],
+}
+function within(p: Span): string {
+  if (p.h === 'later') return 'потом'
+  if (p.near !== undefined) return NEAR[p.h][p.near + 1]!
+  return p.h === 'week' ? label(p) : label(p).toLowerCase()
+}
+const name = (p: Span) => upper(within(p))
+/** "на завтра", "на пятницу, 15 января". */
+function on(p: Span): string {
+  if (p.h === 'week') return `на ${p.near === undefined ? `неделю ${week(p)}` : ['прошлую', 'эту', 'следующую'][p.near + 1] + ' неделю'}`
+  if (p.near !== undefined || p.h === 'later' || p.h === 'month') return `на ${within(p)}`
+  return p.h === 'year' ? `на ${p.key} год` : `на ${ON[weekday(p.start)]}, ${dayMonth(p.start)}`
+}
+/** "со вчерашнего дня", "с сентября 2026". */
+function since(p: Span): string {
+  if (p.h === 'later') return 'из прежних планов'
+  if (p.near !== undefined) return `с${p.h === 'day' && p.near < 0 ? 'о' : ''} ${{
+    day: ['вчерашнего дня', 'сегодняшнего дня', 'завтрашнего дня'],
+    week: ['прошлой недели', 'этой недели', 'следующей недели'],
+    month: ['прошлого месяца', 'этого месяца', 'следующего месяца'],
+    year: ['прошлого года', 'этого года', 'следующего года'],
+  }[p.h][p.near + 1]}`
+  if (p.h === 'day') return `${SINCE[weekday(p.start)]}, ${dayMonth(p.start)}`
+  if (p.h === 'week') return `с недели ${week(p)}`
+  return p.h === 'month' ? `с ${monthOf(p.start)} ${p.start.getFullYear()}` : `с ${p.key} года`
+}
+
+export const ru: Texts = {
+  label, name, within,
+  moved: p => `Перенесено ${on(p)}`,
+  move: p => `Перенести ${on(p)}`,
+  from: p => upper(since(p)),
+  addedTo: p => p.h === 'later' ? 'Добавлено в планы на 5–10 лет' : `Добавлено ${on(p)}`,
+  addFor: (p, goal) => `Добавить ${goal ? 'цель' : 'задачу'}${p.h === 'later' ? '' : ` ${on(p)}`}`,
+  years5to10: '5–10 лет',
+  weekdays: ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'],
+  monthShort: d => fmt(d, { month: 'short' }).replace('.', ''),
+  stamp: d => `${dayMonth(d)}, ${d.toLocaleTimeString('ru', { hour: '2-digit', minute: '2-digit' })}`,
+
+  areas: { faith: 'Вера', health: 'Здоровье', family: 'Семья', learning: 'Учёба', work: 'Работа', money: 'Деньги', business: 'Бизнес' },
+  scores: ['Забыто', 'Слабо', 'Средне', 'Хорошо', 'Отлично'],
+  questions: {
+    proud: 'За что вы больше всего благодарны и чем гордитесь?',
+    hard: 'Что было трудно и как вы с этим справились?',
+    learned: 'Что вы узнали о себе?',
+    people: 'Кто вам помог и кому нужно больше вашего времени?',
+    leave: 'Какая привычка или тревога останется в прошлом?',
+  },
+
+  add: 'Добавить', back: 'Назад', next: 'Далее', close: 'Закрыть', cancel: 'Отмена', undo: 'Отменить', home: 'Главная',
+  when: 'Когда', none: 'Нет', today: 'Сегодня', settings: 'Настройки', syncProblem: 'Проблема с синхронизацией',
+  servesGoal: 'Ради какой цели', area: 'Сфера жизни', noArea: 'Без сферы', newGoalArea: 'Сфера для новой цели',
+  storageFull: 'На устройстве закончилось место, поэтому новые изменения не сохраняются. Сохраните копию в настройках, затем освободите место.',
+
+  planner: 'Планы', plan: 'План', review: 'Итоги', newButton: 'Новое',
+  nothingToday: 'На сегодня планов нет', allDoneToday: 'На сегодня всё готово',
+  openToday: (open, percent) => `На сегодня ${plural(open, 'осталась', 'осталось', 'осталось')} ${open} ${plural(open, 'задача', 'задачи', 'задач')}, готово ${percent}%`,
+  openCount: n => `${plural(n, 'осталась', 'осталось', 'осталось')} ${n} ${plural(n, 'задача', 'задачи', 'задач')}`,
+  plansByPeriod: 'Планы по периодам', daysOfWeek: 'Дни недели',
+  gonePercent: n => `Прошло ${n}%`, donePercent: n => `Готово ${n}%`, noPlans: 'Нет планов',
+  continueReview: year => `Продолжить итоги ${year} года`,
+  startReview: year => `Завершите ${year}, начните ${year + 1}`,
+  reviewInvite: 'Оглянитесь на прошедший год, затем поставьте цели на следующий.',
+  periodLength: 'Длина периода',
+  tabs: { day: 'День', week: 'Неделя', month: 'Месяц', year: 'Год', later: '5–10 лет' },
+  previousPeriod: { day: 'Предыдущий день', week: 'Предыдущая неделя', month: 'Предыдущий месяц', year: 'Предыдущий год', later: 'Назад' },
+  nextPeriod: { day: 'Следующий день', week: 'Следующая неделя', month: 'Следующий месяц', year: 'Следующий год', later: 'Далее' },
+  now: 'Сейчас', laterLead: 'Какой вы хотите видеть свою жизнь. Цели на год могут вести к этому.',
+  notes: 'Заметки', notesHint: 'Что получилось, что изменить', laterNotesHint: 'Почему это для вас важно',
+
+  editItem: title => `Изменить: ${title}`,
+  forGoal: title => `Для цели: ${title}`,
+  byYear: year => `К ${year} году`,
+  stepsDone: (done, total) => `${done} из ${total} ${plural(total, 'шага', 'шагов', 'шагов')}`,
+  done: 'Готово', notDone: 'Не готово', letGo: 'Отпущено', carriedForward: 'Перенесено дальше',
+  editTask: 'Изменить задачу', editGoal: 'Изменить цель', name_: 'Название', description: 'Описание', date: 'Дата', reachBy: 'Достичь к (год)',
+  carryTo: year => `Перенести на ${year} год`, carriedTo: year => `Перенесено на ${year} год`,
+  doToday: 'Сделать сегодня', letItGo: 'Отпустить', makeActive: 'Вернуть в планы', activeAgain: 'Возвращено в планы',
+  delete: 'Удалить', deleted: 'Удалено',
+  howMuchDone: 'Сколько сделано',
+  countedFromSteps: (done, total) => `Считается по шагам: готово ${done} из ${total}`,
+  newPlan: 'Новый план', whatToDo: 'Что вы хотите сделать?', descriptionOptional: 'Описание (необязательно)',
+
+  inReview: year => `Итоги ${year} года`,
+  reviewSteps: year => ['Что произошло', 'Сферы жизни', 'Вопросы', `План на ${year + 1}`, 'Сводка'],
+  stepOf: (n, total, step) => `Шаг ${n} из ${total}: ${step}`,
+  nextStep: step => `Далее: ${step}`,
+  rateLead: year => `Как прошёл ${year} год в каждой сфере?`,
+  questionsLead: 'Можно отвечать коротко. Всё сохраняется, пока вы пишете.',
+  whatYouDid: year => `Что вы сделали в ${year} году`,
+  whatYouDidLead: 'Большое и малое. Вспомнить помогут фотографии, календарь и история платежей.',
+  somethingDone: 'Что-то сделанное', remove: 'Убрать', removed: 'Убрано', removeItem: title => `Убрать: ${title}`,
+  unfinished: 'Что вы хотели сделать, но не закончили',
+  unfinishedLead: year => `Добавьте каждое дело и решите: важно ли оно ещё в ${year} году?`,
+  somethingUnfinished: 'Что-то незаконченное',
+  carryItem: (title, year) => `Перенести на ${year} год: ${title}`,
+  letItemGo: title => `Отпустить: ${title}`,
+  itemIsDone: title => `Уже сделано: ${title}`,
+  iDidIt: 'Уже сделано', markedDone: 'Отмечено как сделанное',
+  intention: year => `Ваше намерение на ${year} год`,
+  intentionHint: 'Одно предложение. Весь год оно будет вверху страницы «Сегодня».',
+  goalsFor: year => `Цели на ${year} год`,
+  lowScores: areas => `Низкие оценки: ${new Intl.ListFormat('ru').format(areas).toLowerCase()}.`,
+  goalsLead: 'Несколько целей, которых вы достигнете, лучше длинного списка.',
+  firstSteps: 'Первые шаги в январе',
+  firstStepsLead: 'Что продвинет каждую цель в этом месяце? Шаги появятся в плане на январь.',
+  firstStepFor: title => `Первый шаг к цели: ${title}`,
+  doneIn: year => `Сделано в ${year} году`, areasTitle: 'Сферы жизни',
+  intentionFor: year => `Намерение на ${year} год`,
+  summaryEmpty: ['Здесь пока ничего нет. Начните с шага', '«Что произошло»', '.'],
+  summaryText: 'Текст сводки для копирования', copySummary: 'Скопировать сводку', summaryCopied: 'Сводка скопирована',
+  openYear: year => `Открыть ${year} год`,
+  finishReview: year => `Завершить итоги ${year} года`, reviewFinished: year => `Итоги ${year} года завершены`,
+
+  language: 'Язык', sameAsDevice: 'Как на устройстве',
+  sync: 'Синхронизация', syncing: 'Синхронизация…', waitingSync: 'Ждём первой синхронизации.',
+  upToDate: when => `Всё синхронизировано. Последний раз: ${when}.`,
+  noServer: 'У этой копии приложения нет сервера, поэтому планы остаются на этом устройстве. Чтобы перенести их на другое, сохраните копию.',
+  syncNow: 'Синхронизировать', disconnect: 'Отключить это устройство',
+  connectLead: 'Ваши планы есть только на этом устройстве. Чтобы видеть их на других, введите ключ синхронизации, который вы задали на сервере.',
+  syncKey: 'Ключ синхронизации', connect: 'Подключить',
+  backupFile: 'Файл с копией', lastSaved: when => `Последняя копия: ${when}.`, neverSaved: 'На этом устройстве вы ещё не сохраняли копию.',
+  keepCopy: 'Храните копию не только на этом устройстве.',
+  saveBackup: 'Сохранить копию', restoreFile: 'Восстановить из файла', backupRestored: 'Копия восстановлена',
+  serverBackups: 'Копии на сервере',
+  serverBackupsLead: 'Сервер хранит копию на начало каждого дня, когда вы пользуетесь приложением, за последние 30 таких дней.',
+  showServerBackups: 'Показать копии на сервере', noServerBackups: 'Пока нет. Первая появится при следующей синхронизации.',
+  records: n => `${n} ${plural(n, 'запись', 'записи', 'записей')}`,
+  restore: 'Восстановить', restoreFrom: from => `Восстановить: ${from}`,
+  replaceTitle: 'Заменить всё, что здесь есть?', replaceButton: 'Заменить всё',
+  size: n => `Планов и целей в ней: ${n}`,
+  replaceText: (from, size) => `Копия (${from}) заменит всё, что сейчас есть в приложении. ${size}. Сразу после этого замену можно отменить.`,
+
+  errors: {
+    offline: 'Нет связи. Изменения сохранены здесь и синхронизируются позже.',
+    wrongKey: 'Сервер не принял этот ключ синхронизации. Проверьте его и подключитесь снова.',
+    noKey: 'На сервере ещё не задан SYNC_KEY. Задайте его и подключитесь снова.',
+    server: status => `Сервер ответил неправильно (${status}). Изменения сохранены здесь.`,
+    notBackup: 'Этот файл не является копией Secretary. Выберите файл с именем secretary-….json.',
+    damaged: 'Эта копия повреждена. Ничего не изменилось. Попробуйте более раннюю.',
+  },
+}

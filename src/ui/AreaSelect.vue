@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { t } from '../lib/i18n'
 import { AREAS, type Area } from '../lib/items'
 
 defineProps<{ label?: string }>()
@@ -8,7 +9,7 @@ const onChange = (e: Event) => { area.value = ((e.target as HTMLSelectElement).v
 
 <template>
   <select :value="area ?? ''" :aria-label="label" @change="onChange">
-    <option value="">No area</option>
-    <option v-for="(name, key) in AREAS" :key="key" :value="key">{{ name }}</option>
+    <option value="">{{ t.noArea }}</option>
+    <option v-for="a in AREAS" :key="a" :value="a">{{ t.areas[a] }}</option>
   </select>
 </template>

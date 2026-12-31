@@ -1,4 +1,5 @@
-import { computed, shallowRef } from 'vue'
+import { computed, shallowRef, watchEffect } from 'vue'
+import { language } from '../lib/i18n'
 import { items } from '../lib/items'
 import { records, undoPoint } from '../lib/store'
 
@@ -31,6 +32,7 @@ export function startApp() {
   const readRoute = () => { route.value = location.hash.replace(/^#\/?/, '').split('/').filter(Boolean) }
   const tick = () => { now.value = new Date() }
   readRoute()
+  watchEffect(() => { document.documentElement.lang = language.value }, { flush: 'sync' })
   addEventListener('hashchange', () => { readRoute(); scrollTo(0, 0) })
   setInterval(tick, 60_000)
   document.addEventListener('visibilitychange', tick)

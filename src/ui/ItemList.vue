@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { inSentence, type Horizon } from '../lib/dates'
+import { spanOf, type Horizon } from '../lib/dates'
+import { t } from '../lib/i18n'
 import { addItem, visible, type Area } from '../lib/items'
 import AddItem from './AddItem.vue'
 import { all, now } from './state'
@@ -11,8 +12,7 @@ const { horizon, period } = defineProps<{ horizon: Horizon; period: string }>()
 const rank = { open: 0, done: 1, dropped: 2, carried: 2 }
 const list = computed(() => visible(all.value, horizon, period, now.value).sort((a, b) => rank[a.state] - rank[b.state]))
 const isGoal = computed(() => horizon !== 'day' && horizon !== 'week')
-const label = computed(() => `Add a ${isGoal.value ? 'goal' : 'task'}`
-  + (horizon === 'later' ? '' : ` for ${inSentence(horizon, period, now.value)}`))
+const label = computed(() => t.value.addFor(spanOf(horizon, period, now.value), isGoal.value))
 const add = (title: string, area?: Area) => addItem({ title, area, horizon, period })
 </script>
 

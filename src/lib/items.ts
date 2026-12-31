@@ -1,11 +1,9 @@
 import { HORIZONS, keyOf, type Horizon } from './dates'
 import { getState, newId, put, undoPoint, type Rec } from './store'
 
-export const AREAS = {
-  faith: 'Faith', health: 'Health', family: 'Family', learning: 'Learning',
-  work: 'Work', money: 'Money', business: 'Business',
-} as const
-export type Area = keyof typeof AREAS
+/** Saved by these keys. Their names are in the texts. */
+export const AREAS = ['faith', 'health', 'family', 'learning', 'work', 'money', 'business'] as const
+export type Area = typeof AREAS[number]
 
 export interface Item extends Rec {
   type: 'item'

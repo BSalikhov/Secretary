@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { inSentence, keyOf, relative, shift, whenChoices, type Horizon } from '../lib/dates'
+import { keyOf, relative, shift, spanOf, whenChoices, type Horizon } from '../lib/dates'
+import { t } from '../lib/i18n'
 import { carry, possibleParents, reschedule, setState, type Item } from '../lib/items'
 import { put } from '../lib/store'
 import AreaSelect from './AreaSelect.vue'
@@ -45,49 +46,49 @@ function act(text: string, f: () => void) {
   emit('close')
   withUndo(item.id, text, f)
 }
-const moveTo = (to: Horizon, p: string) => act(`Moved to ${inSentence(to, p, now.value)}`, () => reschedule(item, to, p))
+const moveTo = (to: Horizon, p: string) => act(t.value.moved(spanOf(to, p, now.value)), () => reschedule(item, to, p))
 function setWhen(id: string) {
   const c = choices.value.find(x => x.id === id)
   if (c) moveTo(c.h, c.period)
 }
 function carryOn() {
   emit('close')
-  showToast(`Carried to ${next.value}`, carry(item, next.value))
+  showToast(t.value.carriedTo(next.value), carry(item, next.value))
 }
 </script>
 
 <template>
-  <Sheet :title="h === 'day' || h === 'week' ? 'Edit task' : 'Edit goal'" @close="emit('close')">
+  <Sheet :title="h === 'day' || h === 'week' ? t.editTask : t.editGoal" @close="emit('close')">
     <div class="fields">
       <ProgressField v-if="live" class="wide" :item="item" />
-      <label class="wide">Name<input :value="item.title" @input="setName" @blur="($event.target as HTMLInputElement).value = item.title"></label>
-      <label class="wide">Description<textarea rows="2" :value="item.note" @input="edit({ note: valueOf($event) })" /></label>
-      <label v-if="live" :class="{ wide: h !== 'day' }">When
+      <label class="wide">{{ t.name_ }}<input :value="item.title" @input="setName" @blur="($event.target as HTMLInputElement).value = item.title"></label>
+      <label class="wide">{{ t.description }}<textarea rows="2" :value="item.note" @input="edit({ note: valueOf($event) })" /></label>
+      <label v-if="live" :class="{ wide: h !== 'day' }">{{ t.when }}
         <select :value="`${h}/${item.period}`" @change="setWhen(valueOf($event))">
           <option v-for="c in choices" :key="c.id" :value="c.id">{{ c.name }}</option>
         </select>
       </label>
       <div v-if="live && h === 'day'" class="date">
-        <label>Date<input v-model="date" type="date"></label>
-        <button v-if="dateReady" class="wide" @click="moveTo('day', date)">Move to {{ inSentence('day', date, now) }}</button>
+        <label>{{ t.date }}<input v-model="date" type="date"></label>
+        <button v-if="dateReady" class="wide" @click="moveTo('day', date)">{{ t.move(spanOf('day', date, now)) }}</button>
       </div>
-      <label v-if="h !== 'later'" class="half">Serves the goal
+      <label v-if="h !== 'later'" class="half">{{ t.servesGoal }}
         <select :value="item.parentId ?? ''" @change="edit({ parentId: valueOf($event) || undefined })">
-          <option value="">None</option>
-          <option v-for="p in parents" :key="p.id" :value="p.id">{{ p.title }} ({{ inSentence(p.horizon, p.period, now) }})</option>
+          <option value="">{{ t.none }}</option>
+          <option v-for="p in parents" :key="p.id" :value="p.id">{{ p.title }} ({{ t.within(spanOf(p.horizon, p.period, now)) }})</option>
         </select>
       </label>
-      <label class="half">Area of life<AreaSelect :model-value="item.area" @update:model-value="edit({ area: $event })" /></label>
-      <label v-if="h === 'later'">Reach it by (year)
+      <label class="half">{{ t.area }}<AreaSelect :model-value="item.area" @update:model-value="edit({ area: $event })" /></label>
+      <label v-if="h === 'later'">{{ t.reachBy }}
         <input inputmode="numeric" maxlength="5" :value="item.by" @input="setBy">
       </label>
       <div class="actions wide">
-        <button v-if="item.state === 'open' && h === 'year'" @click="carryOn">Carry to {{ next }}</button>
-        <button v-else-if="canMove" @click="moveTo(h, next)">Move to {{ inSentence(h, next, now) }}</button>
-        <button v-if="h === 'day' && item.period > today" @click="moveTo('day', today)">Do it today</button>
-        <button v-if="item.state === 'open'" @click="act('Let go', () => setState(item, 'dropped'))">Let it go</button>
-        <button v-if="!live" @click="act('Active again', () => setState(item, 'open'))">Make it active again</button>
-        <button class="danger" @click="act('Deleted', () => edit({ deleted: true }))">Delete</button>
+        <button v-if="item.state === 'open' && h === 'year'" @click="carryOn">{{ t.carryTo(next) }}</button>
+        <button v-else-if="canMove" @click="moveTo(h, next)">{{ t.move(spanOf(h, next, now)) }}</button>
+        <button v-if="h === 'day' && item.period > today" @click="moveTo('day', today)">{{ t.doToday }}</button>
+        <button v-if="item.state === 'open'" @click="act(t.letGo, () => setState(item, 'dropped'))">{{ t.letItGo }}</button>
+        <button v-if="!live" @click="act(t.activeAgain, () => setState(item, 'open'))">{{ t.makeActive }}</button>
+        <button class="danger" @click="act(t.deleted, () => edit({ deleted: true }))">{{ t.delete }}</button>
       </div>
     </div>
   </Sheet>
