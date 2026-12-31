@@ -128,3 +128,11 @@ test('connects to the server, reports a wrong key, and restores a server backup'
   expect(byTitle('Later')).toBeUndefined()
   expect(byTitle('Kept')).toBeDefined()
 })
+test('a copy without a server says so instead of asking for a sync key', async () => {
+  vi.stubEnv('VITE_NO_SERVER', '1')
+  await open('#/settings')
+  vi.unstubAllEnvs()
+  screen.getByText(/This copy of the app has no server/)
+  expect(screen.queryByLabelText('Sync key')).toBeNull()
+  screen.getByRole('button', { name: 'Save a backup' })
+})

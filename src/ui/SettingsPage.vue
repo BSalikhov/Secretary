@@ -6,6 +6,8 @@ import { connect, disconnect, getSnapshot, listSnapshots, syncNow, syncStatus as
 import { showToast } from './state'
 import Sheet from './Sheet.vue'
 
+/** Set when building for a host that only serves files, such as GitHub Pages. */
+const noServer = !!import.meta.env.VITE_NO_SERVER
 const key = ref(''), error = ref(''), busy = ref(false), last = ref(lastBackup())
 const snapshots = ref<{ day: string; count: number }[]>()
 const pending = ref<{ recs: Rec[]; from: string }>()
@@ -45,7 +47,8 @@ function replace() {
     <p v-if="error" class="error" role="alert">{{ error }}</p>
     <section>
       <h2>Sync</h2>
-      <template v-if="sync.on">
+      <p v-if="noServer" class="lead">This copy of the app has no server, so your plans stay on this device. Save a backup to move them to another one.</p>
+      <template v-else-if="sync.on">
         <p class="lead">{{ status }}</p>
         <div class="actions">
           <button :disabled="sync.busy" @click="syncNow()">Sync now</button>

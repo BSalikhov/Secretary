@@ -24,6 +24,15 @@ npm run e2e      # drives the built app in Chromium (needs Playwright)
 
 ## Put it online
 
+### A copy without sync
+
+Every push to `main` runs the tests and publishes the app to GitHub Pages (`.github/workflows/pages.yml`):
+https://bsalikhov.github.io/Secretary/
+
+Plans there stay on the device. Move them with a backup file.
+
+### With sync
+
 It runs on Cloudflare Workers with a D1 (SQLite) database. You need a free Cloudflare account.
 
 ```bash
