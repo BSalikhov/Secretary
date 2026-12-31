@@ -34,13 +34,16 @@ Plans there stay on the device. Move them with a backup file.
 
 ### With sync
 
-It runs on Cloudflare Workers with a D1 (SQLite) database. You need a free Cloudflare account.
+It runs on Cloudflare Workers with a D1 (SQLite) database, on a free account.
+Every push to `main` deploys it (`.github/workflows/cloudflare.yml`) once these repository secrets exist:
 
-```bash
-npx wrangler login
-npm run deploy                        # prints the app's address
-npx wrangler secret put SYNC_KEY      # choose a long password
-```
+| Secret | Value |
+|---|---|
+| `CLOUDFLARE_ACCOUNT_ID` | In the Cloudflare dashboard, search for "Copy account ID" |
+| `CLOUDFLARE_API_TOKEN` | An account API token from "Edit Cloudflare Workers", plus D1 write access |
+| `SYNC_KEY` | A password you choose, 16 characters or more |
+
+The run's summary shows the app's address. To deploy by hand instead: `npx wrangler login`, `npm run deploy`, `npx wrangler secret put SYNC_KEY`.
 
 Open the address on your phone and add it to the home screen. In Settings, enter the same key on each device.
 

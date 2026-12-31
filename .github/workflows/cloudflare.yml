@@ -1,0 +1,82 @@
+# Tests the app and deploys it with its server and database to Cloudflare.
+# Does nothing until these repository secrets exist:
+#   CLOUDFLARE_ACCOUNT_ID, CLOUDFLARE_API_TOKEN, SYNC_KEY (16 characters or more)
+name: Deploy to Cloudflare
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cloudflare
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    outputs:
+      ready: ${{ steps.check.outputs.ready }}
+    steps:
+      - id: check
+        env:
+          ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          SYNC_KEY: ${{ secrets.SYNC_KEY }}
+        run: |
+          missing=""
+          [ -n "$ACCOUNT" ] || missing="$missing CLOUDFLARE_ACCOUNT_ID"
+          [ -n "$TOKEN" ] || missing="$missing CLOUDFLARE_API_TOKEN"
+          [ -n "$SYNC_KEY" ] || missing="$missing SYNC_KEY"
+          if [ -n "$missing" ]; then
+            echo "::notice::Skipped. Add these repository secrets to deploy:$missing"
+            exit 0
+          fi
+          if [ "${#SYNC_KEY}" -lt 16 ]; then
+            echo "::error::SYNC_KEY is too short. Use 16 characters or more."
+            exit 1
+          fi
+          echo "ready=true" >> "$GITHUB_OUTPUT"
+
+  deploy:
+    needs: check
+    if: needs.check.outputs.ready == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - name: Deploy
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          SYNC_KEY: ${{ secrets.SYNC_KEY }}
+        run: |
+          set -o pipefail
+          jq -n '{SYNC_KEY: env.SYNC_KEY}' > "$RUNNER_TEMP/secrets.json"
+          npx wrangler deploy --secrets-file "$RUNNER_TEMP/secrets.json" | tee "$RUNNER_TEMP/deploy.log"
+          rm "$RUNNER_TEMP/secrets.json"
+          url=$(grep -oE 'https://[a-z0-9.-]+\.workers\.dev' "$RUNNER_TEMP/deploy.log" | head -1)
+          [ -n "$url" ] || { echo "::error::Deployed, but found no workers.dev address"; exit 1; }
+          echo "url=$url" >> "$GITHUB_ENV"
+      - name: Check that the server and database answer
+        env:
+          SYNC_KEY: ${{ secrets.SYNC_KEY }}
+        run: |
+          key=$(jq -rn 'env.SYNC_KEY | @uri')
+          for try in $(seq 12); do
+            status=$(curl -s -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $key" "$url/api/backups" || true)
+            [ "$status" = 200 ] && break
+            sleep 5
+          done
+          [ "$status" = 200 ] || { echo "::error::$url/api/backups answered $status"; exit 1; }
+          echo "### Secretary is online: $url" >> "$GITHUB_STEP_SUMMARY"
+          echo "Open it, then enter your SYNC_KEY in Settings." >> "$GITHUB_STEP_SUMMARY"
