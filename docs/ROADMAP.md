@@ -25,7 +25,9 @@ Fantasy football is designed on the branch `claude/fpl-design` and waits for the
 - [x] Fasting app: Ramadan as a ring of moons, a calendar to mark fasts, dates corrected by country, fasts to make up with a calculator for each Ramadan
 - [x] Fasting reminders in Ramadan: before Fajr, and at sunset in place of the one for Maghrib; none on days marked as missed or left out
 - [x] Prayer reminders: when a prayer begins, and near its end if it is not marked; choice of prayers and minutes; a test button; steps for installing on iPhone
+- [x] Books: where you stopped and whether you read today, from the menu in two taps; pages, percent or audio time; notes and quotes, finish date, days with reading, a reading reminder
 - [x] Accounts for the family: invitation links, name and password, separate data, backups and reminders for each person; new password links and removal by the owner
+- [x] Glass design over a scene that follows the time of day; the sky can be chosen in Settings
 
 ## Small things offered, not yet decided
 
@@ -35,9 +37,6 @@ Fantasy football is designed on the branch `claude/fpl-design` and waits for the
 ## Next apps
 
 Each gets its own short design, agreed with the owner before building. These are the first ideas, not final decisions.
-
-### Books
-- Reading list, current page, notes, a daily page target; show the current book on its menu tile
 
 ### Backend roadmap
 - Steps from HTTP and Node to databases, auth, testing and deployment, each with a small project
@@ -72,6 +71,8 @@ Each gets its own short design, agreed with the owner before building. These are
 | A calculated period keeps its dates, not its count | Marked days, repeats and overlaps are never counted twice |
 | One record per prayer | Marks made on two devices never replace each other |
 | No streak that resets on an unfinished day | One bad day should not feel like starting over |
+| Books are typed in, not looked up online | Works offline, tells nobody what is read, and a title takes seconds. Coverage of Uzbek and Russian books in Open Library was not tested |
+| No link from books to goals, and no reading timer | Both add work or rules for little. Days shows books finished in the year |
 | A menu with only working apps | No "coming soon" tiles |
 
 Design and first plan of the planner: `docs/superpowers/`.

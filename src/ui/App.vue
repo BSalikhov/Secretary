@@ -3,6 +3,7 @@ import { computed } from 'vue'
 import { t } from '../lib/i18n'
 import { saveFailed } from '../lib/store'
 import { apps } from './apps'
+import Scene from './Scene.vue'
 import AccountPage from './AccountPage.vue'
 import HomePage from './HomePage.vue'
 import JoinPage from './JoinPage.vue'
@@ -20,6 +21,7 @@ function undo() {
 </script>
 
 <template>
+  <Scene />
   <div class="shell">
     <p v-if="saveFailed" class="error banner" role="alert">{{ t.storageFull }}</p>
     <component :is="page" v-bind="page === JoinPage ? { code: route[1], key: route[1] } : {}" />

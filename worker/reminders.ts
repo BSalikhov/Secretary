@@ -1,8 +1,8 @@
 import type { DB } from './index'
 import { newVapidKeys, send, unb64, type Keys, type Subscription } from './push'
 
-/** Sent at `at`, unless the record `unless` exists by then. Pointless after `until`. Times are in ms. */
-export interface Reminder { at: number; until: number; title: string; body: string; tag: string; unless?: string }
+/** Sent at `at`, unless the record `unless` exists by then. Pointless after `until`. Times are in ms. A tap opens `open`, a page of the app. */
+export interface Reminder { at: number; until: number; title: string; body: string; tag: string; unless?: string; open?: string }
 
 export const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS settings (name TEXT PRIMARY KEY, value TEXT NOT NULL)`,
@@ -33,6 +33,7 @@ function isSubscription(s: any): s is Subscription {
 }
 const isReminder = (r: any): r is Reminder => Number.isSafeInteger(r?.at) && Number.isSafeInteger(r.until)
   && isText(r.title, 200) && isText(r.body, 400) && isText(r.tag, 100) && (r.unless === undefined || isText(r.unless, 100))
+  && (r.open === undefined || (isText(r.open, 100) && /^#\/[\w/-]*$/.test(r.open)))
 
 export async function handlePush(req: Request, db: DB, path: string, user: string): Promise<Response> {
   if (path === '/api/push' && req.method === 'GET') return json({ key: (await vapidKeys(db)).publicKey })
@@ -81,8 +82,8 @@ async function sendTo(d: Device, now: number, db: DB, keys: Keys) {
   const keep = all.filter(r => r.at > now)
   for (const r of all) {
     if (r.at > now || r.at <= now - LATE || r.until <= now || await isMarked(r, d.user, db)) continue
-    const { title, body, tag } = r
-    const status = await send(JSON.parse(d.subscription), { title, body, tag }, (r.until - now) / 1000, d.contact, keys).catch(() => 0)
+    const { title, body, tag, open } = r
+    const status = await send(JSON.parse(d.subscription), { title, body, tag, open }, (r.until - now) / 1000, d.contact, keys).catch(() => 0)
     if (status === 404 || status === 410) {
       await db.prepare(`DELETE FROM user_devices WHERE endpoint = ?1`).bind(d.endpoint).all()
       return

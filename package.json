@@ -13,7 +13,7 @@
   },
   "dependencies": {
     "@fontsource-variable/commissioner": "^6.0.2",
-    "@fontsource-variable/reem-kufi": "^6.0.2",
+    "@fontsource-variable/literata": "^6.0.4",
     "adhan": "^4.4.6",
     "vue": "^3.5.48"
   },

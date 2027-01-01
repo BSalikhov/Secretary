@@ -1,5 +1,5 @@
 import '@fontsource-variable/commissioner/wght.css'
-import '@fontsource-variable/reem-kufi/wght.css'
+import '@fontsource-variable/literata/opsz.css'
 import './styles.css'
 import { createApp } from 'vue'
 import { startReminders } from './lib/reminders'

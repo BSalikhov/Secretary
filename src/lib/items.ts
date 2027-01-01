@@ -25,7 +25,9 @@ export interface Item extends Rec {
 }
 export type Records = Record<string, Rec>
 
-const placeOf = (i: Item) => i.order ?? i.createdAt
+/** Anything that can be sorted by hand. */
+type Sortable = Pick<Item, 'id' | 'order' | 'createdAt'>
+export const placeOf = (i: Sortable) => i.order ?? i.createdAt
 
 export const items = (r: Records): Item[] =>
   (Object.values(r) as Item[]).filter(x => x.type === 'item' && !x.deleted).sort((a, b) => placeOf(a) - placeOf(b))
@@ -57,7 +59,7 @@ export function reschedule(i: Item, horizon: Horizon, period: string) {
 }
 
 /** Moves one item of a list to another place in it. */
-export function reorder(list: Item[], from: number, to: number) {
+export function reorder(list: Sortable[], from: number, to: number) {
   const next = [...list]
   const [item] = next.splice(from, 1)
   if (!item || from === to) return

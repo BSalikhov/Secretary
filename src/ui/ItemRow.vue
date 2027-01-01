@@ -49,7 +49,7 @@ const hint = computed(() => dx.value > 0 ? (item.state === 'done' ? t.value.notD
 
 <template>
   <li class="item" :class="item.state">
-    <span v-if="dx" class="swipe" :class="dx > 0 ? 'right' : 'left'" aria-hidden="true">{{ hint }}</span>
+    <span v-if="dx" class="swipe" :class="dx > 0 ? 'right' : 'left'" :style="{ width: `${Math.abs(dx)}px` }" aria-hidden="true">{{ hint }}</span>
     <div class="row" :class="{ dragging: dx }" :style="dx ? { transform: `translateX(${dx}px)` } : undefined" v-on="handlers" @click.capture="click">
       <span class="tick-area">
         <input type="checkbox" :aria-label="item.title" :checked="item.state === 'done'" :disabled="!live"

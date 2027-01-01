@@ -2,7 +2,7 @@
 import { computed, onMounted, ref, shallowRef } from 'vue'
 import { account, changePassword, loadAccount, signIn, signOut, unsaved } from '../lib/account'
 import { AppError, t } from '../lib/i18n'
-import { needsInstalling, reminderState, turnOff } from '../lib/reminders'
+import { needsInstalling, readingState, reminderState, turnOff } from '../lib/reminders'
 import { getState } from '../lib/store'
 import { connect, syncStatus as sync } from '../lib/sync'
 import AccountForm from './AccountForm.vue'
@@ -38,7 +38,7 @@ async function change(_: string, password: string, current: string) {
 async function leave(anyway: boolean) {
   await attempt(async () => {
     // Reminders come through the server, so they end with the session.
-    if (reminderState.value === 'on' && (anyway || navigator.onLine !== false)) await turnOff().catch(() => {})
+    if ([reminderState.value, readingState.value].includes('on') && (anyway || navigator.onLine !== false)) await turnOff(new Date(), 'all').catch(() => {})
     if (await signOut(anyway)) leaving.value = blocked.value = false
     else blocked.value = true
   })
