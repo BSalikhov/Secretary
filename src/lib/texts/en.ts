@@ -280,6 +280,69 @@ export const en = {
       stopped: { page: (n: number) => `You stopped at page ${n}`, percent: (n: number) => `You stopped at ${n}%`, minute: (time: string) => `You stopped at ${time}` }, next: 'It is next on your list.',
     },
   },
+  fantasy: {
+    title: 'Fantasy football', week: 'This week', team: 'My team', players: 'Players', fixtures: 'Fixtures', gameweek: (n: number) => `Gameweek ${n}`,
+    dec: (n: number) => n.toLocaleString('en-GB', { minimumFractionDigits: 1, maximumFractionDigits: 1 }), price: (tenths: number) => `£${(tenths / 10).toFixed(1)}m`,
+    points: (n: number) => `${n} ${n === 1 ? 'point' : 'points'}`,
+    deadline: 'Deadline', teamScores: 'Team should score', at: (day: string, time: string) => `${day}, ${time}`,
+    left: (d: number, h: number, m: number) => `${d ? `${d} ${d === 1 ? 'day' : 'days'}${h ? ` ${h} h` : ''}` : [h && `${h} h`, (m || !h) && `${m} min`].filter(Boolean).join(' ')} left`,
+    home: 'home', away: 'away', noMatch: 'no match', match: (club: string, home: boolean) => `${club} ${home ? 'home' : 'away'}`,
+    // The tile
+    tileStart: 'What should I change this week?', tileChanges: (n: number) => n ? `${n} ${n === 1 ? 'change' : 'changes'} worth making` : 'Your team is fine as it is', tileDone: 'The season is over',
+    // First visit
+    start: 'See what to change in your team before each deadline, and why.', whichTeam: 'Which team is yours?', newSeason: 'A new season has begun. FPL gives every team a new number, so add yours again.',
+    numberLabel: 'Team number, or the link to your Points page', show: 'Show my team', looking: 'Looking…', whereNumber: 'Where to find it',
+    steps: ['Open fantasy.premierleague.com in your browser, not in the FPL app, and sign in.', 'Tap Points.', 'Copy the address at the top and paste it here. Your number is the part after "entry".'],
+    noPassword: 'We never ask for your FPL password. Anyone can see a team by its number, and nobody can change it that way.',
+    signInFirst: 'FPL\'s data comes through the server. Sign in first.', noServer: 'This copy of the app has no server, so it can\'t reach FPL. Use the app at your own server\'s address.',
+    loading: 'Loading players and past gameweeks. The first time takes a little longer.', retry: 'Try again', updated: (time: string) => `Saved copy: ${time}`, over: 'The season is over. See you in August.',
+    early: 'It is early in the season, so there is little to go by. Treat this advice with care.',
+    // This week
+    worth: 'Worth doing', worthLead: (free: number) => `You have ${free} free ${free === 1 ? 'transfer' : 'transfers'}. Make the changes in the FPL app, then tick them here.`,
+    nothing: 'Keep your team', nothingLead: (free: number, max: number): string => free < max ? 'No change is worth a transfer now. Save it for next week.' : 'No change is worth a transfer now.',
+    close: 'Close calls', closeLead: 'Little between them. Go with your own feeling.', fine: 'Good as it is', made: 'Done', madeLead: 'Untick it if it did not happen.',
+    move: (out: string, into: string) => `Sell ${out}, buy ${into}`, keepCaptain: (name: string) => `Keep ${name} as captain`, newCaptain: (name: string) => `Make ${name} your captain`, swap: (into: string, out: string) => `Start ${into}, bench ${out}`, useChip: (chip: string) => `Play ${chip}`,
+    gainNow: (n: string) => `${n} points this gameweek`, gainLater: (n: string) => `${n} over five`, gainChip: (n: string) => `about ${n} points`, costs: 'costs 4 points',
+    captainWhy: (points: string, next?: string, other?: string) => `${points} points expected.${next ? ` ${next}: ${other}.` : ''}`, swapWhy: (a: string, b: string) => `${a} points expected against ${b}.`, chipWhy: 'It ends at this deadline. Only one chip can be played in a gameweek.',
+    isDone: (what: string) => `Done: ${what}`, undone: 'Taken back', teamNow: (n: number) => `Done. Your team should now score ${n} points`,
+    still: 'Is this still your team?', stillLead: (date: string) => `FPL shows your team as it was at the last deadline, ${date}. If you have made other transfers since, add them here.`, addMove: 'Add a transfer', openFpl: 'Open FPL',
+    howGood: 'How good is this advice?',
+    // Reasons
+    why: {
+      injured: (n: string, chance: number) => chance ? `${n} is a doubt, with a ${chance}% chance of playing.` : `${n} is injured.`, suspended: (n: string) => `${n} is suspended.`, gone: (n: string) => `${n} has left the league.`,
+      noMatch: (n: string) => `${n} has no match this gameweek.`, twoMatches: (n: string) => `${n} plays twice this gameweek.`, pens: (n: string) => `${n} takes the penalties.`, fixtures: (n: string) => `${n} has some of the easiest matches in the next five gameweeks.`,
+      soon: () => 'This gameweek it makes little difference. The gain comes later.', starts: (n: string, a: number, b: number) => a === b ? `${n} started all of the last ${b} matches.` : `${n} started ${a} of the last ${b} matches.`,
+      bench: (n: string, a: number, b: number) => `${n} started only ${a} of the last ${b} matches.`, points: (n: string, a: string, more: string) => `In five gameweeks, ${n} should get ${a} points, ${more} more.`,
+      cheaper: (n: string, by: string) => `${n} is ${by} cheaper.`, dearer: (n: string, by: string) => `${n} costs ${by} more.`, popular: (n: string, percent: number) => `${percent}% of teams have ${n}. If he scores, most others gain on you.`,
+      back: (n: string, date?: string) => date ? `${n} could be back on ${date}.` : `${n} could be back soon.`, hit: () => 'You have no free transfer left, so this costs 4 points. They are already counted.', luck: () => 'Points vary a lot from week to week. This can go wrong.',
+    },
+    sure: (n: number): string => n <= 5 ? 'With a gap this small, we were right only about as often as not.' : `With a gap like this, we were right ${n} times out of 10.`,
+    sell: 'Sell', buy: 'Buy', starting: 'Start', benching: 'Bench', sideBySide: 'Side by side', bankAfter: 'In the bank after this', others: 'Other good choices', othersIn: (points: string) => `${points} points expected in 5 gameweeks`,
+    madeMove: 'I made this transfer', madeSwap: 'I changed this', madeCaptain: (name: string) => `${name} is my captain`, madeChip: (chip: string) => `I played ${chip}`, takeBack: 'It did not happen',
+    compare: { now: 'Points expected this gameweek', five: 'Next 5 gameweeks', starts: 'Started, of the last 5', threat: 'Goals and assists expected per match', last: 'Points, last 5', price: 'Price', next: 'Next 3' },
+    captain: 'Captain', captainLead: 'A captain\'s points count twice.', captainNow: 'Your captain now', choose: 'Choose',
+    chips: { wildcard: 'Wildcard', freehit: 'Free Hit', bboost: 'Bench Boost', '3xc': 'Triple Captain' }, chipLead: { bboost: 'Your four bench players score too.', '3xc': 'Your captain counts three times instead of twice.' }, chipElse: (chip: string, n: string) => `${chip} would bring about ${n}.`, chipLast: 'These chips end at this deadline. What is not played is lost.',
+    // My team
+    bench: 'Bench, in order', ringKey: 'The ring fills with the points expected this gameweek. Tap a player to see why.', watch: 'To watch', allFine: 'Nobody is injured, suspended or on the bench of his club.', money: 'Money and chips', bank: 'In the bank', value: 'Team if sold today', freeTransfers: 'Free transfers', fewer: 'One fewer', more: 'One more',
+    halfRise: 'FPL pays you only half of a player\'s price rise. This is counted in. If the number of free transfers is wrong, correct it here.', chipsLeft: 'Chips left', untilGw: (n: number) => `until gameweek ${n}`, noChips: 'None', otherTeam: 'Use another team', man: (name: string, points: string, match: string) => `${name}, ${points} points expected, ${match}`, captainMark: 'C', viceMark: 'V',
+    // Players
+    search: 'Player\'s name', all: 'All', positions: ['GK', 'DEF', 'MID', 'FWD'], positionNames: ['Goalkeeper', 'Defender', 'Midfielder', 'Forward'], tickTwo: 'Tick two players to compare them.', player: 'Player', inFive: 'Points expected, 5 gameweeks', yours: 'in your team', nobody: 'No player with this name.', more40: 'Only the best 40 are shown. Search for others by name.',
+    tickMore: (name: string) => `${name}: tick one more`, compareTwo: (a: string, b: string) => `Compare ${a} and ${b}`, compareTitle: 'Compare', compareOne: (name: string) => `Compare ${name}`, compareWith: 'Compare with another player',
+    expected: 'Points expected', from: (n: string) => `Where the ${n} points come from`, parts: { play: 'For playing', goals: 'Goals and assists', clean: 'Clean sheet, less goals let in', extra: 'Bonus, defending and saves' }, lastFive: 'Last 5 matches', minutes: (n: number) => `${n} min`, seasonLine: (goals: number, assists: number, percent: number) => `This season: goals ${goals}, assists ${assists}. ${percent}% of teams have him.`, newsFrom: 'FPL writes:',
+    // Fixtures
+    forAttack: 'For attackers', forDefence: 'For defenders', attackLead: 'Clubs that should score most are at the top.', defenceLead: 'Clubs that should concede least are at the top.', outlined: 'Your players\' clubs are outlined.', levels: ['Very easy', 'Easy', 'Even', 'Hard', 'Very hard'], weekShort: 'Week',
+    // The record
+    recordLead: (from: number, to: number) => `The same advice for gameweeks ${from} to ${to}, using only match data from before each deadline. Injuries known at the time are not in it.`, tooEarly: 'There are not enough gameweeks yet to check the advice. Come back after gameweek 9.', perPlayer: 'Points per player, each gameweek', best30: 'Our 30 best players', form30: 'The 30 in best form', regular: 'An average regular starter',
+    howOften: 'How often was it right?', howOftenLead: 'When we said one player would score more than another, and they did not finish level:', gaps: ['Close call', 'Slightly better', 'Better', 'Clearly better'], gapSizes: ['less than 0.8 points between them', '0.8 to 1.5 points', '1.5 to 2.5 points', 'more than 2.5 points'], ofTen: (n: number) => `${n} of 10`,
+    captains: 'Captains', captainsLead: (ours: string, name: string, his: string) => `Our captain averaged ${ours} points. ${name} every week: ${his}.`, captainsNo: 'So for the captain, this helps very little.', gw: (n: number) => `GW ${n}`,
+    yourOwn: 'Your own decisions', yourOwnLead: 'After each gameweek you see here what we advised, what you did, and the points each change brought.', did: 'You did this', didNot: 'You did not do this', brought: (n: string) => `${n} points`,
+    // Adding a transfer
+    whoSold: 'Who did you sell?', whoBought: 'Who did you buy?', addThis: 'Add transfer', moveAdded: 'Transfer added',
+    remind: {
+      title: 'Deadline reminders', lead: 'A message before each deadline, so you don\'t miss it.', evening: 'The evening before, at 20:00', hours: '2 hours before', on: 'Deadline reminders are on for this device.', turnOn: 'Turn on deadline reminders', turnOff: 'Turn off on this device',
+      soon: (n: number) => `Gameweek ${n}: deadline`, tomorrow: (time: string) => `Tomorrow at ${time}. Check what to change in your team.`, today: (time: string) => `In 2 hours, at ${time}. Is your team ready?`, testTitle: 'Deadline reminders work', testBody: 'You will hear about each deadline like this.',
+    },
+  },
   // Calculating what was missed between two dates, for prayers and fasts
   calc: {
     title: 'Calculate by dates', lead: 'Choose the first and the last day. Both count.', from: 'From', to: 'To',
@@ -324,6 +387,8 @@ export const en = {
   sky: { title: 'Sky', lead: 'The background and the colours. Automatic follows the time of day where you pray, and the night when your device is in dark mode.', auto: 'Automatic', dawn: 'Dawn', day: 'Day', dusk: 'Sunset', night: 'Night' },
 
   errors: {
+    noTeam: 'FPL has no team with this number. Check it and try again.', noTeamNumber: 'There is no team number in this. Paste the link to your Points page, or type the number.', teamTooNew: 'This team has not had a deadline yet, so FPL does not show its players. Come back after its first deadline.',
+    fplClosed: 'FPL can\'t be reached. It is often closed for up to an hour while it updates.',
     offline: 'No connection. Changes are saved here and will sync later.',
     wrongLogin: 'Wrong name or password.',
     wrongCurrent: 'The current password is not right.',

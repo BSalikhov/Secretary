@@ -5,6 +5,8 @@ import BookTile from './BookTile.vue'
 import BookTileAction from './BookTileAction.vue'
 import FastingApp from './FastingApp.vue'
 import FastingTile from './FastingTile.vue'
+import FplApp from './FplApp.vue'
+import FplTile from './FplTile.vue'
 import PlannerApp from './PlannerApp.vue'
 import PlannerTile from './PlannerTile.vue'
 import PrayerApp from './PrayerApp.vue'
@@ -29,4 +31,5 @@ export const apps: MiniApp[] = [
   { href: '#/prayer', title: () => t.value.prayer.title, pages: ['prayer'], app: PrayerApp, tile: PrayerTile },
   { href: '#/fasting', title: () => t.value.fasting.title, pages: ['fasting'], app: FastingApp, tile: FastingTile },
   { href: '#/books', title: () => t.value.books.title, pages: ['books'], app: BooksApp, tile: BookTile, action: BookTileAction },
+  { href: '#/fantasy', title: () => t.value.fantasy.title, pages: ['fantasy'], app: FplApp, tile: FplTile },
 ]

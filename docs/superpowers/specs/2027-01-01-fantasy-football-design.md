@@ -1,6 +1,6 @@
 # Fantasy football
 
-Status: **waiting for the owner's approval.** Nothing is built. The prototype is thrown away afterwards.
+Status: approved by the owner with layout A, and built.
 
 The owner plays Fantasy Premier League (FPL) and finds it hard to compare players and improve the team for the next gameweek.
 The app answers one question before each deadline, in a few minutes: **what should I change in my team this week, and why?**
@@ -55,7 +55,7 @@ Phone bar: **This week, My team, Players, Fixtures**. Same four in the sidebar o
 6. **Fixtures.** 20 clubs, 5 gameweeks, for attackers or for defenders. Opponent and home or away are always in words.
 7. **How good is this advice?** Past gameweeks replayed, and the person's own decisions after each one.
 
-### Choice for the owner
+### Choice for the owner: A was chosen
 
 - **A. Advice first (recommended).** The dial on top, the first changes visible at once. The pitch has its own page.
 - **B. Pitch first.** Closer to the FPL app, but on a phone the advice starts below the first screen.
@@ -87,7 +87,7 @@ Points expected for one player in one match, from this season's numbers:
 
 These four parts are what the person sees. FPL's own `ep_next` is not used: in this data it equals form times the chance of playing.
 
-A plan (none, one or two transfers) is the best eleven plus captain over 5 gameweeks, and a tenth of the bench. It must fit the money, the position and three per club.
+A plan (none, one or two transfers) is the best eleven plus captain over 5 gameweeks, and a tenth of the bench; of a goalkeeper on the bench a fiftieth. What is shown is the team's gain, not the gap between the two players, as someone from the bench would have played. It must fit the money, the position and three per club.
 A transfer is advised only if it brings at least 2 points over 5 gameweeks for a free one. One that costs 4 points must bring at least 8.
 A chip is advised when it is about to end unused. Bench Boost is the sum of the bench, Triple Captain the captain once more. Wildcard and Free Hit get only a warning that they end.
 With Bench Boost chosen, line-up advice is not shown.

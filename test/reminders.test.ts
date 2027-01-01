@@ -4,7 +4,7 @@ import { addBook, bookOf, savePlace } from '../src/lib/books'
 import { setFast, setRamadanDates } from '../src/lib/fasting'
 import { setLanguage } from '../src/lib/i18n'
 import { defaultsFor, saveSettings } from '../src/lib/prayer'
-import { readingReminder, readingState, refreshReminders, reminderState, saveReadingReminder, saveReminderOptions, schedule, sendTest, turnOff, turnOn, checkReminders } from '../src/lib/reminders'
+import { footballState, readDeadlines, readingReminder, readingState, refreshReminders, reminderState, saveDeadlineReminder, saveReadingReminder, saveReminderOptions, schedule, sendTest, turnOff, turnOn, checkReminders } from '../src/lib/reminders'
 import { restore } from '../src/lib/store'
 import { connect, forget } from '../src/lib/sync'
 
@@ -259,4 +259,31 @@ test('signing out stops every kind, so nothing reaches the next person', async (
   await turnOff(ONE, 'all')
   expect(subscription).toBeNull()
   expect([reminderState.value, readingState.value]).toEqual(['off', 'off'])
+})
+
+test('a deadline is announced the evening before and two hours before', () => {
+  localStorage.setItem('secretary.fplDeadlines', JSON.stringify([[20, Date.UTC(2027, 0, 5, 18)], [21, Date.UTC(2027, 0, 12, 18, 30)], [30, Date.UTC(2027, 2, 16, 18)]]))
+  readDeadlines()
+  const local = (ms: number) => { const d = new Date(ms); return [d.getDate(), d.getHours(), d.getMinutes()] }
+  const plan = schedule(ONE, ['football'])
+  expect(plan.map(r => local(r.at))).toEqual([[4, 20, 0], local(Date.UTC(2027, 0, 5, 16)), [11, 20, 0], local(Date.UTC(2027, 0, 12, 16, 30))])
+  expect(plan[0]).toMatchObject({ open: '#/fantasy', tag: 'football', until: Date.UTC(2027, 0, 5, 18) })
+  saveDeadlineReminder({ evening: false })
+  expect(schedule(ONE, ['football'])).toHaveLength(2)
+  expect(schedule(ONE, ['prayer'])).toEqual([])
+})
+test('football is turned on and off without the others, and a moved deadline is sent again', async () => {
+  localStorage.setItem('secretary.fplDeadlines', JSON.stringify([[20, Date.UTC(2027, 0, 5, 18)]])); readDeadlines()
+  await connect('key')
+  await turnOn(ONE, 'football')
+  expect([footballState.value, reminderState.value, readingState.value]).toEqual(['on', 'off', 'off'])
+  expect(pushes().at(-1)!.body.reminders).toHaveLength(2)
+  const count = pushes().length
+  await refreshReminders(ONE)
+  expect(pushes()).toHaveLength(count)
+  localStorage.setItem('secretary.fplDeadlines', JSON.stringify([[20, Date.UTC(2027, 0, 5, 19)]])); readDeadlines()
+  await refreshReminders(ONE)
+  expect(pushes().at(-1)!.body.reminders.at(-1).at).toBe(Date.UTC(2027, 0, 5, 17))
+  await turnOff(ONE, 'football')
+  expect(footballState.value).toBe('off')
 })

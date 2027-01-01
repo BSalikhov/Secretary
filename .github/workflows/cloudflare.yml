@@ -78,5 +78,11 @@ jobs:
             sleep 5
           done
           [ "$status" = 200 ] || { echo "::error::$url/api/backups answered $status"; exit 1; }
+          # FPL may be closed or refuse this server. The app still works, so this only warns.
+          for try in 1 2; do
+            curl -s -o "$RUNNER_TEMP/fpl.json" -D "$RUNNER_TEMP/fpl.txt" --compressed -w "Fantasy football: %{http_code}, %{size_download} bytes, %{time_total} s\n" -H "Authorization: Bearer $key" "$url/api/fpl/players" | tee "$RUNNER_TEMP/fpl.log" || true
+            grep -i '^cf-cache-status' "$RUNNER_TEMP/fpl.txt" || true
+          done
+          jq -e '.elements | length > 100' "$RUNNER_TEMP/fpl.json" > /dev/null || echo "::warning::FPL's data did not arrive: $(cat "$RUNNER_TEMP/fpl.log")"
           echo "### Secretary is online: $url" >> "$GITHUB_STEP_SUMMARY"
           echo "Open it, then enter your SYNC_KEY in Settings." >> "$GITHUB_STEP_SUMMARY"

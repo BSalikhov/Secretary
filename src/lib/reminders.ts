@@ -3,6 +3,7 @@ import { books, currentBook, placeIn, readDayId } from './books'
 import { say } from './bookText'
 import { dayNumber, keyOf, shift } from './dates'
 import { fastId, fastMark, ramadanOf } from './fasting'
+import { deadlines } from './fplDeadlines'
 import { language, t } from './i18n'
 import { PRAYERS, prayerSettings, prayerTimes, slotOf, timeText, type Prayer } from './prayer'
 import { getState, put, records } from './store'
@@ -29,13 +30,23 @@ export const saveReminderOptions = (o: Partial<ReminderOptions>) => put({ id: OP
 
 interface Reminder { at: number; until: number; title: string; body: string; tag: string; unless?: string; /** What a tap opens. Without it, prayers. */ open?: string }
 /** What a device can be reminded of. Each is turned on by itself. */
-export type Topic = 'prayer' | 'books'
+const TOPIC_NAMES = ['prayer', 'books', 'football'] as const
+export type Topic = typeof TOPIC_NAMES[number]
 const READING = 'book:reminder'
 export const readingReminder = computed(() => {
   const r = records.value[READING]
   return { time: r && !r.deleted && /^([01]\d|2[0-3]):[0-5]\d$/.test(String(r.time)) ? String(r.time) : '21:30' }
 })
 export const saveReadingReminder = (time: string) => put({ id: READING, type: 'bookReminder', time })
+
+export { readDeadlines } from './fplDeadlines'
+const DEADLINE = 'fpl:reminder'
+/** Before a football deadline: at 20:00 on the evening before, and two hours before. */
+export const deadlineReminder = computed(() => {
+  const r = records.value[DEADLINE], o = r && !r.deleted ? r : {} as { evening?: unknown; hours?: unknown }
+  return { evening: o.evening !== false, hours: o.hours !== false }
+})
+export const saveDeadlineReminder = (o: { evening?: boolean; hours?: boolean }) => put({ id: DEADLINE, type: 'fplReminder', ...o })
 
 /** The app sends this many days ahead, each time it is opened on a new day. */
 const DAYS = 30
@@ -66,9 +77,20 @@ function readingSchedule(now: Date): Reminder[] {
   }).filter(r => r.at > now.getTime()).slice(0, DAYS)
 }
 
+function footballSchedule(now: Date): Reminder[] {
+  const { evening, hours } = deadlineReminder.value, text = t.value.fantasy.remind, end = now.getTime() + DAYS * 1440 * MIN
+  return deadlines.value.filter(([, at]) => at < end).flatMap(([gw, until]) => {
+    const d = new Date(until), night = new Date(d.getFullYear(), d.getMonth(), d.getDate() - 1, 20).getTime(), time = clockText(d)
+    const common = { until, tag: 'football', open: '#/fantasy', title: text.soon(gw) }
+    return [...evening ? [{ ...common, at: night, body: text.tomorrow(time) }] : [], ...hours ? [{ ...common, at: until - 120 * MIN, body: text.today(time) }] : []]
+  }).filter(r => r.at > now.getTime())
+}
+/** In the device's own time zone: the deadline is a moment, not a place. */
+const clockText = (d: Date) => `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`
+
 /** Everything to send from now on. The server adds nothing: it knows neither the times nor the language. */
 export const schedule = (now: Date, topics: Topic[] = ['prayer']): Reminder[] =>
-  [...topics.includes('prayer') ? prayerSchedule(now) : [], ...topics.includes('books') ? readingSchedule(now) : []].sort((a, b) => a.at - b.at)
+  [...topics.includes('prayer') ? prayerSchedule(now) : [], ...topics.includes('books') ? readingSchedule(now) : [], ...topics.includes('football') ? footballSchedule(now) : []].sort((a, b) => a.at - b.at)
 function prayerSchedule(now: Date): Reminder[] {
   const { start, before, prayers, suhoor, sunset } = reminderOptions.value, text = t.value.prayer.remind
   const out: Reminder[] = []
@@ -109,6 +131,7 @@ export type ReminderState = 'needsServer' | 'install' | 'unsupported' | 'needsSy
 /** For prayers and fasting. */
 export const reminderState = shallowRef<ReminderState>('off')
 export const readingState = shallowRef<ReminderState>('off')
+export const footballState = shallowRef<ReminderState>('off')
 
 const SENT = 'secretary.reminders'
 /** The plan the server has, in short. Empty when reminders are off here. */
@@ -119,7 +142,7 @@ const TOPICS = 'secretary.reminderTopics'
 /** Devices from before there was a choice had prayers only. */
 function topics(): Topic[] {
   const saved = localStorage.getItem(TOPICS)
-  return saved === null ? sent() ? ['prayer'] : [] : saved.split(',').filter((x): x is Topic => x === 'prayer' || x === 'books')
+  return saved === null ? sent() ? ['prayer'] : [] : saved.split(',').filter((x): x is Topic => TOPIC_NAMES.includes(x as Topic))
 }
 
 const isApple = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1)
@@ -133,6 +156,7 @@ export async function checkReminders() {
   const of = (topic: Topic) => device === 'on' && !on.includes(topic) ? 'off' : device
   reminderState.value = of('prayer')
   readingState.value = of('books')
+  footballState.value = of('football')
 }
 async function find(): Promise<ReminderState> {
   if (import.meta.env.VITE_NO_SERVER) return 'needsServer'
@@ -143,7 +167,7 @@ async function find(): Promise<ReminderState> {
 }
 
 const fingerprint = (now: Date, on: Topic[]) => JSON.stringify([keyOf('day', now), language.value, prayerSettings(), reminderOptions.value, fastingDays(now),
-  ...on.includes('books') ? [on, readingReminder.value, readingText()] : []])
+  ...on.includes('books') ? [on, readingReminder.value, readingText()] : [], ...on.includes('football') ? [on, deadlineReminder.value, deadlines.value] : []])
 async function upload(sub: PushSubscription, now: Date, on = topics()) {
   const plan = fingerprint(now, on)
   await api('/api/push', { subscription: sub.toJSON(), reminders: schedule(now, on) })
@@ -195,7 +219,7 @@ export async function sendTest({ testTitle, testBody } = t.value.prayer.remind a
 /** Keeps the server's plan up to date while reminders are on. */
 export async function refreshReminders(now: Date) {
   await checkReminders()
-  if (![reminderState.value, readingState.value].includes('on') || sent() === fingerprint(now, topics())) return
+  if (![reminderState.value, readingState.value, footballState.value].includes('on') || sent() === fingerprint(now, topics())) return
   const sub = await subscriptionNow()
   // Without a connection it is tried again in a minute, or when the app is next opened.
   if (sub) await upload(sub, now).catch(() => {})
@@ -204,7 +228,7 @@ export function startReminders(now: Ref<Date>) {
   // A tapped notification opens its page in an open app.
   navigator.serviceWorker?.addEventListener('message', (e) => { if (typeof e.data?.open === 'string') location.hash = e.data.open })
   let timer: ReturnType<typeof setTimeout> | undefined
-  watch([now, language, reminderOptions, () => JSON.stringify([prayerSettings(), fastingDays(now.value), readingReminder.value, readingText()]), () => syncStatus.value.on], () => {
+  watch([now, language, reminderOptions, () => JSON.stringify([prayerSettings(), fastingDays(now.value), readingReminder.value, readingText(), deadlineReminder.value, deadlines.value]), () => syncStatus.value.on], () => {
     clearTimeout(timer)
     timer = setTimeout(() => void refreshReminders(now.value), 1000)
   }, { immediate: true })

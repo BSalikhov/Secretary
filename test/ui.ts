@@ -14,3 +14,16 @@ export const type = async (label: string, text: string) => {
 }
 export const pick = (label: string, option: string) => userEvent.selectOptions(screen.getByLabelText(label), option)
 export { screen }
+/** The browser's store for answers, which the test browser lacks. */
+export function fakeCaches() {
+  const all = new Map<string, Map<string, string>>()
+  return {
+    open: async (name: string) => {
+      if (!all.has(name)) all.set(name, new Map())
+      const m = all.get(name)!
+      return { match: async (k: string) => m.has(k) ? new Response(m.get(k)) : undefined, put: async (k: string, r: Response) => void m.set(k, await r.text()) }
+    },
+    delete: async (name: string) => all.delete(name),
+    size: () => all.size,
+  }
+}

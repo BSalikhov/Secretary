@@ -5,7 +5,7 @@ Updated 1 January 2027. Tick things off here as they are finished.
 ## Now
 
 The app is live on Cloudflare with sync, deployed by GitHub Actions. The address is in the summary of the latest "Deploy to Cloudflare" run.
-Fantasy football is designed on the branch `claude/fpl-design` and waits for the owner's approval. **Waiting for:** the owner to confirm that reminders arrive on their iPhone; real delivery through Apple could not be tested here. **Next:** not chosen yet.
+Nothing is half finished. **Waiting for:** the owner to confirm that reminders arrive on their iPhone; real delivery through Apple could not be tested here. **Next:** not chosen yet.
 
 ## Done
 
@@ -26,6 +26,7 @@ Fantasy football is designed on the branch `claude/fpl-design` and waits for the
 - [x] Fasting reminders in Ramadan: before Fajr, and at sunset in place of the one for Maghrib; none on days marked as missed or left out
 - [x] Prayer reminders: when a prayer begins, and near its end if it is not marked; choice of prayers and minutes; a test button; steps for installing on iPhone
 - [x] Books: where you stopped and whether you read today, from the menu in two taps; pages, percent or audio time; notes and quotes, finish date, days with reading, a reading reminder
+- [x] Fantasy football: what to change in the FPL team before each deadline, with reasons and how sure; team, players, comparison, fixtures, how good the advice was, deadline reminders
 - [x] Accounts for the family: invitation links, name and password, separate data, backups and reminders for each person; new password links and removal by the owner
 - [x] Glass design over a scene that follows the time of day; the sky can be chosen in Settings
 
@@ -41,11 +42,6 @@ Each gets its own short design, agreed with the owner before building. These are
 ### Backend roadmap
 - Steps from HTTP and Node to databases, auth, testing and deployment, each with a small project
 - This app's own server can be the practice project
-
-### Fantasy Premier League
-- Load the squad by team ID; rank players by form, fixtures, minutes and price; suggest transfers and a captain with reasons
-- Data comes from `fantasy.premierleague.com/api`. Browsers can't read it from another site, so the server must fetch and cache it
-- A Claude cloud session needs that host allowed before it can test against real data
 
 ### Money
 - Holdings, contributions, profit and loss, and why each was bought. Prices are typed in. No buy or sell advice
@@ -73,6 +69,8 @@ Each gets its own short design, agreed with the owner before building. These are
 | No streak that resets on an unfinished day | One bad day should not feel like starting over |
 | Books are typed in, not looked up online | Works offline, tells nobody what is read, and a title takes seconds. Coverage of Uzbek and Russian books in Open Library was not tested |
 | No link from books to goals, and no reading timer | Both add work or rules for little. Days shows books finished in the year |
+| Football advice from four plain parts, not a learned model | Each number can be explained. Tested on gameweeks 7 to 18: 4.6 points a player, 3.9 by form, 3.0 for a regular starter |
+| FPL's answers are cut down on the device | The free server has too little processor time. A packed answer is the size of a photo |
 | A menu with only working apps | No "coming soon" tiles |
 
 Design and first plan of the planner: `docs/superpowers/`.

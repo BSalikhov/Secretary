@@ -9,7 +9,7 @@ const { chromium } = createRequire(import.meta.url)('playwright')
 
 const PORT = Number(process.env.PORT ?? 8799), url = `http://localhost:${PORT}/`
 export const shots = process.env.SHOTS
-const server = spawn('npx', ['wrangler', 'dev', '--port', PORT, '--inspector-port', PORT + 1000, '--persist-to', mkdtempSync(join(tmpdir(), 'secretary-')), '--var', 'SYNC_KEY:e2e-key'],
+const server = spawn('npx', ['wrangler', 'dev', '--port', PORT, '--inspector-port', PORT + 1000, '--persist-to', mkdtempSync(join(tmpdir(), 'secretary-')), '--var', 'SYNC_KEY:e2e-key', ...process.env.FPL_URL ? ['--var', `FPL_URL:${process.env.FPL_URL}`] : []],
   { detached: true, stdio: ['ignore', 'pipe', 'pipe'], env: { ...process.env, CI: '1', WRANGLER_SEND_METRICS: 'false' } })
 let log = ''
 server.stdout.on('data', d => log += d); server.stderr.on('data', d => log += d)

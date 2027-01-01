@@ -1,5 +1,6 @@
 import { shallowRef } from 'vue'
 import { AppError } from './i18n'
+import { resetFpl } from './fpl'
 import { loginOf } from './login'
 import { clearDevice, getState } from './store'
 import { account, api, forget, renew, setAccount, start, syncNow, syncStatus, type Account } from './sync'
@@ -56,6 +57,7 @@ export async function signOut(anyway = false): Promise<boolean> {
   forget()
   clearDevice()
   PERSONAL.forEach(k => localStorage.removeItem(k))
+  await resetFpl()
   people.value = []
   return true
 }

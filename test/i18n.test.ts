@@ -36,7 +36,7 @@ test.each(codes)('%s has every text, and none is empty', (code) => {
   expect(mine.filter(([, s]) => !s.trim() || /undefined|NaN|\[object|M\d\d/.test(s))).toEqual([])
 })
 test('Russian is in Cyrillic, and Uzbek uses the new letters', () => {
-  const name = /secretary|SYNC_KEY|json/gi
+  const name = /secretary|SYNC_KEY|json|FPL|fantasy\.premierleague\.com|Points|entry|Wildcard|Free Hit|Bench Boost|Triple Captain/gi
   expect(flat(texts.ru).filter(([, s]) => /[a-z]/i.test(s.replace(name, '')))).toEqual([])
   expect(flat(texts.uz).filter(([, s]) => /sh|ch|[og][‘’ʻʼ'`]|w|[а-я]/i.test(s.replace(name, '')))).toEqual([])
 })

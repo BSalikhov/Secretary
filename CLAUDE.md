@@ -1,6 +1,6 @@
 # Secretary
 
-A personal "super app": a menu of small apps in one installable, offline-first PWA. It has a planner, a prayer app, a fasting app and a book tracker.
+A personal "super app": a menu of small apps in one installable, offline-first PWA. It has a planner, a prayer app, a fasting app, a book tracker and a helper for Fantasy Premier League (FPL).
 Read `docs/ROADMAP.md` for what is done, what is next and what is already decided. Update it when you finish something.
 
 ## Commands
@@ -43,15 +43,17 @@ npm run e2e        # builds, then runs every scenario in e2e/ in Chromium, side 
 - `src/lib/makeup.ts` counts prayers to make up: missed marks, typed numbers, and periods from the calculator. A period stores its dates, never its count; each prayer of a day counts once, marks first, then the oldest period. Made-up prayers of periods are counted in one record per device and day, and added together.
 - `src/lib/fasting.ts` holds fasts: one record per day, and one number per Ramadan from the calculator. Ramadans come from the table in `ramadans.ts` (Umm al-Qura, tested against `Intl`); a `fastDates` record corrects one. A fast made up pays only for earlier misses.
 - `src/lib/books.ts` holds books: a `book`, one `reading` for each book, round and day (`from` and `to`), and a `readDay` that lets the server skip a reminder. The place is the last `to`; a note keeps the place it was written for. Reading again starts a new round. There is no streak, and no day is called missed.
+- Football: `worker/fpl.ts` passes on a fixed list of FPL's public addresses without opening the answers, as the free plan has 10 ms of processor time. `src/lib/fplData.ts` cuts them down on the device; FPL's own names stay in that file. `fplPoints.ts` works out points, `fplTeam.ts` the squad, `fplAdvice.ts` the advice and its track record, `fpl.ts` joins them. The public copy is in Cache Storage (`secretary-fpl`), not in the records. Rules, chips and deadlines come from the data, never from an article.
+  FPL shows a team only as it was at the last deadline, so transfers since then are `fplMove` records. Team numbers change every season. The gain of a transfer is the team's, not the gap between two players. Never ask for the FPL password.
 - Give no religious rulings: say "left out" or "does not count", without reasons.
-- Reminders: `src/lib/reminders.ts` sends 30 days of ready texts to `/api/push`. The worker's job (`worker/reminders.ts`, every minute) sends those that are due, unless the prayer's record exists. `worker/push.ts` does web push encryption, checked against RFC 8291's example. Its plan also covers fasting in Ramadan and is sent again when dates or marks change it (`fastingDays`). `public/push.js` shows them, and a tap opens the reminder's `open` page. Each device turns on prayers and reading separately (`secretary.reminderTopics`); signing out turns off both. The push keys are made on first use and kept in the database; a new database means everyone turns reminders on again.
+- Reminders: `src/lib/reminders.ts` sends 30 days of ready texts to `/api/push`. The worker's job (`worker/reminders.ts`, every minute) sends those that are due, unless the prayer's record exists. `worker/push.ts` does web push encryption, checked against RFC 8291's example. Its plan also covers fasting in Ramadan and is sent again when dates or marks change it (`fastingDays`). `public/push.js` shows them, and a tap opens the reminder's `open` page. Each device turns on prayers, reading and football separately (`secretary.reminderTopics`); signing out turns off all. The push keys are made on first use and kept in the database; a new database means everyone turns reminders on again.
 - `src/ui/state.ts` holds shared state: the clock, the address, messages with undo, and `all` (the planner's items).
 
 ## Design
 
 Glass over a living scene. Panels (`.sky`, `.lists`, `.page`, the bar, the menu's tiles) are frosted and float over `src/ui/Scene.vue`: a snowy mountain over a meadow with pines and a cabin.
 The scene is the one bold element, and it means something: its sky follows the real prayer times (`src/lib/scene.ts`), and the five lanterns on the trail light up as today's prayers are prayed, and all five raise a flag on the summit. Keep everything on the panels quiet.
-There are four skies, `data-phase` on `<html>`: dawn, day, dusk and night. Night is the dark set. Colours are variables at the top of `src/styles.css`: never write a colour in a component or a rule, or it will fail in one of the skies. Saffron always means "now".
+There are four skies, `data-phase` on `<html>`: dawn, day, dusk and night. Night is the dark set. Colours are variables at the top of `src/styles.css`: never write a colour in a component or a rule, or it will fail in one of the skies. The pairs of colours in `src/lib/clubs.ts` are data, and no text stands on them. Saffron always means "now".
 Blur only on panels. Glass inside glass is a plain veil (`--surface`); sticky parts that cover text use `--solid`. Text on glass needs a contrast of 4.5 in every sky.
 Literata for headings and numbers, Commissioner for text; both have Cyrillic and the new Uzbek letters.
 Dials, rings and leaves draw with `--track`, `--gap`, `--leaf` and the marks' colours, so they work on any glass.
@@ -69,6 +71,7 @@ Touch targets are at least 40px, and nothing may scroll sideways at 320px.
 - Don't name a variable `t` in a component: it hides the texts.
 - TypeScript stays on 6.x: `vue-tsc` does not run on 7.
 - Vue ignores a click whose time equals the moment its button appeared. In browser tests use `clock.install`, not `setFixedTime`.
+- `test/fplSample.ts` is a made-up FPL league for all tests. `FPL_URL` points the worker at another address, as `e2e/fantasy.mjs` does.
 - A prop's default can't refer to another prop; use a `computed`.
 - After an update, an installed app shows the old version once more while the new one downloads.
 - GitHub Pages has no server. That build sets `VITE_NO_SERVER` and `BASE_URL`.

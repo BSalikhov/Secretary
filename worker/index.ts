@@ -1,10 +1,11 @@
 import { handleAccount, handleAuth, SCHEMA as ACCOUNTS, userOfSession, type User } from './accounts'
+import { handleFpl } from './fpl'
 import { handlePush, SCHEMA as REMINDERS, sendDue } from './reminders'
 
 /** The parts of Cloudflare D1 (SQLite) used here. */
 interface Stmt { bind(...v: unknown[]): Stmt; all<T>(): Promise<{ results: T[] }> }
 export interface DB { prepare(sql: string): Stmt; batch(s: Stmt[]): Promise<{ results: any[] }[]> }
-export interface Env { DB: DB; SYNC_KEY?: string }
+export interface Env { DB: DB; SYNC_KEY?: string; /** Another address for FPL, in tests. */ FPL_URL?: string }
 
 const KEEP_BACKUPS = 30
 const SCHEMA = [
@@ -101,6 +102,7 @@ export default {
     const account = await handleAccount(req, db, pathname, me, sent, withKey)
     if (account) return account
     if (/^\/api\/push(\/|$)/.test(pathname)) return handlePush(req, db, pathname, me.id)
+    if (/^\/api\/fpl(\/|$)/.test(pathname)) return handleFpl(req, pathname, env.FPL_URL)
     if (pathname === '/api/sync' && req.method === 'POST') return sync(req, db, me.id)
     if (req.method === 'GET' && /^\/api\/backups(\/|$)/.test(pathname)) {
       const day = pathname.split('/')[3]
