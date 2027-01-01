@@ -2,6 +2,7 @@
 import { computed, ref, shallowRef } from 'vue'
 import { lastBackup, saveBackup } from '../lib/file'
 import { choice, LANGUAGES, setLanguage, t, type Language } from '../lib/i18n'
+import { look, PHASES, setLook } from '../lib/scene'
 import { parseBackup, restore, type Rec } from '../lib/store'
 import { getSnapshot, listSnapshots, syncNow, syncStatus as sync } from '../lib/sync'
 import BackLink from './BackLink.vue'
@@ -56,6 +57,15 @@ function replace() {
         <option value="">{{ t.sameAsDevice }}</option>
         <option v-for="(name, code) in LANGUAGES" :key="code" :value="code" :lang="code">{{ name }}</option>
       </select>
+    </section>
+    <section>
+      <h2>{{ t.sky.title }}</h2>
+      <p class="lead">{{ t.sky.lead }}</p>
+      <fieldset class="skies">
+        <label v-for="l in (['auto', ...PHASES] as const)" :key="l">
+          <input type="radio" name="sky" :checked="look === l" :aria-label="t.sky[l]" @change="setLook(l)"><i :class="l" /><span>{{ t.sky[l] }}</span>
+        </label>
+      </fieldset>
     </section>
     <section>
       <h2>{{ t.sync }}</h2>

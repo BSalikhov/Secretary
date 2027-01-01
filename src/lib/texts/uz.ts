@@ -312,6 +312,11 @@ export const uz: Texts = {
     installTitle: 'Asosiy ekranga qöşing', install: 'Safari brauzerida ulaşiş tugmasini, keyin ekranga qöşiş bandini bosing. Ilovani öşa yerdan oçib, şu ism va parol bilan yana bir marta kiring: örnatilgan ilovada ma’lumotlarning öz nusxasi böladi.',
   },
 
+  // The scene
+  greet: { dawn: 'Xayrli tong', day: 'Xayrli kun', dusk: 'Xayrli keç', night: 'Xayrli keç' },
+  greetName: (greeting, name) => `${greeting}, ${name}`,
+  sky: { title: 'Osmon', lead: 'Fon va ranglar. Avtomatik holatda ular namoz öqiydigan joyingizdagi vaqtga mos özgaradi, qurilma tungi rejimda bölsa, doim tun böladi.', auto: 'Avtomatik', dawn: 'Tong', day: 'Kunduz', dusk: 'Keç', night: 'Tun' },
+
   errors: {
     offline: 'Aloqa yöq. Özgarişlar şu yerda saqlandi va keyinroq sinxronlanadi.',
     wrongLogin: 'Ism yoki parol notöğri.',

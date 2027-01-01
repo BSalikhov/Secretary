@@ -4,6 +4,7 @@ import { keyOf, label } from '../lib/dates'
 import { t } from '../lib/i18n'
 import { inMenuOrder, moveInMenu } from '../lib/menu'
 import { account, syncStatus } from '../lib/sync'
+import { phaseOf } from '../lib/scene'
 import { apps } from './apps'
 import Icon from './Icon.vue'
 import { now } from './state'
@@ -11,6 +12,7 @@ import { useSort } from './useSort'
 
 const noServer = !!import.meta.env.VITE_NO_SERVER
 const signedIn = computed(() => syncStatus.value.on)
+const greeting = computed(() => account.value?.name ? t.value.greetName(t.value.greet[phaseOf(now.value)], account.value.name) : t.value.greet[phaseOf(now.value)])
 const ids = computed(() => inMenuOrder(apps.map(a => a.pages[0]!)))
 const sorted = computed(() => ids.value.map(id => apps.find(a => a.pages[0] === id)!))
 const { held, grab, nudge, offset } = useSort(() => ids.value, (from, to) => moveInMenu(ids.value, from, to), true)
@@ -20,7 +22,7 @@ const { held, grab, nudge, offset } = useSort(() => ids.value, (from, to) => mov
   <main class="home">
     <header>
       <div>
-        <h1>Secretary</h1>
+        <h1>{{ greeting }}</h1>
         <p>{{ label('day', keyOf('day', now)) }}</p>
       </div>
       <a v-if="!noServer" href="#/account" :class="account?.name ? 'avatar' : 'sign-in'" :aria-label="account?.name ? t.account.of(account.name) : undefined">

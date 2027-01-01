@@ -49,18 +49,24 @@ npm run e2e        # builds, then runs every scenario in e2e/ in Chromium, side 
 
 ## Design
 
-An astrolabe on glazed tile: lapis, turquoise and saffron, with Reem Kufi for headings and Commissioner for text.
-The dial is the one bold element; keep everything around it quiet. Colours are variables at the top of `src/styles.css`, with a dark set.
+Glass over a living scene. Panels (`.sky`, `.lists`, `.page`, the bar, the menu's tiles) are frosted and float over `src/ui/Scene.vue`: a snowy mountain over a meadow with pines and a cabin.
+The scene is the one bold element, and it means something: its sky follows the real prayer times (`src/lib/scene.ts`), and the five lanterns on the trail light up as today's prayers are prayed, and all five raise a flag on the summit. Keep everything on the panels quiet.
+There are four skies, `data-phase` on `<html>`: dawn, day, dusk and night. Night is the dark set. Colours are variables at the top of `src/styles.css`: never write a colour in a component or a rule, or it will fail in one of the skies. Saffron always means "now".
+Blur only on panels. Glass inside glass is a plain veil (`--surface`); sticky parts that cover text use `--solid`. Text on glass needs a contrast of 4.5 in every sky.
+Literata for headings and numbers, Commissioner for text; both have Cyrillic and the new Uzbek letters.
+Dials, rings and leaves draw with `--track`, `--gap`, `--leaf` and the marks' colours, so they work on any glass.
 Patterns in use: edit in a sheet, + adds from anywhere, swipe right for done and left to postpone, drag the handle to sort (`useSort`; `grid` for the menu), undo after every destructive action.
 Touch targets are at least 40px, and nothing may scroll sideways at 320px.
 
 ## Traps
 
+- A grid without `minmax(0, 1fr)` is stretched by one long line of text, and the whole page with it.
+- The book sheet opens inside the menu, so rules for the menu's own header need `.home > header`.
 - iPhones have web push only in the installed app, and show the permission question only straight from a tap: call `requestPermission` before any `await`.
 - Playwright's default headless browser denies notifications; the browser tests use `channel: 'chromium'`.
 - To run the scheduled job locally: `npx wrangler dev --test-scheduled`, then open `/cdn-cgi/handler/scheduled`.
 - Uzbek uses the letters of the 2026 law (ö, ğ, ş, ç), not oʻ, gʻ, sh, ch. Browsers have no Uzbek Latin month names, so ours are in `uz.ts`.
-- Reem Kufi has no Cyrillic; Russian headings use Commissioner. Don't name a variable `t` in a component: it hides the texts.
+- Don't name a variable `t` in a component: it hides the texts.
 - TypeScript stays on 6.x: `vue-tsc` does not run on 7.
 - Vue ignores a click whose time equals the moment its button appeared. In browser tests use `clock.install`, not `setFixedTime`.
 - A prop's default can't refer to another prop; use a `computed`.

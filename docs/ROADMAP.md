@@ -27,6 +27,7 @@ Nothing is half finished. **Waiting for:** the owner to confirm that reminders a
 - [x] Prayer reminders: when a prayer begins, and near its end if it is not marked; choice of prayers and minutes; a test button; steps for installing on iPhone
 - [x] Books: where you stopped and whether you read today, from the menu in two taps; pages, percent or audio time; notes and quotes, finish date, days with reading, a reading reminder
 - [x] Accounts for the family: invitation links, name and password, separate data, backups and reminders for each person; new password links and removal by the owner
+- [x] Glass design over a scene that follows the time of day; the sky can be chosen in Settings
 
 ## Small things offered, not yet decided
 

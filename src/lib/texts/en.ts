@@ -318,6 +318,11 @@ export const en = {
     installTitle: 'Put it on your Home Screen', install: 'In Safari, tap Share, then Add to Home Screen. Open the app from there and sign in once more with the same name and password: an installed app keeps its own copy of your data.',
   },
 
+  // The scene
+  greet: { dawn: 'Good morning', day: 'Good afternoon', dusk: 'Good evening', night: 'Good evening' },
+  greetName: (greeting: string, name: string) => `${greeting}, ${name}`,
+  sky: { title: 'Sky', lead: 'The background and the colours. Automatic follows the time of day where you pray, and the night when your device is in dark mode.', auto: 'Automatic', dawn: 'Dawn', day: 'Day', dusk: 'Sunset', night: 'Night' },
+
   errors: {
     offline: 'No connection. Changes are saved here and will sync later.',
     wrongLogin: 'Wrong name or password.',

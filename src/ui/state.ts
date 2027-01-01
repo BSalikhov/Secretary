@@ -1,12 +1,14 @@
 import { computed, shallowRef, watchEffect } from 'vue'
 import { language } from '../lib/i18n'
 import { items } from '../lib/items'
+import { darkDevice, look, phaseOf } from '../lib/scene'
 import { records, undoPoint } from '../lib/store'
 
 /** The current time. Refreshed each minute, and when the app comes back to the front. */
 export const now = shallowRef(new Date())
 /** All plans and goals that are not deleted. */
 export const all = computed(() => items(records.value))
+export const phase = computed(() => look.value !== 'auto' ? look.value : darkDevice.value ? 'night' : phaseOf(now.value))
 export const toast = shallowRef<{ text: string; undo?: () => void }>()
 let timer: ReturnType<typeof setTimeout> | undefined
 export function showToast(text: string, undo?: () => void) {
@@ -33,6 +35,7 @@ export function startApp() {
   const tick = () => { now.value = new Date() }
   readRoute()
   watchEffect(() => { document.documentElement.lang = language.value }, { flush: 'sync' })
+  watchEffect(() => { document.documentElement.dataset.phase = phase.value }, { flush: 'sync' })
   addEventListener('hashchange', () => { readRoute(); scrollTo(0, 0) })
   setInterval(tick, 60_000)
   document.addEventListener('visibilitychange', tick)
