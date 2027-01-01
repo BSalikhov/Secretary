@@ -21,14 +21,16 @@ for (let i = 0; ; i++) {
   await new Promise(r => setTimeout(r, 500))
 }
 
-const browser = await chromium.launch()
+// The full browser: the lighter headless one refuses notifications.
+const browser = await chromium.launch({ channel: 'chromium' })
 const errors = []
-export async function device(date, opts = {}) {
+export async function device(date, { init, ...opts } = {}) {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, ...opts })
   const page = await context.newPage()
   await page.clock.install({ time: new Date(date) })
   page.setDefaultTimeout(8000)
   page.on('pageerror', e => errors.push(e.message))
+  if (init) await page.addInitScript(init)
   await page.goto(url)
   return page
 }

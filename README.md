@@ -4,7 +4,7 @@ Several personal apps in one, for a phone or laptop. It installs and works offli
 
 **Planner**, the first app: plan by day, week, month, year and 5 to 10 years, and close each year with a guided review.
 
-**Prayer**, the second: today's times calculated on the device, one tap to mark each prayer, a monthly history and a count of prayers to make up.
+**Prayer**, the second: today's times calculated on the device, one tap to mark each prayer, a monthly history, a count of prayers to make up, and reminders that arrive while the app is closed.
 
 Planned apps: books, a backend learning roadmap, Fantasy Premier League, money and business.
 
@@ -62,7 +62,7 @@ Open the address on your phone and add it to the home screen. In Settings, enter
 |---|---|
 | `src/lib` | Dates, records, plans, review and sync. No interface code |
 | `src/ui` | Vue components |
-| `worker` | The server: `/api/sync` and `/api/backups` |
+| `worker` | The server: `/api/sync`, `/api/backups`, `/api/push`, and the job that sends reminders |
 | `test`, `e2e` | Tests |
 | `docs/superpowers` | Design and plan |
 

@@ -27,7 +27,7 @@ npm run e2e        # builds, then runs e2e/planner.mjs and e2e/prayer.mjs in Chr
 
 ## Architecture
 
-- `src/lib` has no interface code. `src/ui` holds Vue 3 components. `worker/index.ts` is the whole server.
+- `src/lib` has no interface code. `src/ui` holds Vue 3 components. `worker` is the server.
 - Everything saved is a record `{ id, type, updatedAt, deleted? }` in local storage, written with `put()` from `src/lib/store.ts`.
   Backup, restore, undo and sync work on records of any type, so a new app only needs its own `type`.
 - Sync: `POST /api/sync` exchanges changed records; the newest `updatedAt` wins. Deleting sets `deleted`, never removes.
@@ -36,6 +36,7 @@ npm run e2e        # builds, then runs e2e/planner.mjs and e2e/prayer.mjs in Chr
 - Interface text lives in `src/lib/texts/{en,ru,uz}.ts`, never in a component. Use `t` from `src/lib/i18n.ts` (`t.value` in scripts).
   Add each text to all three as a whole phrase; `vue-tsc` fails if one is missing. Records keep keys, never translated words.
 - `src/lib/prayer.ts` holds prayer times (the `adhan` library) and marks. Times are shown in the place's time zone, not the device's. Isha lasts until the next day's Fajr.
+- Reminders: `src/lib/reminders.ts` sends 30 days of ready texts to `/api/push`. The worker's job (`worker/reminders.ts`, every minute) sends those that are due, unless the prayer's record exists. `worker/push.ts` does web push encryption, checked against RFC 8291's example. `public/push.js` shows them. The push keys are made on first use and kept in the database; a new database means everyone turns reminders on again.
 - `src/ui/state.ts` holds shared state: the clock, the address, messages with undo, and `all` (the planner's items).
 
 ## Design
@@ -47,6 +48,9 @@ Touch targets are at least 40px, and nothing may scroll sideways at 320px.
 
 ## Traps
 
+- iPhones have web push only in the installed app, and show the permission question only straight from a tap: call `requestPermission` before any `await`.
+- Playwright's default headless browser denies notifications; the browser tests use `channel: 'chromium'`.
+- To run the scheduled job locally: `npx wrangler dev --test-scheduled`, then open `/cdn-cgi/handler/scheduled`.
 - Uzbek uses the letters of the 2026 law (ö, ğ, ş, ç), not oʻ, gʻ, sh, ch. Browsers have no Uzbek Latin month names, so ours are in `uz.ts`.
 - Reem Kufi has no Cyrillic; Russian headings use Commissioner. Don't name a variable `t` in a component: it hides the texts.
 - TypeScript stays on 6.x: `vue-tsc` does not run on 7.

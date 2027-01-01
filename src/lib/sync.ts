@@ -14,7 +14,8 @@ export const syncStatus = shallowRef<SyncStatus>({ on: !!conf.key, busy: false, 
 const setStatus = (s: Partial<SyncStatus>) => { syncStatus.value = { ...syncStatus.value, ...s } }
 const save = (c: Partial<Conf>) => { conf = { ...conf, ...c }; localStorage.setItem(KEY, JSON.stringify(conf)) }
 
-async function api(path: string, body?: unknown, key = conf.key): Promise<any> {
+/** Calls the server with this device's sync key. */
+export async function api(path: string, body?: unknown, key = conf.key): Promise<any> {
   let res: Response
   try {
     res = await fetch(path, {

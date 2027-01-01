@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { keyOf, label, rangeOf, shift } from '../lib/dates'
 import { t } from '../lib/i18n'
 import { currentPrayer, markOf, PRAYERS, prayerSettings, prayerTimes, setMark, statusOf, timeText } from '../lib/prayer'
+import { checkReminders, reminderState } from '../lib/reminders'
 import { records, undoPoint } from '../lib/store'
 import BackLink from './BackLink.vue'
 import DayRing from './DayRing.vue'
@@ -18,6 +19,16 @@ const yesterday = computed(() => shift('day', today.value, -1))
 const isToday = computed(() => day === today.value)
 const times = computed(() => prayerTimes(day))
 const hasPlace = computed(() => !!prayerSettings().place)
+
+/** Offered until it is taken or turned down. */
+const HINT = 'secretary.remindersHint'
+const turnedDown = ref(!!localStorage.getItem(HINT))
+const suggest = computed(() => isToday.value && !!times.value && !turnedDown.value && ['off', 'install', 'needsSync'].includes(reminderState.value))
+function dismiss() {
+  turnedDown.value = true
+  localStorage.setItem(HINT, 'no')
+}
+onMounted(() => void checkReminders())
 
 const open = (d: string) => PRAYERS.filter(p => !markOf(d, p) && statusOf(d, p, now.value) === 'past')
 /** Isha lasts until Fajr, so after midnight yesterday's can still be prayed. */
@@ -49,6 +60,7 @@ function fillRest() {
       <div class="title">
         <BackLink />
         <h1>{{ label('day', day) }}</h1>
+        <a href="#/prayer/reminders" class="bell" :class="{ on: reminderState === 'on' }" :aria-label="t.prayer.remind.title"><Icon name="bell" /></a>
       </div>
       <PrayerDial :day="day" />
       <nav class="week rings" :aria-label="t.daysOfWeek">
@@ -65,6 +77,10 @@ function fillRest() {
         <PlaceField />
       </section>
       <p v-else-if="!times" class="error" role="alert">{{ t.prayer.noTimes }}</p>
+      <div v-if="suggest" class="suggest">
+        <a class="button" href="#/prayer/reminders">{{ t.prayer.remind.turnOn }}</a>
+        <button class="plain-button" @click="dismiss">{{ t.prayer.remind.notNow }}</button>
+      </div>
       <a v-if="forgotten" class="forgotten" :href="`#/prayer/${yesterday}`">{{ t.prayer.yesterdayOpen(forgotten) }}</a>
       <ul class="prayers">
         <PrayerRow v-if="lateIsha" :key="lateIsha.day" :day="lateIsha.day" :prayer="lateIsha.prayer" yesterday />

@@ -66,6 +66,45 @@ await run('prayer', async () => {
   await phone.context().setOffline(true); await phone.reload()
   await go(phone, '/prayer'); await seen(phone, 'in 2 h 22 min')
 
+  // Reminders. The browser's own push service is out of reach here, so the subscription is made by hand, with real keys
+  const reminded = await device(ONE_PM, { ...TASHKENT, permissions: ['notifications'], init: () => {
+    const b64 = b => btoa(String.fromCharCode(...new Uint8Array(b))).replaceAll('+', '-').replaceAll('/', '_').replaceAll('=', '')
+    let sub = null
+    PushManager.prototype.getSubscription = async () => sub
+    PushManager.prototype.subscribe = async (o) => {
+      const pair = await crypto.subtle.generateKey({ name: 'ECDH', namedCurve: 'P-256' }, true, ['deriveBits'])
+      const keys = { p256dh: b64(await crypto.subtle.exportKey('raw', pair.publicKey)), auth: b64(crypto.getRandomValues(new Uint8Array(16))) }
+      return sub = { endpoint: 'https://push.invalid/1', options: { applicationServerKey: o.applicationServerKey.buffer }, toJSON: () => ({ endpoint: sub.endpoint, keys }), unsubscribe: async () => { sub = null } }
+    }
+  } })
+  await connect(reminded)
+  await go(reminded, '/prayer')
+  await reminded.getByRole('link', { name: 'Turn on reminders' }).waitFor()
+  await shot(reminded, 'reminders-suggest')
+  await reminded.getByRole('link', { name: 'Turn on reminders' }).tap()
+  await tap(reminded, 'Turn on reminders')
+  await seen(reminded, 'Reminders are on for this device.')
+  await shot(reminded, 'reminders-on')
+  // A push reaches the service worker and becomes a notification; the next one for the same prayer replaces it
+  const cdp = await reminded.context().newCDPSession(reminded)
+  const registered = new Promise(r => cdp.on('ServiceWorker.workerRegistrationUpdated', e => e.registrations[0] && r(e.registrations[0])))
+  await cdp.send('ServiceWorker.enable')
+  const { registrationId, scopeURL } = await registered
+  const push = data => cdp.send('ServiceWorker.deliverPushMessage', { origin: new URL(scopeURL).origin, registrationId, data: JSON.stringify(data) })
+  const shown = n => reminded.waitForFunction(async (title) => {
+    const list = await (await navigator.serviceWorker.ready).getNotifications()
+    return list.length === 1 && list[0].title === title && list[0].body
+  }, n)
+  await push({ title: 'Asr, 15:22', body: 'Until 17:07', tag: '2026-12-31:asr' }); await shown('Asr, 15:22')
+  await push({ title: 'Asr: 30 min left', body: 'Not marked yet.', tag: '2026-12-31:asr' }); await shown('Asr: 30 min left')
+  await tap(reminded, 'Turn off on this device')
+  await reminded.getByRole('button', { name: 'Turn on reminders' }).waitFor()
+  // An iPhone in Safari has no push until the app is installed
+  for (const locale of ['en-GB', 'ru-RU', 'uz-UZ']) {
+    const p = await device(ONE_PM, { ...TASHKENT, viewport: { width: 320, height: 640 }, locale, userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) Safari', init: () => { delete window.PushManager } })
+    await go(p, '/prayer/reminders'); await p.locator('.how').waitFor(); await shot(p, `${locale.slice(0, 2)}-reminders-install`)
+  }
+
   // Smallest phone, in every language
   for (const locale of ['en-GB', 'ru-RU', 'uz-UZ']) {
     const p = await device(ONE_PM, { ...TASHKENT, viewport: { width: 320, height: 640 }, locale })

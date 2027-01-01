@@ -11,7 +11,12 @@ const day = '2026-12-31'
 /** 13:00 in Tashkent, during Dhuhr. */
 const ONE = new Date(Date.UTC(2026, 11, 31, 8))
 beforeEach(() => reset(ONE))
-afterEach(() => { vi.unstubAllGlobals() })
+afterEach(async () => {
+  vi.unstubAllGlobals()
+  ;(await import('../src/lib/sync')).disconnect()
+  localStorage.removeItem('secretary.reminders')
+  localStorage.setItem('secretary.remindersHint', 'no')
+})
 const open = (hash = '#/prayer', tashkent = true) => {
   if (tashkent) saveSettings({ place: { city: 'tashkent' }, ...defaultsFor('UZ') })
   location.hash = hash
@@ -164,4 +169,71 @@ test('sunrise stands between Fajr and Dhuhr as the end of Fajr, and can\'t be ma
 test('without a place there is no sunrise line', () => {
   open('#/prayer', false)
   expect(screen.queryByText(/^Sunrise/)).toBeNull()
+})
+
+/** What the device allows. Everything beyond that is tested in reminders.test.ts. */
+async function device(can: { push?: boolean; permission?: string; sync?: boolean }) {
+  const { connect } = await import('../src/lib/sync')
+  let subscription: any = null
+  vi.stubGlobal('fetch', async (path: string, init: RequestInit) => Response.json(
+    path === '/api/push' && !init.body ? { key: 'BAAB' } : path === '/api/sync' ? { records: [], seq: 0 } : { backups: [], ok: true }))
+  const pushManager = {
+    getSubscription: async () => subscription,
+    subscribe: async () => (subscription = { endpoint: 'https://p.example', options: {}, toJSON: () => ({}), unsubscribe: async () => { subscription = null } }),
+  }
+  vi.stubGlobal('navigator', { ...navigator, userAgent: 'iPhone', serviceWorker: { ready: Promise.resolve({ pushManager }) } })
+  if (can.push) {
+    vi.stubGlobal('PushManager', class {})
+    vi.stubGlobal('Notification', { permission: can.permission ?? 'default', requestPermission: async () => 'granted' })
+  }
+  if (can.sync) await connect('k')
+}
+test('reminders: on an iPhone in Safari, explains how to install first', async () => {
+  await device({})
+  open('#/prayer/reminders')
+  await screen.findByText('On iPhone, reminders work only when the app is on the Home Screen.')
+  expect(screen.getAllByRole('listitem').map(l => l.textContent)).toContain('Choose Add to Home Screen.')
+  expect(screen.queryByRole('button', { name: 'Turn on reminders' })).toBeNull()
+})
+test('reminders: needs sync, and links to it', async () => {
+  await device({ push: true })
+  open('#/prayer/reminders')
+  await waitFor(() => expect(href('Open Settings')).toBe('#/settings'))
+})
+test('reminders: needs a place first', async () => {
+  await device({ push: true, sync: true })
+  open('#/prayer/reminders', false)
+  await waitFor(() => expect(href('Choose a place')).toBe('#/prayer/times'))
+})
+test('reminders: turned on, adjusted, tested and turned off', async () => {
+  const { reminderOptions } = await import('../src/lib/reminders')
+  await device({ push: true, sync: true })
+  open('#/prayer/reminders')
+  await click('Turn on reminders')
+  await screen.findByText('Reminders are on for this device.')
+  await pick('If it is not marked, before its time ends', '15 min before')
+  await click('When a prayer begins', 'checkbox')
+  await click('Dhuhr', 'checkbox')
+  expect(reminderOptions.value).toEqual({ start: false, before: 15, prayers: ['fajr', 'asr', 'maghrib', 'isha'] })
+  await click('Send a test')
+  await waitFor(() => expect(toast.value!.text).toBe('Test sent. It should appear in a few seconds.'))
+  await click('Turn off on this device')
+  await screen.findByRole('button', { name: 'Turn on reminders' })
+})
+test('reminders: blocked notifications say where to allow them', async () => {
+  await device({ push: true, sync: true, permission: 'denied' })
+  open('#/prayer/reminders')
+  await screen.findByText(/^Notifications are blocked/)
+})
+test('today suggests reminders once, and a bell always leads to them', async () => {
+  localStorage.removeItem('secretary.remindersHint')
+  await device({ push: true, sync: true })
+  const { unmount } = open('#/prayer')
+  await waitFor(() => expect(href('Turn on reminders')).toBe('#/prayer/reminders'))
+  await click('Not now')
+  expect(screen.queryByRole('link', { name: 'Turn on reminders' })).toBeNull()
+  unmount()
+  open('#/prayer')
+  expect(screen.queryByRole('link', { name: 'Turn on reminders' })).toBeNull()
+  expect(screen.getAllByRole('link', { name: 'Reminders' })[0]!.getAttribute('href')).toBe('#/prayer/reminders')
 })

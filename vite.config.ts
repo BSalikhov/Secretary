@@ -22,7 +22,7 @@ export default defineConfig({
         { src: 'icon-maskable.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
       ],
     },
-    workbox: { globPatterns: ['**/*.{js,css,html,png,svg,woff2}'], navigateFallbackDenylist: [/^\/api\//] },
+    workbox: { importScripts: ['push.js'], globPatterns: ['**/*.{js,css,html,png,svg,woff2}'], navigateFallbackDenylist: [/^\/api\//] },
   })],
   server: { proxy: { '/api': 'http://localhost:8787' } },
   test: { include: ['test/**/*.test.ts'], setupFiles: 'test/setup.ts' },

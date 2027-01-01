@@ -297,6 +297,24 @@ span.day { opacity: .45; }
 .nudge button { width: 44px; padding: 0; }
 .nudge output { width: 2.6rem; text-align: center; font-variant-numeric: tabular-nums; }
 
+/* Reminders */
+.bell { flex: none; display: grid; place-items: center; width: 44px; height: 44px; margin: -4px -8px 0 auto; border-radius: 50%; color: inherit; }
+.bell.on .icon { fill: var(--saffron); stroke: var(--saffron); }
+.suggest { display: flex; align-items: center; gap: 1rem; margin-top: 1rem; }
+.suggest .button { flex: 1; }
+.need { margin: 1.25rem 0 .9rem; font-size: 1.1rem; }
+.how { counter-reset: how; }
+.how li { counter-increment: how; display: flex; gap: .9rem; align-items: baseline; padding: .6rem 0; }
+.how li::before { content: counter(how); flex: none; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--lapis); color: #fff; font-weight: 600; }
+.wide-button { width: 100%; min-height: 52px; margin-top: .5rem; }
+.switch { display: flex; justify-content: space-between; align-items: center; gap: 1rem; min-height: 52px; border-bottom: 1px solid var(--line); cursor: pointer; }
+.switch input { appearance: none; flex: none; position: relative; width: 52px; height: 32px; min-height: 0; padding: 0; border: 0; border-radius: 16px; background: var(--muted); cursor: pointer; transition: background .2s; }
+.switch input::before { content: ''; position: absolute; top: 4px; left: 4px; width: 24px; height: 24px; border-radius: 50%; background: #fff; transition: translate .2s; }
+.switch input:checked { background: var(--progress); }
+.switch input:checked::before { translate: 20px 0; }
+.choices { display: grid; gap: .9rem; }
+.choices select { margin-top: .35rem; }
+
 /* Home: the menu of apps */
 .home { max-width: 64rem; margin: 0 auto; padding: calc(1.5rem + env(safe-area-inset-top)) 1.25rem 2rem; }
 .home header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; }

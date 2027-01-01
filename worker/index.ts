@@ -1,3 +1,5 @@
+import { handlePush, SCHEMA as REMINDERS, sendDue } from './reminders'
+
 /** The parts of Cloudflare D1 (SQLite) used here. */
 interface Stmt { bind(...v: unknown[]): Stmt; all<T>(): Promise<{ results: T[] }> }
 export interface DB { prepare(sql: string): Stmt; batch(s: Stmt[]): Promise<{ results: any[] }[]> }
@@ -9,6 +11,7 @@ const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS records (id TEXT PRIMARY KEY, data TEXT NOT NULL, updated_at INTEGER NOT NULL, seq INTEGER NOT NULL)`,
   `CREATE INDEX IF NOT EXISTS records_seq ON records (seq)`,
   `CREATE TABLE IF NOT EXISTS backups (day TEXT NOT NULL, id TEXT NOT NULL, data TEXT NOT NULL, PRIMARY KEY (day, id))`,
+  ...REMINDERS,
 ]
 
 const json = (body: unknown, status = 200) =>
@@ -69,6 +72,10 @@ export default {
     if (!key) return json({ error: 'SYNC_KEY is not set' }, 503)
     if (!(await sameKey(sentKey(req), key))) return json({ error: 'Wrong key' }, 401)
 
+    if (/^\/api\/push(\/|$)/.test(pathname)) {
+      await env.DB.batch(SCHEMA.map(s => env.DB.prepare(s)))
+      return handlePush(req, env.DB, pathname)
+    }
     if (pathname === '/api/sync' && req.method === 'POST') return sync(req, env.DB)
     if (req.method === 'GET' && /^\/api\/backups(\/|$)/.test(pathname)) {
       await env.DB.batch(SCHEMA.map(s => env.DB.prepare(s)))
@@ -81,5 +88,10 @@ export default {
       return results.length ? json({ records: results.map(r => JSON.parse(r.data)) }) : json({ error: 'No such backup' }, 404)
     }
     return json({ error: 'Not found' }, 404)
+  },
+
+  async scheduled(_: unknown, env: Env) {
+    await env.DB.batch(SCHEMA.map(s => env.DB.prepare(s)))
+    await sendDue(env.DB)
   },
 }

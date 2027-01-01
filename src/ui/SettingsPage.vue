@@ -2,6 +2,7 @@
 import { computed, ref, shallowRef } from 'vue'
 import { lastBackup, saveBackup } from '../lib/file'
 import { choice, LANGUAGES, setLanguage, t, type Language } from '../lib/i18n'
+import { reminderState, turnOff } from '../lib/reminders'
 import { parseBackup, restore, type Rec } from '../lib/store'
 import { connect, disconnect, getSnapshot, listSnapshots, syncNow, syncStatus as sync } from '../lib/sync'
 import BackLink from './BackLink.vue'
@@ -36,6 +37,12 @@ function onFile(e: Event) {
     pending.value = { recs: parseBackup(text), from: file.name }
   })
 }
+/** Reminders come through the server, so they end with the connection. */
+async function leave() {
+  if (reminderState.value === 'on') await turnOff()
+  disconnect()
+  snapshots.value = undefined
+}
 function replace() {
   const { recs } = pending.value!
   pending.value = undefined
@@ -64,7 +71,7 @@ function replace() {
         <p class="lead">{{ status }}</p>
         <div class="actions">
           <button :disabled="sync.busy" @click="syncNow()">{{ t.syncNow }}</button>
-          <button class="quiet" @click="disconnect(); snapshots = undefined">{{ t.disconnect }}</button>
+          <button class="quiet" @click="leave">{{ t.disconnect }}</button>
         </div>
       </template>
       <template v-else>
