@@ -57,16 +57,24 @@ Phone bar: **This week, My team, Players, Fixtures**. Same four in the sidebar o
 
 ### Choice for the owner
 
-- **A. Advice first (recommended).** A small dial on top, the first changes visible at once. The pitch has its own page.
+- **A. Advice first (recommended).** The dial on top, the first changes visible at once. The pitch has its own page.
 - **B. Pitch first.** Closer to the FPL app, but on a phone the advice starts below the first screen.
 
 On a laptop both show the advice and the pitch side by side.
 
 ## Look
 
-The dial's counterpart is a pitch. The ring is the time from the last deadline to the next one. Inside, each player is an eight-pointed tile star in their place on the pitch:
-turquoise when many points are expected, blue when fewer, saffron for the captain, rose with "!" for a problem. Numbers and marks say the same without colour.
-Clubs are a small plate with two colours and three letters. No logos, kits or photos.
+Redesigned on 1 January 2027 for the glass design (`2027-01-02-glass-design.md`). The mountain scene stays the one bold element, and its lanterns stay with prayer. This app adds nothing to the scene and is quiet on its panels.
+
+- **The dial.** The ring is the time from the last deadline to the next one, with a saffron marker for now. Inside is the team seen from above: a dot for each player, larger when more points are expected.
+- **The pitch.** Each player is a small dial of their own: the ring fills with the points expected, and the number stands inside. Each mown stripe holds one line of the team.
+- **Colours**: turquoise for many points, periwinkle for fewer, rose with "!" for a problem. The captain has a dark "C", the vice-captain a light "V". Saffron is not used for the captain, because it always means "now".
+- **Clubs** are three letters on a plain veil, with a stripe of two colours under them. No text stands on a club colour. These pairs are data about clubs, kept in `src/lib`, and the only colours outside the variables at the top of `src/styles.css`. No logos, kits or photos.
+- **Fixtures** are veils of turquoise and rose, mixed from the variables, so they work in all four skies.
+- The chosen one of several is a dark pill. Panels, sheets, rows, facts and buttons are the app's own.
+
+Checked on the prototype at 390px: 1256 texts on 8 screens in four skies, measured against the pixels behind them. All reach 4.5 but one, at 4.37: the app's existing lead text where the moon glows through the panel. Nothing scrolls sideways at 320px.
+Opponents' names on the stripes use `--ink`; `--muted` was too faint there. A message appears at the top while the Compare button is on screen, or it would cover it.
 
 ## How points are worked out
 
@@ -137,7 +145,7 @@ They sync, back up and undo as all records do. The copy of public data is not a 
 ## Reminders
 
 Two: at 20:00 the evening before, and 2 hours before. They join the 30-day plan in `src/lib/reminders.ts` and are sent again when a deadline moves. The server needs no change.
-Turning them on here must not turn on prayer reminders for someone who did not ask for those, and the other way round.
+They are a third topic beside prayers and reading (`secretary.reminderTopics`), so each is turned on by itself. A tap opens This week (`open`).
 
 ## Other ways considered
 
