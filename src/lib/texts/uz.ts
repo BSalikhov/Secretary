@@ -83,6 +83,7 @@ export const uz: Texts = {
   notes: 'Qaydlar', notesHint: 'Nima yaxşi böldi, nimani özgartiriş kerak', laterNotesHint: 'Bular siz uçun nega muhim',
 
   editItem: title => `Tahrirlaş: ${title}`,
+  menuEdit: 'Tahrirlaş', menuDone: 'Tayyor',
   reorder: (title, n, total) => `Tartibini özgartiriş: ${title}, ${total} tadan ${n}-si`,
   forGoal: title => `Maqsad: ${title}`,
   byYear: year => `${year}-yilgaça`,

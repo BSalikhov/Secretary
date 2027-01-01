@@ -16,7 +16,7 @@ Nothing is half finished. **Waiting for:** the owner to confirm that reminders a
 - [x] Quick add, swipes, week strip, dark mode, laptop sidebar
 - [x] Backup file, daily server backups (30 kept), sync between devices
 - [x] Menu of apps as the main page; a back arrow leads to it, and the phone bar has Goals instead of Home
-- [x] Sorting the apps in the menu by dragging a handle, or with the arrow keys on it; the order syncs
+- [x] Sorting the apps in the menu: Edit shows a handle on each tile to drag, or with the arrow keys on it; the order syncs
 - [x] Sorting open plans by dragging a handle, or with the arrow keys on it; the order syncs
 - [x] Languages: English, Russian and Uzbek (the new Latin letters: ö, ğ, ş, ç), chosen in Settings
 - [x] Deploys to GitHub Pages (no sync) and Cloudflare (with sync)

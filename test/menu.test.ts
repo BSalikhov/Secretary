@@ -4,7 +4,8 @@ import { beforeEach, expect, test } from 'vitest'
 import { inMenuOrder, moveInMenu } from '../src/lib/menu'
 import { getRecord, put } from '../src/lib/store'
 import App from '../src/ui/App.vue'
-import { reset, screen } from './ui'
+import { addBook } from '../src/lib/books'
+import { click, reset, screen } from './ui'
 
 beforeEach(() => reset())
 const tiles = () => screen.getAllByRole('listitem').map(li => li.querySelector('a')!.getAttribute('href'))
@@ -21,8 +22,26 @@ test('an app added later comes last, and one that is gone is ignored', () => {
   put({ id: 'menu', type: 'menu', order: 'broken' })
   expect(inMenuOrder(['a', 'b'])).toEqual(['a', 'b'])
 })
+test('the handles show only after Edit, and go away with Done', async () => {
+  addBook({ title: 'Sapiens', unit: 'page', total: 400, from: 10, state: 'reading' }, '2026-12-31')
+  render(App)
+  const handles = () => screen.queryAllByRole('button', { name: /^Reorder/ }).length
+  expect(handles()).toBe(0)
+  await click('Edit')
+  expect([handles(), screen.queryByRole('button', { name: 'Edit' })]).toEqual([4, null])
+  // Nothing opens by accident while tiles are moved.
+  expect(screen.queryByRole('button', { name: 'Update page' })).toBeNull()
+  await click(/^Planner/, 'link')
+  expect(location.hash).toBe('')
+  await click('Done')
+  expect(handles()).toBe(0)
+  screen.getByRole('button', { name: 'Update page' })
+  await click(/^Planner/, 'link')
+  expect(location.hash).toBe('#/today')
+})
 test('tiles are sorted with the arrow keys, and the order is a record that syncs', async () => {
   render(App)
+  await click('Edit')
   expect(tiles()).toEqual(['#/today', '#/prayer', '#/fasting', '#/books'])
   grip('Fasting').focus()
   await fireEvent.keyDown(grip('Fasting'), { key: 'ArrowUp' })
@@ -34,6 +53,7 @@ test('tiles are sorted with the arrow keys, and the order is a record that syncs
 })
 test('in a grid, a tile is dragged to the place nearest to it', async () => {
   render(App)
+  await click('Edit')
   // Two columns: the planner and prayer above, fasting and books below.
   screen.getAllByRole('listitem').forEach((li, n) => { li.getBoundingClientRect = () => new DOMRect(n % 2 * 300, Math.floor(n / 2) * 200, 280, 180) })
   const at = (type: string, x: number, y: number) => fireEvent(grip('Fasting'), new PointerEvent(type, { clientX: x, clientY: y, pointerId: 1, isPrimary: true, bubbles: true }))

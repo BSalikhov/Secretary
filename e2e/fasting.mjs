@@ -51,6 +51,7 @@ await run('fasting', async () => {
   await go(phone, '/'); await seen(phone, 'Ramadan in 39 days'); await shot(phone, 'home-three')
   // Sorting the menu with a finger; it is kept after a reload and reaches the other device
   const tiles = p => p.locator('.apps h2').allTextContents()
+  await shot(phone, 'menu'); await phone.getByRole('button', { name: 'Edit', exact: true }).tap()
   const g = await phone.getByRole('button', { name: /^Reorder Fasting/ }).boundingBox(), cdp = await phone.context().newCDPSession(phone)
   assert.ok(g.width >= 40 && g.height >= 40, 'the handle is too small to touch')
   const finger = (type, y) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x: g.x + 20, y }] })
@@ -69,6 +70,7 @@ await run('fasting', async () => {
   await connect(laptop)
   await go(laptop, '/'); await seen(laptop, 'Day 13 of 29 of Ramadan'); assert.deepEqual(await tiles(laptop), ['Fasting', 'Planner', 'Prayer', 'Books', 'Fantasy football'])
   for (const tile of await laptop.locator('.apps a').all()) assert.ok((await tile.boundingBox()).height < 200, 'a tile in the menu is too tall')
+  await laptop.getByRole('button', { name: 'Edit', exact: true }).click(); await shot(laptop, 'menu-edit-laptop')
   const box = name => laptop.getByRole('button', { name: new RegExp(`^Reorder ${name}`) }).boundingBox()
   const a = await box('Prayer'), b = await box('Fasting')
   await laptop.mouse.move(a.x + 20, a.y + 60); await laptop.mouse.down(); await laptop.mouse.move(b.x + 20, b.y + 60, { steps: 6 })

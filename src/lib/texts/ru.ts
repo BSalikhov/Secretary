@@ -104,6 +104,7 @@ export const ru: Texts = {
   notes: 'Заметки', notesHint: 'Что получилось, что изменить', laterNotesHint: 'Почему это для вас важно',
 
   editItem: title => `Изменить: ${title}`,
+  menuEdit: 'Изменить', menuDone: 'Готово',
   reorder: (title, n, total) => `Изменить порядок: ${title}, ${n} из ${total}`,
   forGoal: title => `Для цели: ${title}`,
   byYear: year => `К ${year} году`,

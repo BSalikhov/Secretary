@@ -57,7 +57,7 @@ There are four skies, `data-phase` on `<html>`: dawn, day, dusk and night. Night
 Blur only on panels. Glass inside glass is a plain veil (`--surface`); sticky parts that cover text use `--solid`. Text on glass needs a contrast of 4.5 in every sky.
 Literata for headings and numbers, Commissioner for text; both have Cyrillic and the new Uzbek letters.
 Dials, rings and leaves draw with `--track`, `--gap`, `--leaf` and the marks' colours, so they work on any glass.
-Patterns in use: edit in a sheet, + adds from anywhere, swipe right for done and left to postpone, drag the handle to sort (`useSort`; `grid` for the menu), undo after every destructive action.
+Patterns in use: edit in a sheet, + adds from anywhere, swipe right for done and left to postpone, drag the handle to sort (`useSort`; `grid` for the menu, where the handles show after Edit), undo after every destructive action.
 Touch targets are at least 40px, and nothing may scroll sideways at 320px.
 
 ## Traps
