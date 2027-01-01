@@ -117,7 +117,7 @@ Only what was known before each gameweek was used. Regular starters: 3 or more s
 
 - `GET /api/fpl/{players|fixtures|gameweek/n|team/id|history/id|transfers/id|picks/id/n}`. A fixed list, numbers only, signed-in people only. It must not become an open proxy.
 - **The server passes the packed answer on without opening it; the phone cuts it down.** Cloudflare's free plan allows [10 ms of processor time](https://developers.cloudflare.com/workers/platform/limits/) per request. Reading and cutting the big file took 7 to 10 ms on a fast machine, before unpacking. That is too close. 190 KB is one photo.
-- One shared copy: Cloudflare's cache on the outgoing request (`cf.cacheTtl`), 15 minutes for players, a week for finished gameweeks. Whether it works on a `workers.dev` address is **not confirmed**; measure it after the first deploy. If not, keep copies in the database. FPL's own cache holds each answer for 5 minutes in any case.
+- One shared copy: Cloudflare's cache on the outgoing request (`cf.cacheTtl`), 15 minutes for players, a week for finished gameweeks. It works on the `workers.dev` address: after the first deploy, the first request was a MISS and the second a HIT. Each deploy checks this again. FPL's own cache holds each answer for 5 minutes in any case.
 - The phone asks for players at most every 30 minutes and for a finished gameweek once. It keeps the cut-down copy outside `secretary.data`, so that backups stay small, and it works offline with "Updated at 14:20".
 - FPL closes its data while it updates. Any answer but 200 keeps the saved copy: "FPL is updating. This is from 14:20."
 - On the GitHub Pages copy there is no server, so the app says so, as sync does.
