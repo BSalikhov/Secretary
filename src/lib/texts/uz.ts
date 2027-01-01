@@ -146,6 +146,7 @@ export const uz: Texts = {
   prayer: {
     title: 'Namoz', history: 'Tarix', makeUp: 'Qazo', times: 'Vaqtlar',
     names: { fajr: 'Bomdod', sunrise: 'Quyoş', dhuhr: 'Peşin', asr: 'Asr', maghrib: 'Şom', isha: 'Xufton' },
+    sunriseEnds: 'Quyoş, bomdod tugaydi',
     marks: { ontime: 'Vaqtida', late: 'Keçikib', missed: 'Qoldirilgan', madeup: 'Qazosi öqilgan' }, clear: 'Belgini oliş', notMarked: 'Belgilanmagan',
     nowUntil: time => `Hozir, ${time} gaça`,
     inTime: (h, m) => `${[h && `${h} soat`, (m || !h) && `${m} daqiqa`].filter(Boolean).join(' ')}dan keyin`,

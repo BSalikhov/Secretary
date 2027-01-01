@@ -167,6 +167,7 @@ export const ru: Texts = {
   prayer: {
     title: 'Намаз', history: 'История', makeUp: 'Восполнить', times: 'Время',
     names: { fajr: 'Фаджр', sunrise: 'Восход', dhuhr: 'Зухр', asr: 'Аср', maghrib: 'Магриб', isha: 'Иша' },
+    sunriseEnds: 'Восход, конец фаджра',
     marks: { ontime: 'Вовремя', late: 'Позже', missed: 'Пропущен', madeup: 'Восполнен' }, clear: 'Сбросить', notMarked: 'Не отмечен',
     nowUntil: time => `Сейчас, до ${time}`,
     inTime: (h, m) => `через ${[h && `${h} ч`, (m || !h) && `${m} мин`].filter(Boolean).join(' ')}`,

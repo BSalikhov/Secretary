@@ -256,6 +256,9 @@ span.day { opacity: .45; }
 .tap time { margin-left: auto; font: 500 1.35rem/1 var(--display); font-variant-numeric: tabular-nums; }
 .what b { display: block; font-size: 1.05rem; font-weight: 600; }
 .what > span { color: var(--muted); font-size: .9rem; }
+.sunrise { display: flex; align-items: center; gap: .9rem; min-height: 44px; border-bottom: 1px solid var(--line); color: var(--muted); font-size: .95rem; }
+.sunrise .icon { flex: none; width: 22px; margin: 0 5px; }
+.sunrise time { margin-left: auto; font: 500 1.1rem/1 var(--display); font-variant-numeric: tabular-nums; }
 .disc { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border: 2px solid var(--muted); border-radius: 50%; }
 .disc .icon { width: 20px; height: 20px; stroke-width: 2.4; }
 .upcoming.none .disc { border-style: dotted; opacity: .6; }

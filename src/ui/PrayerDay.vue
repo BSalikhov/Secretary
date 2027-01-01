@@ -2,10 +2,11 @@
 import { computed } from 'vue'
 import { keyOf, label, rangeOf, shift } from '../lib/dates'
 import { t } from '../lib/i18n'
-import { currentPrayer, markOf, PRAYERS, prayerSettings, prayerTimes, setMark, statusOf } from '../lib/prayer'
+import { currentPrayer, markOf, PRAYERS, prayerSettings, prayerTimes, setMark, statusOf, timeText } from '../lib/prayer'
 import { records, undoPoint } from '../lib/store'
 import BackLink from './BackLink.vue'
 import DayRing from './DayRing.vue'
+import Icon from './Icon.vue'
 import PlaceField from './PlaceField.vue'
 import PrayerDial from './PrayerDial.vue'
 import PrayerRow from './PrayerRow.vue'
@@ -15,6 +16,7 @@ const { day } = defineProps<{ day: string }>()
 const today = computed(() => keyOf('day', now.value))
 const yesterday = computed(() => shift('day', today.value, -1))
 const isToday = computed(() => day === today.value)
+const times = computed(() => prayerTimes(day))
 const hasPlace = computed(() => !!prayerSettings().place)
 
 const open = (d: string) => PRAYERS.filter(p => !markOf(d, p) && statusOf(d, p, now.value) === 'past')
@@ -62,11 +64,16 @@ function fillRest() {
         <p class="lead">{{ t.prayer.whereLead }}</p>
         <PlaceField />
       </section>
-      <p v-else-if="!prayerTimes(day)" class="error" role="alert">{{ t.prayer.noTimes }}</p>
+      <p v-else-if="!times" class="error" role="alert">{{ t.prayer.noTimes }}</p>
       <a v-if="forgotten" class="forgotten" :href="`#/prayer/${yesterday}`">{{ t.prayer.yesterdayOpen(forgotten) }}</a>
       <ul class="prayers">
         <PrayerRow v-if="lateIsha" :key="lateIsha.day" :day="lateIsha.day" :prayer="lateIsha.prayer" yesterday />
-        <PrayerRow v-for="p in PRAYERS" :key="day + p" :day="day" :prayer="p" />
+        <template v-for="p in PRAYERS" :key="day + p">
+          <PrayerRow :day="day" :prayer="p" />
+          <li v-if="p === 'fajr' && times" class="sunrise">
+            <Icon name="today" /><span>{{ t.prayer.sunriseEnds }}</span>{{ ' ' }}<time>{{ timeText(times.sunrise) }}</time>
+          </li>
+        </template>
       </ul>
       <button v-if="!isToday && rest.length > 1" class="quiet" @click="fillRest">{{ t.prayer.restOnTime }}</button>
     </div>

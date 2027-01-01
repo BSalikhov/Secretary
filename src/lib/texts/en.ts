@@ -142,6 +142,7 @@ export const en = {
   prayer: {
     title: 'Prayer', history: 'History', makeUp: 'To make up', times: 'Times',
     names: { fajr: 'Fajr', sunrise: 'Sunrise', dhuhr: 'Dhuhr', asr: 'Asr', maghrib: 'Maghrib', isha: 'Isha' },
+    sunriseEnds: 'Sunrise, Fajr ends',
     marks: { ontime: 'On time', late: 'Late', missed: 'Missed', madeup: 'Made up' }, clear: 'Clear', notMarked: 'Not marked',
     nowUntil: (time: string) => `Now, until ${time}`,
     inTime: (h: number, m: number) => `in ${[h && `${h} h`, (m || !h) && `${m} min`].filter(Boolean).join(' ')}`,

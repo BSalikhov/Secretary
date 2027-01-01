@@ -153,3 +153,15 @@ test('its tile in the menu tells the next prayer', async () => {
   screen.getByText('Asr in 2 h 22 min')
   screen.getByText('0 of 5 prayed')
 })
+test('sunrise stands between Fajr and Dhuhr as the end of Fajr, and can\'t be marked', () => {
+  const { container } = open()
+  const rows = [...container.querySelectorAll('.prayers > li')].map(li => li.textContent!.replace(/\s+/g, ' ').trim())
+  expect(rows[1]).toBe('Sunrise, Fajr ends 07:49')
+  expect(rows[0]).toContain('Fajr')
+  expect(rows[2]).toContain('Dhuhr')
+  expect(screen.queryByRole('button', { name: /^Sunrise/ })).toBeNull()
+})
+test('without a place there is no sunrise line', () => {
+  open('#/prayer', false)
+  expect(screen.queryByText(/^Sunrise/)).toBeNull()
+})
