@@ -1,4 +1,6 @@
 import type { Component } from 'vue'
+import FastingApp from './FastingApp.vue'
+import FastingTile from './FastingTile.vue'
 import PlannerApp from './PlannerApp.vue'
 import PlannerTile from './PlannerTile.vue'
 import PrayerApp from './PrayerApp.vue'
@@ -18,4 +20,5 @@ export interface MiniApp {
 export const apps: MiniApp[] = [
   { href: '#/today', pages: ['today', 'plan', 'review'], app: PlannerApp, tile: PlannerTile },
   { href: '#/prayer', pages: ['prayer'], app: PrayerApp, tile: PrayerTile },
+  { href: '#/fasting', pages: ['fasting'], app: FastingApp, tile: FastingTile },
 ]

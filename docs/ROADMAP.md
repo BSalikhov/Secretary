@@ -20,10 +20,13 @@ Nothing is half finished. **Waiting for:** the owner to confirm that reminders a
 - [x] Languages: English, Russian and Uzbek (the new Latin letters: ö, ğ, ş, ç), chosen in Settings
 - [x] Deploys to GitHub Pages (no sync) and Cloudflare (with sync)
 - [x] Prayer app: times by city or location, twelve calculation methods, Asr by school, minutes to match a mosque; on time, late, missed; monthly history; prayers to make up. In all three languages
+- [x] Make-up calculator for prayers: two dates, which prayers, roughly what share, days to leave out; each period can be changed or removed
+- [x] Fasting app: Ramadan as a ring of moons, a calendar to mark fasts, dates corrected by country, fasts to make up with a calculator for each Ramadan
 - [x] Prayer reminders: when a prayer begins, and near its end if it is not marked; choice of prayers and minutes; a test button; steps for installing on iPhone
 
 ## Small things offered, not yet decided
 
+- [ ] Fasting reminders: before Fajr and at sunset in Ramadan
 - [ ] "New version ready" message with an **Update now** button
 - [ ] Turn off the GitHub Pages copy once the owner has moved their plans to the Cloudflare address
 
@@ -61,6 +64,9 @@ Each gets its own short design, agreed with the owner before building. These are
 | Uzbekistan's prayer times: 15.5° for Fajr and Isha, Hanafi Asr, Maghrib 4 minutes after sunset | Fits a published Tashkent timetable to the minute or one off in midwinter and midsummer. Not from an official statement of the method, so check it against the owner's mosque |
 | Isha's second reminder comes before the middle of the night | Its time lasts until Fajr, so a warning before the end would wake people |
 | The app sends its reminders to the server 30 days ahead | The server needs to know neither the times nor the language. If the app is not opened for 30 days, reminders stop |
+| Fasting is its own tile in the menu | The prayer bar on phones is full, and the menu is the first screen. The two To make up pages link to each other |
+| Ramadan dates from a table, each can be corrected | Every device agrees; countries differ by a day, as Uzbekistan did in 2026 |
+| A calculated period keeps its dates, not its count | Marked days, repeats and overlaps are never counted twice |
 | One record per prayer | Marks made on two devices never replace each other |
 | No streak that resets on an unfinished day | One bad day should not feel like starting over |
 | A menu with only working apps | No "coming soon" tiles |

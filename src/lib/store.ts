@@ -38,6 +38,12 @@ globalThis.addEventListener?.('storage', e => {
 export const getState = () => state.value
 export const getRecord = (id: string) => state.value.records[id]
 export const newId = () => crypto.randomUUID()
+/** Names this device in records that only it writes. */
+export function deviceId(): string {
+  const key = 'secretary.device', id = localStorage.getItem(key) ?? newId().slice(0, 8)
+  try { localStorage.setItem(key, id) } catch { /* Another name next time does no harm. */ }
+  return id
+}
 
 /** Writes records as edits made on this device: stamped now, queued for sync. */
 export function put(...recs: Array<Partial<Rec> & { id: string }>) {

@@ -1,6 +1,6 @@
 import { CalculationMethod, Coordinates, Madhab, PrayerTimes, type CalculationParameters } from 'adhan'
 import { keyOf, rangeOf, shift } from './dates'
-import { getState, put, undoPoint } from './store'
+import { getState, put } from './store'
 
 export const PRAYERS = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'] as const
 export type Prayer = typeof PRAYERS[number]
@@ -139,29 +139,6 @@ export function markOf(day: string, prayer: Prayer): Mark | undefined {
 }
 export function setMark(day: string, prayer: Prayer, mark: Mark | undefined) {
   put(mark ? { id: idOf(day, prayer), type: 'prayer', day, prayer, mark } : { id: idOf(day, prayer), type: 'prayer', deleted: true })
-}
-
-const EARLIER = 'prayer:earlier'
-/** Prayers missed before the app was used, as typed in. */
-export function earlier(prayer: Prayer): number {
-  const r = getState().records[EARLIER]
-  return r && !r.deleted ? Number(r[prayer]) || 0 : 0
-}
-export const setEarlier = (prayer: Prayer, n: number) =>
-  put({ id: EARLIER, type: 'prayerEarlier', [prayer]: Math.max(0, Math.trunc(n) || 0) })
-
-const missedDays = (prayer: Prayer): string[] => Object.values(getState().records)
-  .filter(r => r.type === 'prayer' && !r.deleted && r.prayer === prayer && r.mark === 'missed').map(r => r.day as string).sort()
-export const owed = () => Object.fromEntries(PRAYERS.map(p => [p, missedDays(p).length + earlier(p)])) as Record<Prayer, number>
-
-/** Returns undo. */
-export function makeUpOne(prayer: Prayer): () => void {
-  const [oldest] = missedDays(prayer)
-  const undo = undoPoint([oldest ? idOf(oldest, prayer) : EARLIER])
-  if (oldest) setMark(oldest, prayer, 'madeup')
-  else if (earlier(prayer)) setEarlier(prayer, earlier(prayer) - 1)
-  else return () => {}
-  return undo
 }
 
 const allOnTime = (day: string) => PRAYERS.every(p => markOf(day, p) === 'ontime')

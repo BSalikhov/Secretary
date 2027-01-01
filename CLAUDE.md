@@ -1,6 +1,6 @@
 # Secretary
 
-A personal "super app": a menu of small apps in one installable, offline-first PWA. It has a planner and a prayer app.
+A personal "super app": a menu of small apps in one installable, offline-first PWA. It has a planner, a prayer app and a fasting app.
 Read `docs/ROADMAP.md` for what is done, what is next and what is already decided. Update it when you finish something.
 
 ## Commands
@@ -11,7 +11,7 @@ npm run dev        # app only
 npm start          # app and server; needs .dev.vars with SYNC_KEY=any-test-key
 npm test           # logic, components and server (Vitest)
 npx vue-tsc --noEmit
-npm run e2e        # builds, then runs e2e/planner.mjs and e2e/prayer.mjs in Chromium, side by side
+npm run e2e        # builds, then runs e2e/planner.mjs, prayer.mjs and fasting.mjs in Chromium, side by side
 ```
 
 `e2e` needs Playwright. `SHOTS=/some/existing/folder npm run e2e` also saves screenshots; look at them after any visual change.
@@ -36,6 +36,9 @@ npm run e2e        # builds, then runs e2e/planner.mjs and e2e/prayer.mjs in Chr
 - Interface text lives in `src/lib/texts/{en,ru,uz}.ts`, never in a component. Use `t` from `src/lib/i18n.ts` (`t.value` in scripts).
   Add each text to all three as a whole phrase; `vue-tsc` fails if one is missing. Records keep keys, never translated words.
 - `src/lib/prayer.ts` holds prayer times (the `adhan` library) and marks. Times are shown in the place's time zone, not the device's. Isha lasts until the next day's Fajr.
+- `src/lib/makeup.ts` counts prayers to make up: missed marks, typed numbers, and periods from the calculator. A period stores its dates, never its count; each prayer of a day counts once, marks first, then the oldest period. Made-up prayers of periods are counted in one record per device and day, and added together.
+- `src/lib/fasting.ts` holds fasts: one record per day, and one number per Ramadan from the calculator. Ramadans come from the table in `ramadans.ts` (Umm al-Qura, tested against `Intl`); a `fastDates` record corrects one. A fast made up pays only for earlier misses.
+- Give no religious rulings: say "left out" or "does not count", without reasons.
 - Reminders: `src/lib/reminders.ts` sends 30 days of ready texts to `/api/push`. The worker's job (`worker/reminders.ts`, every minute) sends those that are due, unless the prayer's record exists. `worker/push.ts` does web push encryption, checked against RFC 8291's example. `public/push.js` shows them. The push keys are made on first use and kept in the database; a new database means everyone turns reminders on again.
 - `src/ui/state.ts` holds shared state: the clock, the address, messages with undo, and `all` (the planner's items).
 

@@ -1,5 +1,6 @@
 import { beforeEach, expect, test } from 'vitest'
-import { CITIES, currentPrayer, defaultsFor, markOf, makeUpOne, nextPrayer, owed, PRAYERS, prayerSettings, prayerTimes, saveSettings, setEarlier, setMark, statusOf, streak, tally, timeText, type Prayer } from '../src/lib/prayer'
+import { makeUpOne, owed, setEarlier } from '../src/lib/makeup'
+import { CITIES, currentPrayer, defaultsFor, markOf, nextPrayer, PRAYERS, prayerSettings, prayerTimes, saveSettings, setMark, statusOf, streak, tally, timeText, type Prayer } from '../src/lib/prayer'
 import { getState, restore } from '../src/lib/store'
 
 beforeEach(() => { restore([]) })

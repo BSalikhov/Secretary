@@ -39,7 +39,7 @@ const next = computed(() => {
 
 <template>
   <div class="prayer-dial">
-    <svg viewBox="0 0 240 240" aria-hidden="true">
+    <svg class="arcs" viewBox="0 0 240 240" aria-hidden="true">
       <circle class="base" :cx="C" :cy="C" :r="R" />
       <path v-for="a in arcs" :key="a.p" :class="a.mark" :d="a.d" />
       <line v-for="(k, h) in ticks" :key="h" :x1="k.a.x" :y1="k.a.y" :x2="k.b.x" :y2="k.b.y" />

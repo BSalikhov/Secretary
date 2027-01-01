@@ -24,7 +24,7 @@ function flat(x: unknown, path = ''): [string, string][] {
     if (/^\.(name|label|moved|move|addedTo|from|within)$/.test(path)) return spans.map((s, i) => [`${path}(${i})`, x(s)])
     if (path === '.addFor') return spans.flatMap((s, i) => [true, false].map(g => [`${path}(${i},${g})`, x(s, g)] as [string, string]))
     if (path === '.lowScores' || path === '.list') return [[path, x(['1', '2', '3'])]]
-    if (path === '.stamp' || path === '.monthShort') return [[path, x(nye)]]
+    if (path === '.stamp' || path === '.monthShort' || path === '.dayMonth' || path === '.range') return [[path, x(nye, nye)]]
     return [1, 2, 5, 21].flatMap(n => flat(x(n, n, n), `${path}(${n})`))
   }
   return Object.entries(x as object).flatMap(([k, v]) => flat(v, `${path}.${k}`))
@@ -64,6 +64,13 @@ test('phrases about a period use the right cases', () => {
   expect(say('uz', 'moved', 'day', '2027-01-01')).toBe('Ertangi kunga köçirildi')
   expect(say('uz', 'moved', 'day', '2027-01-15')).toBe('15-yanvar, jumaga köçirildi')
   expect(say('uz', 'from', 'week', '2026-W52')).toBe('Ötgan haftadan qolgan')
+})
+test('two days are written with their years', () => {
+  const say = (l: Language, to: Date) => texts[l].range(new Date(2026, 1, 18), to)
+  expect(say('en', new Date(2026, 2, 19))).toBe('18 Feb to 19 Mar 2026')
+  expect(say('en', new Date(2027, 2, 19))).toBe('18 Feb 2026 to 19 Mar 2027')
+  expect(say('ru', new Date(2027, 2, 19))).toBe('18 февраля 2026 – 19 марта 2027')
+  expect(say('uz', new Date(2026, 2, 19))).toBe('2026-yil 18-fevral – 19-mart')
 })
 test('plurals', () => {
   const say = (l: Language) => [1, 2, 5, 11, 21].map(n => texts[l].records(n))

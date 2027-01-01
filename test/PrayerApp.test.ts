@@ -1,7 +1,8 @@
 // @vitest-environment happy-dom
 import { render, waitFor, within } from '@testing-library/vue'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
-import { defaultsFor, markOf, owed, prayerSettings, PRAYERS, saveSettings, setMark } from '../src/lib/prayer'
+import { owed } from '../src/lib/makeup'
+import { defaultsFor, markOf, prayerSettings, PRAYERS, saveSettings, setMark } from '../src/lib/prayer'
 import App from '../src/ui/App.vue'
 import { now, startApp, toast } from '../src/ui/state'
 import { click, pick, reset, screen } from './ui'
@@ -112,6 +113,58 @@ test('older missed prayers can be entered', async () => {
   input.value = '12'
   input.dispatchEvent(new Event('change'))
   await screen.findByText('12 left')
+})
+const enter = (label: string, value: string) => {
+  const el = screen.getByLabelText(label) as HTMLInputElement
+  el.value = value
+  el.dispatchEvent(new Event('input')); el.dispatchEvent(new Event('change'))
+}
+test('calculates skipped prayers from two dates, and adds them', async () => {
+  setMark('2026-12-10', 'fajr', 'ontime')
+  open('#/prayer/makeup')
+  await click(/^Calculate by dates/)
+  const sheet = within(screen.getByRole('dialog'))
+  expect((screen.getByLabelText('To') as HTMLInputElement).value).toBe('2026-12-09')
+  expect(screen.getByRole('button', { name: 'Add to make up' })).toHaveProperty('disabled', true)
+  enter('From', '2026-12-01')
+  await sheet.findByText('45 prayers')
+  sheet.getByText('9 days, both dates included')
+  await click('Dhuhr 9', 'checkbox')
+  await sheet.findByText('36 prayers')
+  await click('Half', 'radio')
+  await sheet.findByText('20 prayers')
+  enter('Days to leave out', '5')
+  await sheet.findByText('8 prayers')
+  await click('Add to make up')
+  await screen.findByText('8 prayers to make up')
+  expect(owed()).toEqual({ fajr: 2, dhuhr: 0, asr: 2, maghrib: 2, isha: 2 })
+  await click(/^1 Dec to 9 Dec 2026/)
+  await click('Remove')
+  await waitFor(() => expect(owed().fajr).toBe(0))
+  await click('Undo')
+  await waitFor(() => expect(owed().fajr).toBe(2))
+})
+test('the calculator says what is wrong with the dates', async () => {
+  open('#/prayer/makeup')
+  await click(/^Calculate by dates/)
+  enter('From', '2026-12-20'); enter('To', '2026-12-10')
+  await screen.findByText('The first date is after the last one.')
+  enter('To', '2026-12-31')
+  await screen.findByText('Choose dates up to yesterday. Today is not over yet.')
+  expect(screen.getByRole('button', { name: 'Add to make up' })).toHaveProperty('disabled', true)
+})
+test('the calculator explains what is counted already, and offers to replace typed numbers', async () => {
+  const { savePeriod, setEarlier } = await import('../src/lib/makeup')
+  savePeriod({ from: '2026-12-01', to: '2026-12-02', prayers: [...PRAYERS], share: 100, leaveOut: 0 })
+  setEarlier('fajr', 300)
+  open('#/prayer/makeup')
+  await click(/^Calculate by dates/)
+  enter('From', '2026-12-01'); enter('To', '2026-12-03')
+  await screen.findByText('5 prayers')
+  screen.getByText('10 more are already marked or added, so they are not counted again.')
+  await click(/^Replace the numbers I typed/, 'checkbox')
+  await click('Add to make up')
+  await waitFor(() => expect(owed().fajr).toBe(3))
 })
 test('history shows each day and names the prayer missed most', () => {
   setMark('2026-12-30', 'fajr', 'missed'); setMark('2026-12-29', 'fajr', 'missed'); setMark('2026-12-30', 'asr', 'ontime')

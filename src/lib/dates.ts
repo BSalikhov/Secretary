@@ -94,3 +94,19 @@ export function whenChoices(now: Date): When[] {
     at('month', 0), at('month', 1), at('year', 0), at('year', 1), at('later', 0),
   ]
 }
+
+/** Days since 1970, for arithmetic that summer time can't disturb. */
+export const dayNumber = (key: string) => Date.parse(`${key}T00:00Z`) / 864e5
+export const dayKey = (n: number) => new Date(n * 864e5).toISOString().slice(0, 10)
+
+/** Calculators accept no earlier day. */
+export const OLDEST = '1920-01-01'
+export type DateProblem = 'incomplete' | 'old' | 'order' | 'future'
+/** What is wrong with two dates, both of which count. Today is not over, so it can't be counted yet. */
+export function checkDates(from: string, to: string, today: string): DateProblem | undefined {
+  // While a year is being typed, the field gives years such as 0002.
+  if ([from, to].some(d => !/^[1-9]\d{3}-\d\d-\d\d$/.test(d))) return 'incomplete'
+  if (from < OLDEST || to < OLDEST) return 'old'
+  if (from >= today || to >= today) return 'future'
+  return from > to ? 'order' : undefined
+}
