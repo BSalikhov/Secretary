@@ -384,7 +384,6 @@ export const en = {
 
   // The scene
   greet: { dawn: 'Good morning', day: 'Good afternoon', dusk: 'Good evening', night: 'Good evening' },
-  greetName: (greeting: string, name: string) => `${greeting}, ${name}`,
   sky: { title: 'Sky', lead: 'The background and the colours. Automatic follows the time of day where you pray, and the night when your device is in dark mode.', auto: 'Automatic', dawn: 'Dawn', day: 'Day', dusk: 'Sunset', night: 'Night' },
 
   errors: {

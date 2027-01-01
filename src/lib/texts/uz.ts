@@ -368,7 +368,6 @@ export const uz: Texts = {
 
   // The scene
   greet: { dawn: 'Xayrli tong', day: 'Xayrli kun', dusk: 'Xayrli keç', night: 'Xayrli keç' },
-  greetName: (greeting, name) => `${greeting}, ${name}`,
   sky: { title: 'Osmon', lead: 'Fon va ranglar. Avtomatik holatda ular namoz öqiydigan joyingizdagi vaqtga mos özgaradi, qurilma tungi rejimda bölsa, doim tun böladi.', auto: 'Avtomatik', dawn: 'Tong', day: 'Kunduz', dusk: 'Keç', night: 'Tun' },
 
   errors: {

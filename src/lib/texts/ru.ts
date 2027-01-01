@@ -389,7 +389,6 @@ export const ru: Texts = {
 
   // The scene
   greet: { dawn: 'Доброе утро', day: 'Добрый день', dusk: 'Добрый вечер', night: 'Добрый вечер' },
-  greetName: (greeting, name) => `${greeting}, ${name}`,
   sky: { title: 'Небо', lead: 'Фон и цвета. Автоматически они следуют времени суток там, где вы молитесь, а в тёмном режиме устройства всегда ночь.', auto: 'Автоматически', dawn: 'Рассвет', day: 'День', dusk: 'Закат', night: 'Ночь' },
 
   errors: {
