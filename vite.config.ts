@@ -26,5 +26,7 @@ export default defineConfig({
     workbox: { importScripts: ['push.js'], globPatterns: ['**/*.{js,css,html,png,svg,woff2,txt,json}'], maximumFileSizeToCacheInBytes: 4_000_000, navigateFallbackDenylist: [/^\/api\//] },
   })],
   server: { proxy: { '/api': 'http://localhost:8787' } },
-  test: { include: ['test/**/*.test.ts'], setupFiles: 'test/setup.ts' },
+  test: { include: ['test/**/*.test.ts'], setupFiles: 'test/setup.ts',
+    // The machine that deploys is sometimes three times slower than usual.
+    testTimeout: 30_000 },
 })

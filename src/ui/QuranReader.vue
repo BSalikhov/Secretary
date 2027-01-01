@@ -43,7 +43,7 @@ const coloursAt = (v: number) => coloured.value ? colours.value?.[v - 1] : undef
 const openingColours = (s: string) => s === arabic.value?.verses[0] ? coloursAt(1) : undefined
 
 // Keeping the place
-let here = at ?? range.value[0], timer: ReturnType<typeof setTimeout> | undefined
+let here = at ?? range.value[0], left = false, timer: ReturnType<typeof setTimeout> | undefined
 const line = () => (bar.value?.getBoundingClientRect().bottom ?? 0) + 6
 /** The same when the bar is held at the top, as it will be after scrolling. */
 const stuck = () => bar.value ? bar.value.offsetHeight + (parseFloat(getComputedStyle(bar.value).top) || 0) : 0
@@ -86,6 +86,7 @@ async function open(v: number) {
   failed.value = ready.value = false
   try {
     await Promise.all(tab.value === 'arabic' ? [loadArabic(), font('Amiri Quran', 'بِسْمِ'), extra(loadShapes()), extra(loadColours())] : [loadTranslation(), font('Literata Variable', 'Қуръон')])
+    if (left) return
     ready.value = true
     await show(v)
   } catch { failed.value = true }
@@ -106,10 +107,13 @@ onMounted(async () => {
   addEventListener('pagehide', keep)
   document.addEventListener('visibilitychange', hidden)
   await open(here)
+  // They may have left while the text was loading.
+  if (left) return
   // Someone who stays where the page opened has a place too.
   timer ??= setTimeout(keep, 5000)
 })
 onBeforeUnmount(() => {
+  left = true
   removeEventListener('scroll', scrolled)
   removeEventListener('pagehide', keep)
   document.removeEventListener('visibilitychange', hidden)

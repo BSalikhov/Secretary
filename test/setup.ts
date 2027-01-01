@@ -7,6 +7,8 @@ if (!('document' in globalThis)) {
     removeItem: (k: string) => void m.delete(k), clear: () => m.clear(),
   } })
 } else {
-  const { cleanup } = await import('@testing-library/vue')
+  const { cleanup, configure } = await import('@testing-library/vue')
+  // For slow machines. A page that is there is still found at once.
+  configure({ asyncUtilTimeout: 10_000 })
   afterEach(cleanup)
 }

@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs'
 import { fireEvent, render, waitFor, within } from '@testing-library/vue'
 import { beforeEach, expect, test, vi } from 'vitest'
-import { isSaved, plan, readTo, readUpTo, savePlace, setPlan } from '../src/lib/quran'
+import { isSaved, place, plan, readTo, readUpTo, savePlace, setPlan } from '../src/lib/quran'
 import { partRange, VERSES, verseAt } from '../src/lib/quranMap'
 import { arabic, shapes, translation } from '../src/lib/quranTexts'
 import App from '../src/ui/App.vue'
@@ -97,25 +97,25 @@ test('a part spans surahs, and each new one has its name and basmala', async () 
   screen.getByRole('heading', { name: /An-Naba/ })
 })
 test('tapping a verse marks how far is read, with undo', async () => {
-  open('#/quran/surah/2')
-  await screen.findByRole('button', { name: 'Verse 142' })
+  open('#/quran/surah/112')
+  await screen.findByRole('button', { name: 'Verse 3' })
   screen.getByText(/^Tap a verse/)
-  await click('Verse 142')
-  sheet().getByRole('heading', { name: 'Al-Baqarah, verse 142' })
+  await click('Verse 3')
+  sheet().getByRole('heading', { name: 'Al-Ikhlās, verse 3' })
   await fireEvent.click(sheet().getByRole('button', { name: 'I read up to here' }))
-  expect(readUpTo()).toBe(verseAt(2, 142))
-  expect(toast.value!.text).toBe('Marked as read up to Al-Baqarah, verse 142')
+  expect(readUpTo()).toBe(verseAt(112, 3))
+  expect(toast.value!.text).toBe('Marked as read up to Al-Ikhlās, verse 3')
   toast.value!.undo!()
   expect(readUpTo()).toBe(0)
 })
 test('a verse is saved, listed and removed', async () => {
-  const { unmount } = open('#/quran/surah/2')
-  await screen.findByRole('button', { name: 'Verse 255' })
-  await click('Verse 255'); await click('Save this verse')
-  expect(isSaved(262)).toBe(true)
+  const { unmount } = open('#/quran/surah/112')
+  await screen.findByRole('button', { name: 'Verse 2' })
+  await click('Verse 2'); await click('Save this verse')
+  expect(isSaved(verseAt(112, 2))).toBe(true)
   unmount()
   open('#/quran/saved')
-  expect(href(/^Al-Baqarah, verse 255/)).toBe('#/quran/surah/2/255')
+  expect(href(/^Al-Ikhlās, verse 2/)).toBe('#/quran/surah/112/2')
   await click('Remove from saved')
   await screen.findByText(/^Nothing is saved yet/)
 })
@@ -140,6 +140,17 @@ test('Continue returns to the verse, the same way it was opened', async () => {
   open('')
   await click('Continue')
   expect(location.hash).toBe('#/quran/surah/114/2')
+})
+test('a page that was left before its text arrived does not become the place', async () => {
+  savePlace(verseAt(2, 200), 'surah')
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+  try {
+    const { unmount } = open('#/quran/surah/112')
+    unmount()
+    await vi.waitFor(() => expect(arabic.value && shapes.value).toBeTruthy())
+    await vi.advanceTimersByTimeAsync(10_000)
+  } finally { vi.useRealTimers() }
+  expect(place()!.at).toBe(verseAt(2, 200))
 })
 test('the page asks whether what lies before the place is read, but not after a visit elsewhere', async () => {
   readTo(verseAt(2, 100), TODAY)
