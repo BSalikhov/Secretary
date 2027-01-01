@@ -45,11 +45,11 @@ Every push to `main` deploys it (`.github/workflows/cloudflare.yml`) once these 
 |---|---|
 | `CLOUDFLARE_ACCOUNT_ID` | In the Cloudflare dashboard, search for "Copy account ID" |
 | `CLOUDFLARE_API_TOKEN` | An account API token from "Edit Cloudflare Workers", plus D1 write access |
-| `SYNC_KEY` | A password you choose, 16 characters or more |
+| `SYNC_KEY` | The owner's master key: a password you choose, 16 characters or more |
 
 The run's summary shows the app's address. To deploy by hand instead: `npx wrangler login`, `npm run deploy`, `npx wrangler secret put SYNC_KEY`.
 
-Open the address on your phone and add it to the home screen. In Settings, enter the same key on each device.
+Open the address on your phone and add it to the home screen. Open **Sign in**, connect once with the `SYNC_KEY`, and choose a name and password. Then invite your family from the same page: each person gets their own data.
 
 ## Your data
 

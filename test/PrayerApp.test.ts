@@ -14,7 +14,7 @@ const ONE = new Date(Date.UTC(2026, 11, 31, 8))
 beforeEach(() => reset(ONE))
 afterEach(async () => {
   vi.unstubAllGlobals()
-  ;(await import('../src/lib/sync')).disconnect()
+  ;(await import('../src/lib/sync')).forget()
   localStorage.removeItem('secretary.reminders')
   localStorage.setItem('secretary.remindersHint', 'no')
 })
@@ -251,7 +251,7 @@ test('reminders: on an iPhone in Safari, explains how to install first', async (
 test('reminders: needs sync, and links to it', async () => {
   await device({ push: true })
   open('#/prayer/reminders')
-  await waitFor(() => expect(href('Open Settings')).toBe('#/settings'))
+  await waitFor(() => expect(href('Sign in')).toBe('#/account'))
 })
 test('reminders: needs a place first', async () => {
   await device({ push: true, sync: true })

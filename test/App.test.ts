@@ -5,7 +5,7 @@ import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import worker from '../worker/index'
 import { addItem } from '../src/lib/items'
 import { exportBackup, getState } from '../src/lib/store'
-import { disconnect } from '../src/lib/sync'
+import { forget } from '../src/lib/sync'
 import App from '../src/ui/App.vue'
 import { showToast, startApp } from '../src/ui/state'
 import { d1 } from './d1'
@@ -13,7 +13,7 @@ import { byTitle, click, pick, reset, screen, type } from './ui'
 
 startApp()
 beforeEach(() => reset())
-afterEach(() => { disconnect(); vi.unstubAllGlobals(); vi.restoreAllMocks() })
+afterEach(() => { forget(); vi.unstubAllGlobals(); vi.restoreAllMocks() })
 const open = async (hash = '#/today') => {
   location.hash = hash
   dispatchEvent(new Event('hashchange'))
@@ -111,12 +111,15 @@ test('connects to the server, reports a wrong key, and restores a server backup'
   const env = { DB: d1(), SYNC_KEY: 'k' }
   vi.stubGlobal('fetch', (p: string, init: RequestInit) => worker.fetch(new Request('https://x' + p, init), env))
   addItem({ title: 'Kept', horizon: 'year', period: '2027' })
-  await open('#/settings')
+  await open('#/account')
   await type('Sync key', 'wrong')
   await click('Connect')
   expect((await screen.findByRole('alert')).textContent).toContain('refused this sync key')
   await type('Sync key', 'k')
   await click('Connect')
+  await screen.findByRole('heading', { name: 'Choose a name and password' })
+  location.hash = '#/settings'
+  dispatchEvent(new Event('hashchange'))
   await screen.findByText(/^Up to date/)
   expect(getState().dirty).toEqual([])
   addItem({ title: 'Later', horizon: 'year', period: '2027' })
@@ -128,12 +131,12 @@ test('connects to the server, reports a wrong key, and restores a server backup'
   expect(byTitle('Later')).toBeUndefined()
   expect(byTitle('Kept')).toBeDefined()
 })
-test('a copy without a server says so instead of asking for a sync key', async () => {
+test('a copy without a server says so instead of offering to sign in', async () => {
   vi.stubEnv('VITE_NO_SERVER', '1')
   await open('#/settings')
   vi.unstubAllEnvs()
   screen.getByText(/This copy of the app has no server/)
-  expect(screen.queryByLabelText('Sync key')).toBeNull()
+  expect(screen.queryByRole('link', { name: 'Sign in' })).toBeNull()
   screen.getByRole('button', { name: 'Save a backup' })
 })
 test('quick add takes an optional description, and clears it for the next task', async () => {

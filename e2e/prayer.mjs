@@ -1,6 +1,6 @@
 // The prayer app, in Tashkent on 31 December 2026.
 import assert from 'node:assert/strict'
-import { device, go, run, seen, shot } from './app.mjs'
+import { connect, device, go, run, seen, shot } from './app.mjs'
 
 const TASHKENT = { timezoneId: 'Asia/Tashkent', hasTouch: true, isMobile: true }
 const ONE_PM = '2026-12-31T08:00:00Z'
@@ -49,11 +49,6 @@ await run('prayer', async () => {
   await go(phone, '/'); await seen(phone, 'Asr in 2 h 22 min'); await shot(phone, 'home-two')
 
   // Marks and settings reach another device, and work without a connection
-  const connect = async (p) => {
-    await go(p, '/settings')
-    await p.getByLabel('Sync key').fill('e2e-key'); await p.getByRole('button', { name: 'Connect' }).click()
-    await p.getByText('Up to date').waitFor()
-  }
   await connect(phone)
   const laptop = await device('2026-12-31T11:00:00Z', { timezoneId: 'Asia/Tashkent', viewport: { width: 1280, height: 800 }, colorScheme: 'dark' })
   await connect(laptop)

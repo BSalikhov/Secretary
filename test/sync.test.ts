@@ -63,7 +63,7 @@ test('client: tries again a few seconds after losing the connection', async () =
     return worker.fetch(new Request('https://x' + p, init), env)
   })
   const { put, getState } = await import('../src/lib/store')
-  const { connect, disconnect, syncNow, syncStatus } = await import('../src/lib/sync')
+  const { connect, forget, syncNow, syncStatus } = await import('../src/lib/sync')
   await connect(KEY)
   online = false
   put({ id: 'offline', title: 't' })
@@ -78,7 +78,7 @@ test('client: tries again a few seconds after losing the connection', async () =
   const settled = calls
   await vi.advanceTimersByTimeAsync(120_000)
   expect(calls).toBe(settled)
-  disconnect()
+  forget()
 })
 test('accepts the key however its symbols are encoded, and ignores stray spaces around it', async () => {
   const status = async (header: string) => (await worker.fetch(new Request('https://x/api/backups', { headers: { authorization: header } }), env)).status

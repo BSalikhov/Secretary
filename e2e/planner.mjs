@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { add, device, go, run, seen, shot, shots } from './app.mjs'
+import { add, connect, device, go, run, seen, shot, shots } from './app.mjs'
 
 await run('planner', async () => {
   const phone = await device('2026-12-31T15:30:00', { hasTouch: true, isMobile: true })
@@ -143,14 +143,12 @@ await run('planner', async () => {
 
   // Sync to a second device, next day: open tasks follow, the intention shows
   await go(phone, '/settings')
+  await go(phone, '/account')
   await phone.getByLabel('Sync key').fill('wrong'); await phone.getByRole('button', { name: 'Connect' }).click()
   await phone.getByRole('alert').getByText('refused this sync key').waitFor()
-  await phone.getByLabel('Sync key').fill('e2e-key'); await phone.getByRole('button', { name: 'Connect' }).click()
-  await phone.getByText('Up to date').waitFor()
+  await connect(phone)
   const laptop = await device('2027-01-01T09:00:00', { viewport: { width: 1280, height: 800 }, colorScheme: 'dark' })
-  await go(laptop, '/settings')
-  await laptop.getByLabel('Sync key').fill('e2e-key'); await laptop.getByRole('button', { name: 'Connect' }).click()
-  await laptop.getByText('Up to date').waitFor()
+  await connect(laptop)
   await laptop.getByText('Show server backups').click()
   await laptop.getByRole('button', { name: /^Restore 20/ }).first().waitFor()
   await shot(laptop, 'settings-dark')

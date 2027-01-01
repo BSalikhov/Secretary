@@ -378,11 +378,31 @@ input::-webkit-date-and-time-value { text-align: left; }
 .choices { display: grid; gap: .9rem; }
 .choices select { margin-top: .35rem; }
 
+/* Accounts */
+.avatar { flex: none; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: var(--turquoise); color: var(--night); font: 500 1.35rem/1 var(--display); text-decoration: none; }
+.home header .avatar, .home header .sign-in { margin-left: auto; margin-right: .6rem; }
+.round, .sign-in { flex: none; }
+.sign-in { white-space: nowrap; display: grid; place-items: center; min-height: 48px; padding: 0 1.1rem; border-radius: 24px; background: var(--action); color: var(--on-action); font-weight: 600; text-decoration: none; }
+.account-form { display: grid; gap: .9rem; max-width: 26rem; margin: .5rem 0 1.25rem; }
+.account-form .error { margin: 0; }
+.account-form label:not(.check) { color: var(--muted); font-size: .9rem; }
+.account-form label:not(.check) input { margin-top: .25rem; font-size: 1rem; }
+.account-form small { margin-top: -.5rem; }
+.account-form .check { display: flex; align-items: center; gap: .6rem; min-height: 40px; cursor: pointer; }
+.account-form .check input { width: 22px; height: 22px; min-height: 0; accent-color: var(--progress); }
+.account-form button { min-height: 50px; }
+.away { position: absolute; width: 1px; height: 1px; min-height: 0; padding: 0; opacity: 0; pointer-events: none; }
+.who { display: flex; align-items: center; gap: .9rem; margin-top: 1.25rem; font-size: 1.1rem; }
+.people b { flex: 1 1 6rem; min-width: 0; font-weight: 600; }
+.people .avatar { width: 40px; height: 40px; font-size: 1.1rem; }
+.invite { margin-top: 1rem; }
+.link { margin-top: 1rem; }
+
 /* Home: the menu of apps */
 .home { max-width: 64rem; margin: 0 auto; padding: calc(1.5rem + env(safe-area-inset-top)) 1.25rem 2rem; }
 .home header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; }
 .home header p { color: var(--muted); }
-.home h1 { font-size: 2.2rem; }
+.home h1 { font-size: clamp(1.5rem, 7.6vw, 2.2rem); white-space: nowrap; }
 .round { position: relative; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: var(--surface); }
 .round .dot { top: 8px; left: auto; right: 8px; }
 .apps { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 21rem), 1fr)); gap: 1rem; }

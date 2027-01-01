@@ -1,15 +1,10 @@
 // The make-up calculators and the fasting app, in Tashkent.
 import assert from 'node:assert/strict'
-import { device, go, run, seen, shot } from './app.mjs'
+import { connect, device, go, run, seen, shot } from './app.mjs'
 
 const PHONE = { timezoneId: 'Asia/Tashkent', hasTouch: true, isMobile: true }
 const WINTER = '2026-12-31T08:00:00Z', RAMADAN = '2027-02-20T08:00:00Z'
 const tap = (p, name) => p.getByRole('button', { name }).first().tap()
-const connect = async (p) => {
-  await go(p, '/settings')
-  await p.getByLabel('Sync key').fill('e2e-key'); await p.getByRole('button', { name: 'Connect' }).click()
-  await p.getByText('Up to date').waitFor()
-}
 const settle = p => p.waitForTimeout(350)
 /** A sheet is taller than the screen, so its parts are seen by scrolling it. */
 const sheetShots = async (p, name) => {

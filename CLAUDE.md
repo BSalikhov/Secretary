@@ -11,7 +11,7 @@ npm run dev        # app only
 npm start          # app and server; needs .dev.vars with SYNC_KEY=any-test-key
 npm test           # logic, components and server (Vitest)
 npx vue-tsc --noEmit
-npm run e2e        # builds, then runs e2e/planner.mjs, prayer.mjs and fasting.mjs in Chromium, side by side
+npm run e2e        # builds, then runs every scenario in e2e/ in Chromium, side by side
 ```
 
 `e2e` needs Playwright. `SHOTS=/some/existing/folder npm run e2e` also saves screenshots; look at them after any visual change.
@@ -31,7 +31,11 @@ npm run e2e        # builds, then runs e2e/planner.mjs, prayer.mjs and fasting.m
 - Everything saved is a record `{ id, type, updatedAt, deleted? }` in local storage, written with `put()` from `src/lib/store.ts`.
   Backup, restore, undo and sync work on records of any type, so a new app only needs its own `type`.
 - Sync: `POST /api/sync` exchanges changed records; the newest `updatedAt` wins. Deleting sets `deleted`, never removes.
-- The server creates its own tables. It has one user and one secret, `SYNC_KEY`.
+- The server creates its own tables. 
+- Accounts: `worker/accounts.ts` and `src/lib/account.ts`. Every row on the server belongs to a user, so **every query on `user_records`, `user_backups` and `user_devices` must filter by `user`**. People join only by an invitation from the owner. Whoever has the server's `SYNC_KEY` is the owner.
+  The device stretches the password (PBKDF2) and sends only the result; the server keeps a hash of it. Changing `proof()` or `loginOf()` would lock everyone out.
+- Signing out empties the device. Anything new that is kept in local storage for a person goes into `PERSONAL` in `src/lib/account.ts`.
+- The tables `records`, `backups` and `devices` are from before accounts. They were copied to the owner once and are only kept as a fallback.
 - To add an app: a component, a menu tile, and an entry in `src/ui/apps.ts`. The menu's order is the `menu` record; a new app comes last. Settings belong to the menu, not to an app.
 - Interface text lives in `src/lib/texts/{en,ru,uz}.ts`, never in a component. Use `t` from `src/lib/i18n.ts` (`t.value` in scripts).
   Add each text to all three as a whole phrase; `vue-tsc` fails if one is missing. Records keep keys, never translated words.

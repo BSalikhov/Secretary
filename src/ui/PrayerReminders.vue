@@ -42,7 +42,7 @@ function togglePrayer(p: Prayer) {
     <p v-else-if="state === 'unsupported'" class="need">{{ text.unsupported }}</p>
     <template v-else-if="state === 'needsSync'">
       <p class="need">{{ text.needsSync }}</p>
-      <a class="button" href="#/settings">{{ text.openSettings }}</a>
+      <a class="button" href="#/account">{{ t.account.signIn }}</a>
     </template>
     <p v-else-if="state === 'denied'" class="need">{{ text.denied }}</p>
     <template v-else-if="!prayerSettings().place">

@@ -2,16 +2,15 @@
 import { computed, ref, shallowRef } from 'vue'
 import { lastBackup, saveBackup } from '../lib/file'
 import { choice, LANGUAGES, setLanguage, t, type Language } from '../lib/i18n'
-import { reminderState, turnOff } from '../lib/reminders'
 import { parseBackup, restore, type Rec } from '../lib/store'
-import { connect, disconnect, getSnapshot, listSnapshots, syncNow, syncStatus as sync } from '../lib/sync'
+import { getSnapshot, listSnapshots, syncNow, syncStatus as sync } from '../lib/sync'
 import BackLink from './BackLink.vue'
 import { showToast } from './state'
 import Sheet from './Sheet.vue'
 
 /** Set when building for a host that only serves files, such as GitHub Pages. */
 const noServer = !!import.meta.env.VITE_NO_SERVER
-const key = ref(''), error = shallowRef<Error>(), busy = ref(false), last = ref(lastBackup())
+const error = shallowRef<Error>(), busy = ref(false), last = ref(lastBackup())
 const snapshots = ref<{ day: string; count: number }[]>()
 const pending = ref<{ recs: Rec[]; from: string }>()
 
@@ -36,12 +35,6 @@ function onFile(e: Event) {
     input.value = ''
     pending.value = { recs: parseBackup(text), from: file.name }
   })
-}
-/** Reminders come through the server, so they end with the connection. */
-async function leave() {
-  if (reminderState.value === 'on') await turnOff()
-  disconnect()
-  snapshots.value = undefined
 }
 function replace() {
   const { recs } = pending.value!
@@ -71,15 +64,12 @@ function replace() {
         <p class="lead">{{ status }}</p>
         <div class="actions">
           <button :disabled="sync.busy" @click="syncNow()">{{ t.syncNow }}</button>
-          <button class="quiet" @click="leave">{{ t.disconnect }}</button>
+          <a class="button quiet" href="#/account">{{ t.account.title }}</a>
         </div>
       </template>
       <template v-else>
         <p class="lead">{{ t.connectLead }}</p>
-        <form class="connect" @submit.prevent="attempt(() => connect(key.trim()))">
-          <input v-model="key" type="password" autocomplete="current-password" :aria-label="t.syncKey" :placeholder="t.syncKey">
-          <button :disabled="!key.trim() || busy">{{ t.connect }}</button>
-        </form>
+        <a class="button" href="#/account">{{ t.account.signIn }}</a>
       </template>
     </section>
     <section>

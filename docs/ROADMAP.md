@@ -25,6 +25,7 @@ Nothing is half finished. **Waiting for:** the owner to confirm that reminders a
 - [x] Fasting app: Ramadan as a ring of moons, a calendar to mark fasts, dates corrected by country, fasts to make up with a calculator for each Ramadan
 - [x] Fasting reminders in Ramadan: before Fajr, and at sunset in place of the one for Maghrib; none on days marked as missed or left out
 - [x] Prayer reminders: when a prayer begins, and near its end if it is not marked; choice of prayers and minutes; a test button; steps for installing on iPhone
+- [x] Accounts for the family: invitation links, name and password, separate data, backups and reminders for each person; new password links and removal by the owner
 
 ## Small things offered, not yet decided
 
@@ -60,7 +61,8 @@ Each gets its own short design, agreed with the owner before building. These are
 | Vue 3 and TypeScript, built test first | The owner's choice |
 | Cloudflare Worker and D1, without a framework | Free, can run on a schedule later; three endpoints don't need one. Reconsider Hono as it grows |
 | Local first, server second | Works offline and never waits for the network |
-| One user, one key | Personal app; accounts would add work and risk |
+| Accounts by invitation only, with a name and password | The family wanted their own data. No email or outside sign-in service is needed. Replaces "one user, one key" |
+| The owner can't see others' data in the app | Privacy inside the family. Whoever runs the database could still read it, as it is not encrypted there |
 | A typed dictionary of whole phrases, without a library | Three languages; endings and word order differ, and a missing text fails the build |
 | Uzbekistan's prayer times: 15.5° for Fajr and Isha, Hanafi Asr, Maghrib 4 minutes after sunset | Fits a published Tashkent timetable to the minute or one off in midwinter and midsummer. Not from an official statement of the method, so check it against the owner's mosque |
 | Isha's second reminder comes before the middle of the night | Its time lasts until Fajr, so a warning before the end would wake people |

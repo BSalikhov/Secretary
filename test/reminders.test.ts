@@ -5,7 +5,7 @@ import { setLanguage } from '../src/lib/i18n'
 import { defaultsFor, saveSettings } from '../src/lib/prayer'
 import { refreshReminders, reminderState, saveReminderOptions, schedule, sendTest, turnOff, turnOn, checkReminders } from '../src/lib/reminders'
 import { restore } from '../src/lib/store'
-import { connect, disconnect } from '../src/lib/sync'
+import { connect, forget } from '../src/lib/sync'
 
 /** 13:00 in Tashkent on 31 December 2026. */
 const ONE = new Date(Date.UTC(2026, 11, 31, 8))
@@ -33,7 +33,7 @@ function browser() {
 }
 const pushes = () => calls.filter(c => c.path === '/api/push' && c.body)
 beforeEach(() => { restore([]); localStorage.clear(); setLanguage('en'); calls = []; subscription = null; permission = 'granted'; status = 200; browser() })
-afterEach(() => { disconnect(); vi.unstubAllGlobals() })
+afterEach(() => { forget(); vi.unstubAllGlobals() })
 
 test('plans a reminder at each prayer, and one near its end unless it is marked', () => {
   inTashkent()

@@ -89,6 +89,9 @@ export function markSent(sent: Rec[]) {
 }
 export const markAllDirty = () => commit({ ...state.value, dirty: Object.keys(state.value.records) })
 
+/** Empties this device. Nothing is deleted on the server or on other devices. */
+export const clearDevice = () => commit({ records: {}, dirty: [] })
+
 export const exportBackup = () => JSON.stringify(
   { app: 'secretary', version: 1, savedAt: new Date().toISOString(), records: Object.values(state.value.records) }, null, 1)
 

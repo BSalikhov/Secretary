@@ -8,7 +8,7 @@ export const reset = (d = NYE) => { quickAddOpen.value = false; route.value = []
 export const byTitle = (t: string) => all.value.find(i => i.title === t)!
 export const click = async (name: string | RegExp, role = 'button') => userEvent.click(await screen.findByRole(role, { name }))
 export const type = async (label: string, text: string) => {
-  const el = screen.getByLabelText(label)
+  const el = await screen.findByLabelText(label)
   await userEvent.clear(el)
   await userEvent.type(el, text)
 }

@@ -48,6 +48,14 @@ export const add = async (p, label, text, area) => {
 }
 export const seen = (p, text) => p.getByText(text, { exact: true }).first().waitFor({ timeout: 8000 })
 
+/** Connects a device as the owner, with the server's key. */
+export async function connect(p) {
+  await go(p, '/account')
+  await p.getByLabel('Sync key').fill('e2e-key'); await p.getByRole('button', { name: 'Connect' }).click()
+  await p.getByRole('heading', { name: 'Choose a name and password' }).waitFor()
+  await go(p, '/settings')
+  await p.getByText('Up to date').waitFor()
+}
 /** Runs a scenario, then cleans up. Fails on any error inside the page. */
 export async function run(name, scenario) {
   try {

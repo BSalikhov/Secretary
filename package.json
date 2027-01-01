@@ -8,7 +8,7 @@
     "build": "vue-tsc --noEmit && vite build",
     "start": "npm run build && wrangler dev",
     "test": "vitest run",
-    "e2e": "npm run build && (PORT=8797 node e2e/fasting.mjs & a=$!; PORT=8798 node e2e/planner.mjs & b=$!; PORT=8799 node e2e/prayer.mjs; c=$?; wait $a; a=$?; wait $b && exit $((a + c)))",
+    "e2e": "npm run build && node e2e/all.mjs",
     "deploy": "npm run build && wrangler deploy"
   },
   "dependencies": {

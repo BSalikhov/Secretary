@@ -84,6 +84,8 @@ const remember = (s: string) => { try { localStorage.setItem(SENT, s) } catch { 
 
 const isApple = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1)
 const isInstalled = () => !!globalThis.matchMedia?.('(display-mode: standalone)').matches
+/** On an iPhone in the browser, where an installed app would keep its own data. */
+export const needsInstalling = () => isApple() && !isInstalled()
 const subscriptionNow = async () => (await navigator.serviceWorker.ready).pushManager.getSubscription()
 
 export async function checkReminders() {
