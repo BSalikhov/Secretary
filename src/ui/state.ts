@@ -23,7 +23,7 @@ export function withUndo(id: string, text: string, f: () => void) {
 
 /** The address after #, split: "#/plan/week/2026-W53" is ['plan', 'week', '2026-W53']. */
 export const route = shallowRef<string[]>([])
-/** The planner's. */
+/** The sheet behind +, in the planner and in books. */
 export const quickAddOpen = shallowRef(false)
 
 const typing = (el: EventTarget | null) => el instanceof HTMLElement && !!el.closest('input, textarea, select, dialog')
@@ -38,7 +38,7 @@ export function startApp() {
   document.addEventListener('visibilitychange', tick)
   addEventListener('keydown', (e) => {
     if (e.key !== 'n' || e.ctrlKey || e.metaKey || e.altKey || typing(e.target)) return
-    // Its button is on screen only inside the planner.
+    // Its button is on screen only inside the planner and books.
     if (!document.querySelector('.new')) return
     e.preventDefault()
     quickAddOpen.value = true

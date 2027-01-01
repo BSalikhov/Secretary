@@ -1,9 +1,10 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
+import { addBook, bookOf, savePlace } from '../src/lib/books'
 import { setFast, setRamadanDates } from '../src/lib/fasting'
 import { setLanguage } from '../src/lib/i18n'
 import { defaultsFor, saveSettings } from '../src/lib/prayer'
-import { refreshReminders, reminderState, saveReminderOptions, schedule, sendTest, turnOff, turnOn, checkReminders } from '../src/lib/reminders'
+import { readingReminder, readingState, refreshReminders, reminderState, saveReadingReminder, saveReminderOptions, schedule, sendTest, turnOff, turnOn, checkReminders } from '../src/lib/reminders'
 import { restore } from '../src/lib/store'
 import { connect, forget } from '../src/lib/sync'
 
@@ -144,7 +145,7 @@ test('turning on subscribes and sends the month; turning off stops both sides', 
   expect(pushes()[0]!.body.reminders[0].title).toBe('Dhuhr: 30 min left')
   await sendTest()
   expect(calls.at(-1)).toMatchObject({ path: '/api/push/test', body: { title: 'Reminders work' } })
-  await turnOff()
+  await turnOff(ONE)
   expect(reminderState.value).toBe('off')
   expect(subscription).toBeNull()
   expect(calls.at(-1)).toEqual({ path: '/api/push/remove', body: { endpoint: 'https://web.push.apple.com/me' } })
@@ -186,4 +187,76 @@ test('a subscription the phone dropped is noticed', async () => {
   subscription = null
   await refreshReminders(ONE)
   expect(reminderState.value).toBe('off')
+})
+
+const DAY = '2026-12-31'
+const reading = () => addBook({ title: 'Ötkan kunlar', unit: 'page', total: 384, from: 142, state: 'reading' }, DAY)
+test('a reading reminder comes each day at the chosen time, unless something was read', () => {
+  const id = reading()
+  expect(readingReminder.value.time).toBe('21:30')
+  saveReadingReminder('22:05')
+  const all = schedule(ONE, ['books'])
+  expect(all).toHaveLength(30)
+  expect(new Date(all[0]!.at)).toEqual(new Date(2026, 11, 31, 22, 5))
+  expect(all[0]).toMatchObject({ title: 'Ötkan kunlar', body: 'You stopped at page 142.', unless: 'read:2026-12-31', open: '#/books', tag: 'books' })
+  savePlace(bookOf(id)!, 150, DAY, 'The letter arrives')
+  expect(schedule(ONE, ['books'])[0]!.body).toBe('You stopped at page 150: The letter arrives')
+  savePlace(bookOf(id)!, 160, DAY)
+  expect(schedule(ONE, ['books'])[0]!.body).toBe('You stopped at page 160.')
+})
+test('without a book being read it suggests the next one, and without any it stays quiet', () => {
+  expect(schedule(ONE, ['books'])).toEqual([])
+  addBook({ title: 'Deep Work', unit: 'page', state: 'next' }, DAY)
+  expect(schedule(ONE, ['books'])[0]).toMatchObject({ title: 'Deep Work', body: 'It is next on your list.' })
+})
+test('a long title and note fit what the server takes', () => {
+  const id = addBook({ title: 'я'.repeat(500), unit: 'page', state: 'reading' }, DAY)
+  savePlace(bookOf(id)!, 1, DAY, 'я'.repeat(900))
+  const [r] = schedule(ONE, ['books'])
+  expect([r!.title.length <= 200, r!.body.length <= 400]).toEqual([true, true])
+})
+test('everything together is within what the server takes', () => {
+  inTashkent(); reading()
+  expect(schedule(EVE, ['prayer', 'books']).length).toBeLessThanOrEqual(500)
+})
+test('turning on one kind does not turn on the other', async () => {
+  inTashkent(); reading(); await connect('k')
+  await turnOn(ONE, 'books')
+  expect([reminderState.value, readingState.value]).toEqual(['off', 'on'])
+  expect(new Set(pushes()[0]!.body.reminders.map((r: any) => r.tag))).toEqual(new Set(['books']))
+  await turnOn(ONE)
+  expect([reminderState.value, readingState.value]).toEqual(['on', 'on'])
+  await turnOff(ONE)
+  expect([reminderState.value, readingState.value]).toEqual(['off', 'on'])
+  expect(subscription).not.toBeNull()
+  expect(new Set(pushes().at(-1)!.body.reminders.map((r: any) => r.tag))).toEqual(new Set(['books']))
+  await turnOff(ONE, 'books')
+  expect(subscription).toBeNull()
+  expect(readingState.value).toBe('off')
+})
+test('a device that had prayer reminders before keeps them, without reading ones', async () => {
+  inTashkent(); await connect('k'); await turnOn(ONE)
+  localStorage.removeItem('secretary.reminderTopics')
+  await checkReminders()
+  expect([reminderState.value, readingState.value]).toEqual(['on', 'off'])
+})
+test('if the other kind can\'t be sent when one is turned off, nothing changes', async () => {
+  inTashkent(); reading(); await connect('k'); await turnOn(ONE); await turnOn(ONE, 'books')
+  status = 500
+  await expect(turnOff(ONE)).rejects.toThrow()
+  expect(reminderState.value).toBe('on')
+})
+test('a new page sends a new plan, so the reminder names the right one', async () => {
+  const id = reading(); await connect('k'); await turnOn(ONE, 'books')
+  savePlace(bookOf(id)!, 150, DAY); await refreshReminders(ONE)
+  expect(pushes()).toHaveLength(2)
+  expect(pushes()[1]!.body.reminders[0].body).toContain('150')
+  await refreshReminders(ONE)
+  expect(pushes()).toHaveLength(2)
+})
+test('signing out stops every kind, so nothing reaches the next person', async () => {
+  inTashkent(); reading(); await connect('k'); await turnOn(ONE); await turnOn(ONE, 'books')
+  await turnOff(ONE, 'all')
+  expect(subscription).toBeNull()
+  expect([reminderState.value, readingState.value]).toEqual(['off', 'off'])
 })

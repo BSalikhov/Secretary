@@ -235,6 +235,51 @@ export const en = {
     replace: (n: number) => `Replace the number I typed in myself (${n})`,
     before: 'Fasts you still owe from before', beforeLead: 'If you know the number, just enter it.',
   },
+  // Books. Time is written by the app as hours and minutes, such as 4:20.
+  books: {
+    title: 'Books', reading: 'Reading', mine: 'My books', days: 'Days', addBook: 'Add a book',
+    /** The big number in the ring, in three lines: "Page", 142, "of 384". */
+    ring: { page: 'Page', percent: 'Now', minute: 'Now' }, of: { page: (total: number) => `of ${total}`, percent: () => 'of the book', minute: (time: string) => `of ${time}` },
+    at: { page: (n: number) => `Page ${n}`, percent: (n: number) => `${n}%`, minute: (time: string) => time },
+    where: { page: (n: number, total: number) => `Page ${n} of ${total}`, percent: (n: number) => `${n}% of the book`, minute: (time: string, total: string) => `${time} of ${total}` },
+    amount: { page: (n: number) => `${n.toLocaleString('en-GB')} ${n === 1 ? 'page' : 'pages'}`, percent: (n: number) => `${n}%`, minute: (n: number) => `${n} min` },
+    notYet: 'Not read yet today', readToday: 'Read today', readYesterday: 'Read yesterday', readOn: (date: string) => `Last read on ${date}`, notStarted: 'Not started',
+    didToday: (amount: string) => `Read today: ${amount}`, didTodayLeft: (amount: string, left: string) => `Read today: ${amount}, ${left} to go`,
+    update: 'Update page', updateTime: 'Update', updateOf: (title: string) => `Update ${title}`,
+    whereStopped: 'Where you stopped', noteFrom: { page: (n: number) => `Your note at page ${n}`, percent: (n: number) => `Your note at ${n}%`, minute: (time: string) => `Your note at ${time}` },
+    alsoReading: 'Also reading', lastSeven: 'Last seven days', daysOfSeven: (n: number) => `You read on ${n} of them.`, upNext: 'Next',
+    empty: 'What are you reading now?', emptyLead: 'Add the book and the page you are on. Next time you will see at once where you stopped.', noneNow: 'No book is being read', seeAll: 'See all',
+    dayRead: (date: string) => `${date}, read`, dayNot: (date: string) => `${date}, not read`,
+    // The sheet that saves the page
+    whereStop: 'Where did you stop?', whichBook: 'Book', place: { page: 'Page', percent: 'Percent', minute: 'Time, hours and minutes' },
+    lastTime: { page: (n: number) => `Last time: page ${n}`, percent: (n: number) => `Last time: ${n}%`, minute: (time: string) => `Last time: ${time}` },
+    gain: (amount: string) => `${amount} today`, back: 'This is before the place saved last time.',
+    tooFar: { page: (total: number) => `This book has ${total} pages.`, percent: () => 'A book ends at 100%.', minute: (time: string) => `This book is ${time} long.` },
+    oneTap: 'Save in one tap', clear: 'Clear', deleteDigit: 'Delete the last digit',
+    save: 'Save', saveAt: { page: (n: number) => `Save page ${n}`, percent: (n: number) => `Save ${n}%`, minute: (time: string) => `Save ${time}` },
+    saved: { page: (n: number) => `Saved page ${n}`, percent: (n: number) => `Saved ${n}%`, minute: (time: string) => `Saved ${time}` },
+    addPlaceNote: 'Add a note', placeNote: 'What is happening there?',
+    // A book
+    atPace: 'At your pace, you finish around', target: 'Daily target', setTarget: 'Set a target', started: 'Started', finished: 'Finished', addTotal: 'Add the length',
+    notes: 'Notes and quotes', noNotes: 'Keep a thought or a line you like, with its page.', addNote: 'Add a note', editNote: 'Edit the note', noteText: 'Text', isQuote: 'This is a quote from the book', noteSaved: 'Note saved', noteDeleted: 'Note deleted',
+    atEnd: 'You are at the end. Did you finish this book?', finish: 'I finished it', finishedDay: 'Finished', asideToast: 'Put aside', finishedToast: 'Marked as finished', putAside: 'Put it aside', aside: 'Put aside', start: 'Start', startOf: (title: string) => `Start ${title}`, startedToast: 'Started',
+    goOn: 'Continue', goOnOf: (title: string) => `Continue ${title}`, again: 'Read again', againOf: (title: string) => `Read ${title} again`, notFound: 'This book is not here any more.',
+    // Adding and editing
+    edit: 'Edit the book', name: 'Title', titleEnough: 'The title is enough. The rest can wait.', countIn: 'Count it in', units: { page: 'Pages', percent: 'Percent', minute: 'Time (audio)' },
+    total: 'Number of pages', hours: 'Hours', minutes: 'Minutes', length: 'Length', author: 'Author', already: { page: 'Page you are on now', percent: 'Percent you are at now', minute: 'Minutes you have listened to' },
+    targetIn: { page: 'Pages a day', percent: 'Percent a day', minute: 'Minutes a day' }, startReading: 'Start reading', readLater: 'Read it later', added: (title: string) => `Added: ${title}`, removed: 'Book deleted',
+    nothingHere: 'No books yet.',
+    // Days
+    daysRead: (n: number) => `You read on ${n} ${n === 1 ? 'day' : 'days'} this month.`, noDays: 'No days with reading this month.', nothingThatDay: 'Nothing was read on this day.',
+    dayLine: { page: (amount: string, n: number) => `${amount}, to page ${n}`, percent: (amount: string, n: number) => `${amount}, to ${n}%`, minute: (amount: string, time: string) => `${amount}, to ${time}` },
+    inYear: (year: string) => `In ${year}`, booksFinished: 'Books finished', pagesRead: 'Pages read',
+    // The reminder
+    remind: {
+      title: 'Reading reminder', lead: 'One message a day at the time you choose, only if you have not read that day. It says where you stopped.',
+      turnOn: 'Turn on the reading reminder', turnOff: 'Turn off on this device', on: 'The reading reminder is on for this device.', time: 'Time', testTitle: 'The reading reminder works', testBody: 'It will say where you stopped.',
+      stopped: { page: (n: number) => `You stopped at page ${n}`, percent: (n: number) => `You stopped at ${n}%`, minute: (time: string) => `You stopped at ${time}` }, next: 'It is next on your list.',
+    },
+  },
   // Calculating what was missed between two dates, for prayers and fasts
   calc: {
     title: 'Calculate by dates', lead: 'Choose the first and the last day. Both count.', from: 'From', to: 'To',
@@ -251,7 +296,7 @@ export const en = {
 
   account: {
     title: 'Account', signIn: 'Sign in', of: (name: string) => `Account: ${name}`,
-    lead: 'See your plans, prayers and fasts on all your devices.', name: 'Name', password: 'Password', busy: 'One moment…', show: 'Show password',
+    lead: 'See your plans, prayers, fasts and books on all your devices.', name: 'Name', password: 'Password', busy: 'One moment…', show: 'Show password',
     adds: 'What is on this device will be added to your account.',
     noAccount: 'No account? Ask the person who set up this app for an invitation link. You can also use the app without an account, on this device only.',
     forgot: 'Forgot your password? They can send you a link to set a new one.',

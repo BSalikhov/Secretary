@@ -33,6 +33,7 @@ const { held, grab, nudge, offset } = useSort(() => ids.value, (from, to) => mov
     <ul class="apps" :class="{ sorting: held !== undefined }">
       <li v-for="(a, n) in sorted" :key="a.href" :class="{ held: held === n }" :style="offset(n)">
         <a :href="a.href"><component :is="a.tile" /></a>
+        <component :is="a.action" v-if="a.action" />
         <button class="grip" :aria-label="t.reorder(a.title(), n + 1, sorted.length)" aria-keyshortcuts="ArrowUp ArrowDown ArrowLeft ArrowRight"
           @pointerdown="grab($event, n)" @keydown.up.prevent="nudge($event, n, n - 1)" @keydown.left.prevent="nudge($event, n, n - 1)"
           @keydown.down.prevent="nudge($event, n, n + 1)" @keydown.right.prevent="nudge($event, n, n + 1)">

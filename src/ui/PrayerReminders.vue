@@ -85,7 +85,7 @@ function togglePrayer(p: Prayer) {
       </section>
       <section class="actions">
         <button :disabled="busy" @click="attempt(async () => { await sendTest(); showToast(text.testSent) })">{{ text.test }}</button>
-        <button class="quiet" :disabled="busy" @click="attempt(turnOff)">{{ text.turnOff }}</button>
+        <button class="quiet" :disabled="busy" @click="attempt(() => turnOff(now))">{{ text.turnOff }}</button>
       </section>
     </template>
   </main>

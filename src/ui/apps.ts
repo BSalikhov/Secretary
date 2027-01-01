@@ -1,5 +1,8 @@
 import type { Component } from 'vue'
 import { t } from '../lib/i18n'
+import BooksApp from './BooksApp.vue'
+import BookTile from './BookTile.vue'
+import BookTileAction from './BookTileAction.vue'
 import FastingApp from './FastingApp.vue'
 import FastingTile from './FastingTile.vue'
 import PlannerApp from './PlannerApp.vue'
@@ -16,6 +19,8 @@ export interface MiniApp {
   app: Component
   /** What the menu shows about it. */
   tile: Component
+  /** A button on the tile. The tile is a link, so it can't hold one. */
+  action?: Component
 }
 
 /** Every app in the menu, in order. Add an app by adding it here. */
@@ -23,4 +28,5 @@ export const apps: MiniApp[] = [
   { href: '#/today', title: () => t.value.planner, pages: ['today', 'plan', 'review'], app: PlannerApp, tile: PlannerTile },
   { href: '#/prayer', title: () => t.value.prayer.title, pages: ['prayer'], app: PrayerApp, tile: PrayerTile },
   { href: '#/fasting', title: () => t.value.fasting.title, pages: ['fasting'], app: FastingApp, tile: FastingTile },
+  { href: '#/books', title: () => t.value.books.title, pages: ['books'], app: BooksApp, tile: BookTile, action: BookTileAction },
 ]

@@ -1,6 +1,6 @@
 # Secretary
 
-A personal "super app": a menu of small apps in one installable, offline-first PWA. It has a planner, a prayer app and a fasting app.
+A personal "super app": a menu of small apps in one installable, offline-first PWA. It has a planner, a prayer app, a fasting app and a book tracker.
 Read `docs/ROADMAP.md` for what is done, what is next and what is already decided. Update it when you finish something.
 
 ## Commands
@@ -36,14 +36,15 @@ npm run e2e        # builds, then runs every scenario in e2e/ in Chromium, side 
   The device stretches the password (PBKDF2) and sends only the result; the server keeps a hash of it. Changing `proof()` or `loginOf()` would lock everyone out.
 - Signing out empties the device. Anything new that is kept in local storage for a person goes into `PERSONAL` in `src/lib/account.ts`.
 - The tables `records`, `backups` and `devices` are from before accounts. They were copied to the owner once and are only kept as a fallback.
-- To add an app: a component, a menu tile, and an entry in `src/ui/apps.ts`. The menu's order is the `menu` record; a new app comes last. Settings belong to the menu, not to an app.
+- To add an app: a component, a menu tile, and an entry in `src/ui/apps.ts`, with an optional `action`: a button on the tile. The menu's order is the `menu` record; a new app comes last. Settings belong to the menu, not to an app.
 - Interface text lives in `src/lib/texts/{en,ru,uz}.ts`, never in a component. Use `t` from `src/lib/i18n.ts` (`t.value` in scripts).
   Add each text to all three as a whole phrase; `vue-tsc` fails if one is missing. Records keep keys, never translated words.
 - `src/lib/prayer.ts` holds prayer times (the `adhan` library) and marks. Times are shown in the place's time zone, not the device's. Isha lasts until the next day's Fajr.
 - `src/lib/makeup.ts` counts prayers to make up: missed marks, typed numbers, and periods from the calculator. A period stores its dates, never its count; each prayer of a day counts once, marks first, then the oldest period. Made-up prayers of periods are counted in one record per device and day, and added together.
 - `src/lib/fasting.ts` holds fasts: one record per day, and one number per Ramadan from the calculator. Ramadans come from the table in `ramadans.ts` (Umm al-Qura, tested against `Intl`); a `fastDates` record corrects one. A fast made up pays only for earlier misses.
+- `src/lib/books.ts` holds books: a `book`, one `reading` for each book, round and day (`from` and `to`), and a `readDay` that lets the server skip a reminder. The place is the last `to`; a note keeps the place it was written for. Reading again starts a new round. There is no streak, and no day is called missed.
 - Give no religious rulings: say "left out" or "does not count", without reasons.
-- Reminders: `src/lib/reminders.ts` sends 30 days of ready texts to `/api/push`. The worker's job (`worker/reminders.ts`, every minute) sends those that are due, unless the prayer's record exists. `worker/push.ts` does web push encryption, checked against RFC 8291's example. Its plan also covers fasting in Ramadan and is sent again when dates or marks change it (`fastingDays`). `public/push.js` shows them. The push keys are made on first use and kept in the database; a new database means everyone turns reminders on again.
+- Reminders: `src/lib/reminders.ts` sends 30 days of ready texts to `/api/push`. The worker's job (`worker/reminders.ts`, every minute) sends those that are due, unless the prayer's record exists. `worker/push.ts` does web push encryption, checked against RFC 8291's example. Its plan also covers fasting in Ramadan and is sent again when dates or marks change it (`fastingDays`). `public/push.js` shows them, and a tap opens the reminder's `open` page. Each device turns on prayers and reading separately (`secretary.reminderTopics`); signing out turns off both. The push keys are made on first use and kept in the database; a new database means everyone turns reminders on again.
 - `src/ui/state.ts` holds shared state: the clock, the address, messages with undo, and `all` (the planner's items).
 
 ## Design

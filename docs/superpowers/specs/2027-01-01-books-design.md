@@ -1,6 +1,6 @@
 # Books
 
-**Status: waiting for the owner's approval. Nothing is built yet.**
+**Status: approved by the owner on 1 January 2027, with the open book and number keys, and built.**
 
 The owner wants to read many books, but forgets to read, or forgets where they stopped.
 So the app answers two questions in seconds: where did I stop, and did I read today?
@@ -15,7 +15,7 @@ It is a private bookmark with a memory. It is not a catalogue, a shop or a socia
 - **A book**: place, finish date, daily target, notes and quotes with their page, **I finished it**, **Put it aside**, edit.
 - **Days**: a calendar of days with reading, and the year's totals.
 - **Add a book**: the title is enough. **Start reading** or **Read it later**.
-- **Reading reminder**: from the bell, as in Prayer.
+- **Reading reminder**: a page behind the bell, as in Prayer.
 
 On phones the bar has Reading, My books, Days and +. On laptops it is the sidebar.
 
@@ -28,6 +28,9 @@ It is the only bold element. Other books have a small copy of it. On short phone
 ## Rules
 
 - A book is counted in pages, percent or time (audio). Its target uses the same unit.
+- A book can be added in the middle, with the page the person is on. Pages before it are not counted as read.
+- A page past the end is refused with the reason.
+- A note is shown with its own page once the place has moved on.
 - Saving the last page asks whether the book is finished. It never finishes a book by itself.
 - A page lower than before is accepted, as a correction. A day's amount is never below zero.
 - Without a total, the page number is shown with a plain ring and **Add the number of pages**. There is no finish date.
@@ -44,7 +47,7 @@ It is the only bold element. Other books have a small copy of it. On short phone
 | `reading` | `reading:<book>:<round>:<day>` | from, to |
 | `readDay` | `read:<day>` | only that something was read that day |
 | `bookNote` | random | book, round, text, quote or not, page |
-| `bookReminder` | `book:reminder` | on, time |
+| `bookReminder` | `book:reminder` | time. On or off belongs to each device |
 
 - The place is the `to` of the latest `reading` of the current round; before the first, it is 0.
 - `readDay` exists because the server skips a reminder when one named record exists. It is written with every save. Undoing the day's only reading removes it.

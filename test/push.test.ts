@@ -149,3 +149,11 @@ test('rejects malformed subscriptions and schedules', async () => {
     { subscription: b, reminders: [{ at: 'soon' }] }, { subscription: b, reminders: Array(501).fill(reminder(START, 'x')) }])
     expect((await call('/api/push', body)).status).toBe(400)
 })
+test('a reminder can say what a tap opens, but only inside the app', async () => {
+  const b = await browser()
+  const plan = (open: unknown) => call('/api/push', { subscription: b, reminders: [reminder(START, 'Read', { open })] })
+  for (const bad of ['https://evil.example', '//evil.example', 'javascript:alert(1)', 5, '#/' + 'a'.repeat(200)]) expect((await plan(bad)).status).toBe(400)
+  expect((await plan('#/books')).status).toBe(200)
+  await at(START)
+  expect(await b.read(sent[0]!.init.body)).toMatchObject({ title: 'Read', open: '#/books' })
+})

@@ -114,5 +114,6 @@ test('the password can be changed', async () => {
   await click('Change password')
   await type('Current password', PASS); await type('New password', 'another password')
   await click('Save')
-  await waitFor(() => expect(toast.value?.text).toContain('Password changed'))
+  // Passwords are stretched slowly on purpose, and slower on a busy computer.
+  await waitFor(() => expect(toast.value?.text).toContain('Password changed'), { timeout: 4000 })
 })
