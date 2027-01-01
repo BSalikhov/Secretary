@@ -13,8 +13,8 @@ import { useSort } from './useSort'
 const noServer = !!import.meta.env.VITE_NO_SERVER
 const signedIn = computed(() => syncStatus.value.on)
 const greeting = computed(() => account.value?.name ? t.value.greetName(t.value.greet[phaseOf(now.value)], account.value.name) : t.value.greet[phaseOf(now.value)])
-const ids = computed(() => inMenuOrder(apps.map(a => a.pages[0]!)))
-const sorted = computed(() => ids.value.map(id => apps.find(a => a.pages[0] === id)!))
+const ids = computed(() => inMenuOrder(apps.value.map(a => a.pages[0]!)))
+const sorted = computed(() => ids.value.map(id => apps.value.find(a => a.pages[0] === id)!))
 const { held, grab, nudge, offset } = useSort(() => ids.value, (from, to) => moveInMenu(ids.value, from, to), true)
 </script>
 

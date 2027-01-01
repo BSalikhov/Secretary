@@ -70,6 +70,7 @@ Each gets its own short design, agreed with the owner before building. These are
 | Books are typed in, not looked up online | Works offline, tells nobody what is read, and a title takes seconds. Coverage of Uzbek and Russian books in Open Library was not tested |
 | No link from books to goals, and no reading timer | Both add work or rules for little. Days shows books finished in the year |
 | Football advice from four plain parts, not a learned model | Each number can be explained. Tested on gameweeks 7 to 18: 4.6 points a player, 3.9 by form, 3.0 for a regular starter |
+| Fantasy football is shown only to the owner | The owner asked for it |
 | FPL's answers are cut down on the device | The free server has too little processor time. A packed answer is the size of a photo |
 | A menu with only working apps | No "coming soon" tiles |
 

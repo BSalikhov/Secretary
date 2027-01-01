@@ -72,7 +72,7 @@ async function contrast(p, name) {
 
 await run('fantasy', async () => {
   const phone = await device(NOW, PHONE)
-  await go(phone, '/fantasy'); await seen(phone, 'FPL\'s data comes through the server. Sign in first.')
+  assert.equal(await phone.getByText('Fantasy football').count(), 0)
   await connect(phone)
   await go(phone, '/fantasy'); await phone.getByLabel('Team number, or the link to your Points page').fill('99'); await tap(phone, 'Show my team')
   await phone.getByText('FPL has no team with this number').waitFor(); await settle(phone); await shot(phone, 'fantasy-start')

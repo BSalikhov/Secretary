@@ -287,7 +287,6 @@ export const uz: Texts = {
     numberLabel: 'Jamoa raqami yoki Points sahifasining havolasi', show: 'Jamoamni körsatiş', looking: 'Qidirilmoqda…', whereNumber: 'Uni qayerdan topiş mumkin',
     steps: ['fantasy.premierleague.com saytini FPL ilovasida emas, brauzerda oçing va hisobingizga kiring.', 'Points tugmasini bosing.', 'Yuqoridagi manzilni nusxalab, şu yerga qöying. Raqamingiz entry sözidan keyin turadi.'],
     noPassword: 'Biz FPL parolingizni heç qaçon söramaymiz. Jamoani raqami böyiça hamma köra oladi, lekin uni özgartira olmaydi.',
-    signInFirst: 'FPL ma’lumotlari server orqali keladi. Avval hisobingizga kiring.', noServer: 'Ilovaning bu nusxasida server yöq, şuning uçun FPL ma’lumotlari oçilmaydi. Ilovani öz serveringiz manzilida oçing.',
     loading: 'Öyinçilar va ötgan turlar yuklanmoqda. Birinçi marta biroz uzoqroq davom etadi.', retry: 'Qayta urinib köriş', updated: time => `Saqlangan nusxa: ${time}`, over: 'Mavsum tugadi. Avgustda körişguniça.',
     early: 'Mavsum endi boşlandi, ma’lumot hali kam. Bu maslahatlarga ehtiyotkorlik bilan qarang.',
     worth: 'Qilişga arziydi', worthLead: free => `Bepul transferlar: ${free} ta. Özgarişlarni FPL ilovasida qiling, keyin şu yerda belgilang.`,

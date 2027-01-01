@@ -1,5 +1,6 @@
-import type { Component } from 'vue'
+import { computed, type Component } from 'vue'
 import { t } from '../lib/i18n'
+import { account } from '../lib/sync'
 import BooksApp from './BooksApp.vue'
 import BookTile from './BookTile.vue'
 import BookTileAction from './BookTileAction.vue'
@@ -23,13 +24,17 @@ export interface MiniApp {
   tile: Component
   /** A button on the tile. The tile is a link, so it can't hold one. */
   action?: Component
+  /** Only the owner sees it. */
+  ownerOnly?: boolean
 }
 
-/** Every app in the menu, in order. Add an app by adding it here. */
-export const apps: MiniApp[] = [
+/** Every app, in order. Add an app by adding it here. */
+const all: MiniApp[] = [
   { href: '#/today', title: () => t.value.planner, pages: ['today', 'plan', 'review'], app: PlannerApp, tile: PlannerTile },
   { href: '#/prayer', title: () => t.value.prayer.title, pages: ['prayer'], app: PrayerApp, tile: PrayerTile },
   { href: '#/fasting', title: () => t.value.fasting.title, pages: ['fasting'], app: FastingApp, tile: FastingTile },
   { href: '#/books', title: () => t.value.books.title, pages: ['books'], app: BooksApp, tile: BookTile, action: BookTileAction },
-  { href: '#/fantasy', title: () => t.value.fantasy.title, pages: ['fantasy'], app: FplApp, tile: FplTile },
+  { href: '#/fantasy', title: () => t.value.fantasy.title, pages: ['fantasy'], app: FplApp, tile: FplTile, ownerOnly: true },
 ]
+/** Those the person signed in can use. */
+export const apps = computed(() => all.filter(a => !a.ownerOnly || account.value?.role === 'owner'))

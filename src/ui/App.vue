@@ -12,7 +12,7 @@ import { route, toast } from './state'
 
 const page = computed(() => {
   const first = route.value[0] ?? ''
-  return apps.find(a => a.pages.includes(first))?.app ?? ({ settings: SettingsPage, account: AccountPage, join: JoinPage }[first] ?? HomePage)
+  return apps.value.find(a => a.pages.includes(first))?.app ?? ({ settings: SettingsPage, account: AccountPage, join: JoinPage }[first] ?? HomePage)
 })
 function undo() {
   toast.value?.undo?.()

@@ -59,9 +59,9 @@ await run('fasting', async () => {
   for (const part of [.25, .5, .75, .97]) await finger('touchMove', from + (to - from) * part)
   await settle(phone); await shot(phone, 'menu-sorting')
   await finger('touchEnd')
-  assert.deepEqual(await tiles(phone), ['Fasting', 'Planner', 'Prayer', 'Books', 'Fantasy football'])
+  assert.deepEqual(await tiles(phone), ['Fasting', 'Planner', 'Prayer', 'Books'])
   await phone.reload(); await seen(phone, 'Ramadan in 39 days')
-  assert.deepEqual(await tiles(phone), ['Fasting', 'Planner', 'Prayer', 'Books', 'Fantasy football'])
+  assert.deepEqual(await tiles(phone), ['Fasting', 'Planner', 'Prayer', 'Books'])
 
   // Another device gets everything, and both count what they make up
   await connect(phone)

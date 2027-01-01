@@ -294,7 +294,6 @@ export const en = {
     numberLabel: 'Team number, or the link to your Points page', show: 'Show my team', looking: 'Looking…', whereNumber: 'Where to find it',
     steps: ['Open fantasy.premierleague.com in your browser, not in the FPL app, and sign in.', 'Tap Points.', 'Copy the address at the top and paste it here. Your number is the part after "entry".'],
     noPassword: 'We never ask for your FPL password. Anyone can see a team by its number, and nobody can change it that way.',
-    signInFirst: 'FPL\'s data comes through the server. Sign in first.', noServer: 'This copy of the app has no server, so it can\'t reach FPL. Use the app at your own server\'s address.',
     loading: 'Loading players and past gameweeks. The first time takes a little longer.', retry: 'Try again', updated: (time: string) => `Saved copy: ${time}`, over: 'The season is over. See you in August.',
     early: 'It is early in the season, so there is little to go by. Treat this advice with care.',
     // This week
