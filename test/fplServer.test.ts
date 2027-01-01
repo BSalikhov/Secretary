@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import worker, { type Env } from '../worker/index'
+import { b64 } from '../worker/push'
 import { d1 } from './d1'
 
 let env: Env, asked: { url: string; cf: any }[], reply: () => Response
@@ -27,6 +28,13 @@ test('one copy is shared for a while: minutes for players, days for a finished g
 })
 test('only for people who are signed in', async () => {
   expect((await get('/api/fpl/players', 'guess')).status).toBe(401)
+  expect(asked).toEqual([])
+})
+test('only for the owner, not for others in the family', async () => {
+  const post = async (path: string, body: unknown) => (await worker.fetch(new Request('https://app.example' + path, { method: 'POST', body: JSON.stringify(body), headers: { authorization: 'Bearer the-server-key-123' } }), env)).json() as Promise<any>
+  const { invite } = await post('/api/people/invite', {}), { token } = await post('/api/auth/join', { invite, name: 'Mum', verifier: b64(new Uint8Array(32).fill(7)) })
+  expect((await get('/api/backups', token)).status).toBe(200)
+  expect((await get('/api/fpl/players', token)).status).toBe(404)
   expect(asked).toEqual([])
 })
 test('nothing else can be fetched through it', async () => {

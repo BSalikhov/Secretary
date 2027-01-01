@@ -30,6 +30,9 @@ test('the menu offers to sign in, then shows who is signed in', async () => {
   expect(href('Sign in')).toBe('#/account')
   await join(c, 'Mum', PASS)
   await waitFor(() => expect(href('Account: Mum')).toBe('#/account'))
+  const heading = screen.getByRole('heading', { level: 1 })
+  expect(heading.textContent).toMatch(/^Good (morning|afternoon|evening), Mum$/)
+  expect(heading.querySelector('b')?.textContent).toBe('Mum')
 })
 test('an invitation link leads to a name, a password and an own account', async () => {
   open(`#/join/${await code()}`)

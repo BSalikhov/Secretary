@@ -1,6 +1,6 @@
 # Fantasy football
 
-Status: approved by the owner with layout A, and built.
+Status: approved by the owner with layout A, and built. Later the owner asked to show it only to their own account.
 
 The owner plays Fantasy Premier League (FPL) and finds it hard to compare players and improve the team for the next gameweek.
 The app answers one question before each deadline, in a few minutes: **what should I change in my team this week, and why?**

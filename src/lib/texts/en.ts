@@ -76,6 +76,8 @@ export const en = {
   // Items
   editItem: (title: string) => `Edit ${title}`,
   /** The label of the handle that sorts by hand. */
+  /** Above the menu: shows the handles for sorting, and hides them. */
+  menuEdit: 'Edit', menuDone: 'Done',
   reorder: (title: string, n: number, total: number) => `Reorder ${title}, ${n} of ${total}`,
   forGoal: (title: string) => `For ${title}`,
   byYear: (year: string) => `By ${year}`,
@@ -323,7 +325,6 @@ export const en = {
     numberLabel: 'Team number, or the link to your Points page', show: 'Show my team', looking: 'Looking…', whereNumber: 'Where to find it',
     steps: ['Open fantasy.premierleague.com in your browser, not in the FPL app, and sign in.', 'Tap Points.', 'Copy the address at the top and paste it here. Your number is the part after "entry".'],
     noPassword: 'We never ask for your FPL password. Anyone can see a team by its number, and nobody can change it that way.',
-    signInFirst: 'FPL\'s data comes through the server. Sign in first.', noServer: 'This copy of the app has no server, so it can\'t reach FPL. Use the app at your own server\'s address.',
     loading: 'Loading players and past gameweeks. The first time takes a little longer.', retry: 'Try again', updated: (time: string) => `Saved copy: ${time}`, over: 'The season is over. See you in August.',
     early: 'It is early in the season, so there is little to go by. Treat this advice with care.',
     // This week
@@ -412,7 +413,6 @@ export const en = {
 
   // The scene
   greet: { dawn: 'Good morning', day: 'Good afternoon', dusk: 'Good evening', night: 'Good evening' },
-  greetName: (greeting: string, name: string) => `${greeting}, ${name}`,
   sky: { title: 'Sky', lead: 'The background and the colours. Automatic follows the time of day where you pray, and the night when your device is in dark mode.', auto: 'Automatic', dawn: 'Dawn', day: 'Day', dusk: 'Sunset', night: 'Night' },
 
   errors: {

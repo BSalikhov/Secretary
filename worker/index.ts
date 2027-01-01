@@ -102,7 +102,7 @@ export default {
     const account = await handleAccount(req, db, pathname, me, sent, withKey)
     if (account) return account
     if (/^\/api\/push(\/|$)/.test(pathname)) return handlePush(req, db, pathname, me.id)
-    if (/^\/api\/fpl(\/|$)/.test(pathname)) return handleFpl(req, pathname, env.FPL_URL)
+    if (me.role === 'owner' && /^\/api\/fpl(\/|$)/.test(pathname)) return handleFpl(req, pathname, env.FPL_URL)
     if (pathname === '/api/sync' && req.method === 'POST') return sync(req, db, me.id)
     if (req.method === 'GET' && /^\/api\/backups(\/|$)/.test(pathname)) {
       const day = pathname.split('/')[3]

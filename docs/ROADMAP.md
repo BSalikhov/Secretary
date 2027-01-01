@@ -5,7 +5,7 @@ Updated 1 January 2027. Tick things off here as they are finished.
 ## Now
 
 The app is live on Cloudflare with sync, deployed by GitHub Actions. The address is in the summary of the latest "Deploy to Cloudflare" run.
-Nothing is half finished. **Waiting for:** the owner to confirm that reminders arrive on their iPhone; real delivery through Apple could not be tested here. **Next:** not chosen yet.
+Nothing is half finished. The Quran app was published on 2 January 2027. **Waiting for:** the owner to confirm that reminders arrive on their iPhone; real delivery through Apple could not be tested here. **Next:** not chosen yet.
 
 ## Done
 
@@ -16,7 +16,7 @@ Nothing is half finished. **Waiting for:** the owner to confirm that reminders a
 - [x] Quick add, swipes, week strip, dark mode, laptop sidebar
 - [x] Backup file, daily server backups (30 kept), sync between devices
 - [x] Menu of apps as the main page; a back arrow leads to it, and the phone bar has Goals instead of Home
-- [x] Sorting the apps in the menu by dragging a handle, or with the arrow keys on it; the order syncs
+- [x] Sorting the apps in the menu: Edit shows a handle on each tile to drag, or with the arrow keys on it; the order syncs
 - [x] Sorting open plans by dragging a handle, or with the arrow keys on it; the order syncs
 - [x] Languages: English, Russian and Uzbek (the new Latin letters: ö, ğ, ş, ç), chosen in Settings
 - [x] Deploys to GitHub Pages (no sync) and Cloudflare (with sync)
@@ -74,6 +74,7 @@ Each gets its own short design, agreed with the owner before building. These are
 | Books are typed in, not looked up online | Works offline, tells nobody what is read, and a title takes seconds. Coverage of Uzbek and Russian books in Open Library was not tested |
 | No link from books to goals, and no reading timer | Both add work or rules for little. Days shows books finished in the year |
 | Football advice from four plain parts, not a learned model | Each number can be explained. Tested on gameweeks 7 to 18: 4.6 points a player, 3.9 by form, 3.0 for a regular starter |
+| Fantasy football is shown only to the owner | The owner asked for it |
 | FPL's answers are cut down on the device | The free server has too little processor time. A packed answer is the size of a photo |
 | Alouddin Mansur's translation, in Cyrillic as published | The best known of those that may be republished. None is called official by a source; the Board's own were not found with permission. See `docs/quran-texts.md` |
 | The Quran's place and "read up to here" are two things | Opening Yasin on a Friday must not lose the place in Al-Baqarah |

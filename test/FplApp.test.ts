@@ -3,7 +3,7 @@ import { render, waitFor, within } from '@testing-library/vue'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { done, loadFpl, resetFpl, setTeam, squad } from '../src/lib/fpl'
 import { setLanguage } from '../src/lib/i18n'
-import { connect, forget } from '../src/lib/sync'
+import { connect, forget, setAccount } from '../src/lib/sync'
 import App from '../src/ui/App.vue'
 import { now, startApp, toast } from '../src/ui/state'
 import { fplServer, sample, type Sample } from './fplSample'
@@ -50,11 +50,15 @@ test('a wrong number is explained', async () => {
   await click('Show my team')
   await screen.findByText(/FPL has no team with this number/)
 })
-test('without an account, it says why one is needed', () => {
-  forget()
-  open()
-  screen.getByText('FPL\'s data comes through the server. Sign in first.')
-  expect(screen.queryByLabelText(/Team number/)).toBeNull()
+test.each([['a family member', () => setAccount({ id: 'm', name: 'Mum', role: 'member' })], ['someone who is not signed in', forget]])('only the owner sees it, not %s', async (_, who) => {
+  who()
+  const page = open('')
+  expect(screen.queryByRole('link', { name: /^Fantasy football/ })).toBeNull()
+  page.unmount()
+  // Nor by its address.
+  open('#/fantasy')
+  screen.getByRole('link', { name: /^Planner/ })
+  expect(screen.queryByText(/Fantasy football/)).toBeNull()
 })
 test('a transfer: its reasons, then done, then taken back', async () => {
   await ready()

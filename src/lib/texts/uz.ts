@@ -83,6 +83,7 @@ export const uz: Texts = {
   notes: 'Qaydlar', notesHint: 'Nima yaxşi böldi, nimani özgartiriş kerak', laterNotesHint: 'Bular siz uçun nega muhim',
 
   editItem: title => `Tahrirlaş: ${title}`,
+  menuEdit: 'Tahrirlaş', menuDone: 'Tayyor',
   reorder: (title, n, total) => `Tartibini özgartiriş: ${title}, ${total} tadan ${n}-si`,
   forGoal: title => `Maqsad: ${title}`,
   byYear: year => `${year}-yilgaça`,
@@ -314,7 +315,6 @@ export const uz: Texts = {
     numberLabel: 'Jamoa raqami yoki Points sahifasining havolasi', show: 'Jamoamni körsatiş', looking: 'Qidirilmoqda…', whereNumber: 'Uni qayerdan topiş mumkin',
     steps: ['fantasy.premierleague.com saytini FPL ilovasida emas, brauzerda oçing va hisobingizga kiring.', 'Points tugmasini bosing.', 'Yuqoridagi manzilni nusxalab, şu yerga qöying. Raqamingiz entry sözidan keyin turadi.'],
     noPassword: 'Biz FPL parolingizni heç qaçon söramaymiz. Jamoani raqami böyiça hamma köra oladi, lekin uni özgartira olmaydi.',
-    signInFirst: 'FPL ma’lumotlari server orqali keladi. Avval hisobingizga kiring.', noServer: 'Ilovaning bu nusxasida server yöq, şuning uçun FPL ma’lumotlari oçilmaydi. Ilovani öz serveringiz manzilida oçing.',
     loading: 'Öyinçilar va ötgan turlar yuklanmoqda. Birinçi marta biroz uzoqroq davom etadi.', retry: 'Qayta urinib köriş', updated: time => `Saqlangan nusxa: ${time}`, over: 'Mavsum tugadi. Avgustda körişguniça.',
     early: 'Mavsum endi boşlandi, ma’lumot hali kam. Bu maslahatlarga ehtiyotkorlik bilan qarang.',
     worth: 'Qilişga arziydi', worthLead: free => `Bepul transferlar: ${free} ta. Özgarişlarni FPL ilovasida qiling, keyin şu yerda belgilang.`,
@@ -395,7 +395,6 @@ export const uz: Texts = {
 
   // The scene
   greet: { dawn: 'Xayrli tong', day: 'Xayrli kun', dusk: 'Xayrli keç', night: 'Xayrli keç' },
-  greetName: (greeting, name) => `${greeting}, ${name}`,
   sky: { title: 'Osmon', lead: 'Fon va ranglar. Avtomatik holatda ular namoz öqiydigan joyingizdagi vaqtga mos özgaradi, qurilma tungi rejimda bölsa, doim tun böladi.', auto: 'Avtomatik', dawn: 'Tong', day: 'Kunduz', dusk: 'Keç', night: 'Tun' },
 
   errors: {
