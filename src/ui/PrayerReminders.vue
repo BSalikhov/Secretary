@@ -65,6 +65,18 @@ function togglePrayer(p: Prayer) {
         </label>
         <small>{{ text.ishaNote }}</small>
       </section>
+      <section class="choices">
+        <label>{{ text.suhoor }}
+          <select :value="options.suhoor" @change="saveReminderOptions({ suhoor: Number(($event.target as HTMLSelectElement).value) })">
+            <option :value="0">{{ text.never }}</option>
+            <option v-for="n in [30, 45, 60, 90]" :key="n" :value="n">{{ text.minutes(n) }}</option>
+          </select>
+        </label>
+        <label class="switch"><span>{{ text.sunset }}</span>
+          <input type="checkbox" :checked="options.sunset" @change="saveReminderOptions({ sunset: !options.sunset })">
+        </label>
+        <small>{{ text.fastingNote }}</small>
+      </section>
       <section>
         <h2>{{ text.which }}</h2>
         <label v-for="p in PRAYERS" :key="p" class="switch"><span>{{ t.prayer.names[p] }}</span>

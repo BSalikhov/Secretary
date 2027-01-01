@@ -85,6 +85,7 @@ await run('prayer', async () => {
   await tap(reminded, 'Turn on reminders')
   await seen(reminded, 'Reminders are on for this device.')
   await shot(reminded, 'reminders-on')
+  await reminded.getByLabel('In Ramadan, before Fajr').selectOption('90')
   // A push reaches the service worker and becomes a notification; the next one for the same prayer replaces it
   const cdp = await reminded.context().newCDPSession(reminded)
   const registered = new Promise(r => cdp.on('ServiceWorker.workerRegistrationUpdated', e => e.registrations[0] && r(e.registrations[0])))
@@ -97,6 +98,11 @@ await run('prayer', async () => {
   }, n)
   await push({ title: 'Asr, 15:22', body: 'Until 17:07', tag: '2026-12-31:asr' }); await shown('Asr, 15:22')
   await push({ title: 'Asr: 30 min left', body: 'Not marked yet.', tag: '2026-12-31:asr' }); await shown('Asr: 30 min left')
+  await reminded.setViewportSize({ width: 320, height: 640 })
+  for (const code of ['ru', 'uz', 'en']) {
+    await go(reminded, '/settings'); await reminded.locator('select.language').selectOption(code)
+    await go(reminded, '/prayer/reminders'); await reminded.locator('.choices').first().waitFor(); await shot(reminded, `${code}-reminders-on`)
+  }
   await tap(reminded, 'Turn off on this device')
   await reminded.getByRole('button', { name: 'Turn on reminders' }).waitFor()
   // An iPhone in Safari has no push until the app is installed

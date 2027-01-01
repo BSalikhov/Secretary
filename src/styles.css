@@ -386,7 +386,12 @@ input::-webkit-date-and-time-value { text-align: left; }
 .round { position: relative; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: var(--surface); }
 .round .dot { top: 8px; left: auto; right: 8px; }
 .apps { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 21rem), 1fr)); gap: 1rem; }
-.apps a { display: grid; grid-template-columns: 7rem minmax(0, 1fr); gap: 1.1rem; align-items: center; height: 100%; min-height: 9.5rem; padding: 1.1rem; border-radius: 24px; background: var(--lapis); color: #fff; text-decoration: none; }
+.apps li { position: relative; }
+.apps .grip { position: absolute; inset: 0 0 0 auto; width: 44px; color: #a9b8ec; border-radius: 0 24px 24px 0; outline-offset: -4px; }
+.sorting li { transition: translate .2s; }
+.sorting li.held { z-index: 1; transition: none; }
+.held a { box-shadow: 0 6px 20px rgb(12 21 56 / .45), 0 0 0 2px var(--turquoise); }
+.apps a { display: grid; grid-template-columns: clamp(5rem, 26vw, 7rem) minmax(0, 1fr); gap: 1rem; align-items: center; height: 100%; min-height: 9.5rem; padding: 1.1rem 2.75rem 1.1rem 1.1rem; border-radius: 24px; background: var(--lapis); color: #fff; text-decoration: none; }
 .apps a:active { scale: .98; }
 .apps h2 { font-size: 1.7rem; }
 .apps p { margin-top: .15rem; }
@@ -437,7 +442,7 @@ nav.main > a[aria-current] .icon { stroke: var(--focus); }
   .dial nav b { grid-column: auto; }
   .dial nav span { font-size: .9rem; text-align: right; }
   .today .lists { width: 100%; padding: 1rem 2.5rem 3rem; }
-  .prayer-dial { width: 16rem; }
+  .sky .prayer-dial { width: 16rem; }
   .prayer-dial b { font-size: 2.6rem; }
   .shell:has(.frame) .toast { left: 15rem; }
 }

@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { dayKey, dayNumber, keyOf, label, rangeOf } from '../lib/dates'
 import { askedRamadan, fillRamadan, openFasts, owedFasts } from '../lib/fasting'
 import { t } from '../lib/i18n'
 import { prayerTimes, timeText } from '../lib/prayer'
+import { checkReminders, reminderState } from '../lib/reminders'
 import BackLink from './BackLink.vue'
 import FastAnswers from './FastAnswers.vue'
 import Icon from './Icon.vue'
@@ -23,12 +24,15 @@ const yesterday = computed(() => dayKey(dayNumber(today.value) - 1))
 const open = computed(() => dayOf.value > 1 ? openFasts(ramadan.value!.year, yesterday.value).length : 0)
 const fill = () => showToast(t.value.fasting.filled, fillRamadan(ramadan.value!.year, yesterday.value))
 const editing = ref(false)
+onMounted(() => void checkReminders())
 </script>
 
 <template>
   <main class="today">
     <header class="sky">
-      <div class="title"><BackLink /><h1>{{ label('day', today) }}</h1></div>
+      <div class="title"><BackLink /><h1>{{ label('day', today) }}</h1>
+        <a href="#/prayer/reminders" class="bell" :class="{ on: reminderState === 'on' }" :aria-label="t.prayer.remind.title"><Icon name="bell" /></a>
+      </div>
       <div v-if="ramadan" class="prayer-dial ramadan-dial">
         <RamadanRing :ramadan="ramadan" :today="today" />
         <p class="middle">
@@ -56,7 +60,10 @@ const editing = ref(false)
         <h2>{{ t.fasting.ramadanOf(date(ramadan.start).getFullYear()) }}</h2>
         <p>{{ t.range(date(ramadan.start), date(ramadan.end)) }}</p>
         <p class="lead">{{ t.fasting.datesLead }}</p>
-        <button class="quiet" @click="editing = true">{{ t.fasting.changeDates }}</button>
+        <div class="actions">
+          <button class="quiet" @click="editing = true">{{ t.fasting.changeDates }}</button>
+          <a class="button quiet" href="#/prayer/reminders">{{ t.prayer.remind.title }}</a>
+        </div>
       </section>
     </div>
     <RamadanSheet v-if="editing && ramadan" :year="ramadan.year" @close="editing = false" />

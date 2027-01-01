@@ -16,17 +16,18 @@ Nothing is half finished. **Waiting for:** the owner to confirm that reminders a
 - [x] Quick add, swipes, week strip, dark mode, laptop sidebar
 - [x] Backup file, daily server backups (30 kept), sync between devices
 - [x] Menu of apps as the main page; a back arrow leads to it, and the phone bar has Goals instead of Home
+- [x] Sorting the apps in the menu by dragging a handle, or with the arrow keys on it; the order syncs
 - [x] Sorting open plans by dragging a handle, or with the arrow keys on it; the order syncs
 - [x] Languages: English, Russian and Uzbek (the new Latin letters: ö, ğ, ş, ç), chosen in Settings
 - [x] Deploys to GitHub Pages (no sync) and Cloudflare (with sync)
 - [x] Prayer app: times by city or location, twelve calculation methods, Asr by school, minutes to match a mosque; on time, late, missed; monthly history; prayers to make up. In all three languages
 - [x] Make-up calculator for prayers: two dates, which prayers, roughly what share, days to leave out; each period can be changed or removed
 - [x] Fasting app: Ramadan as a ring of moons, a calendar to mark fasts, dates corrected by country, fasts to make up with a calculator for each Ramadan
+- [x] Fasting reminders in Ramadan: before Fajr, and at sunset in place of the one for Maghrib; none on days marked as missed or left out
 - [x] Prayer reminders: when a prayer begins, and near its end if it is not marked; choice of prayers and minutes; a test button; steps for installing on iPhone
 
 ## Small things offered, not yet decided
 
-- [ ] Fasting reminders: before Fajr and at sunset in Ramadan
 - [ ] "New version ready" message with an **Update now** button
 - [ ] Turn off the GitHub Pages copy once the owner has moved their plans to the Cloudflare address
 

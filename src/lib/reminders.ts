@@ -1,7 +1,8 @@
 import { computed, shallowRef, watch, type Ref } from 'vue'
-import { keyOf, shift } from './dates'
+import { dayNumber, keyOf, shift } from './dates'
+import { fastId, fastMark, ramadanOf } from './fasting'
 import { language, t } from './i18n'
-import { PRAYERS, prayerSettings, slotOf, timeText, type Prayer } from './prayer'
+import { PRAYERS, prayerSettings, prayerTimes, slotOf, timeText, type Prayer } from './prayer'
 import { getState, put } from './store'
 import { api, syncStatus } from './sync'
 
@@ -11,12 +12,16 @@ export interface ReminderOptions {
   /** Minutes before its time ends, if it is not marked. 0 is never. */
   before: number
   prayers: Prayer[]
+  /** In Ramadan, minutes before Fajr. 0 is never. */
+  suhoor: number
+  /** In Ramadan, when it is time to break the fast. */
+  sunset: boolean
 }
 const OPTIONS = 'prayer:reminders'
 export const reminderOptions = computed<ReminderOptions>(() => {
   const r = getState().records[OPTIONS] as Partial<ReminderOptions> & { deleted?: boolean } | undefined
   const o = r && !r.deleted ? r : {}
-  return { start: o.start ?? true, before: o.before ?? 30, prayers: o.prayers ?? [...PRAYERS] }
+  return { start: o.start ?? true, before: o.before ?? 30, prayers: o.prayers ?? [...PRAYERS], suhoor: o.suhoor ?? 60, sunset: o.sunset ?? true }
 })
 export const saveReminderOptions = (o: Partial<ReminderOptions>) => put({ id: OPTIONS, type: 'prayerReminders', ...o })
 
@@ -25,18 +30,34 @@ interface Reminder { at: number; until: number; title: string; body: string; tag
 const DAYS = 30
 const MIN = 60_000
 
+/** Days of Ramadan in the plan, without those marked as missed or left out. */
+function fastingDays(now: Date): string[] {
+  const today = keyOf('day', now)
+  return Array.from({ length: DAYS + 1 }, (_, i) => shift('day', today, i - 1))
+    .filter(d => ramadanOf(d) && !['missed', 'out'].includes(fastMark(d) ?? ''))
+}
+
 /** Everything to send from now on. The server adds nothing: it knows neither the times nor the language. */
 export function schedule(now: Date): Reminder[] {
-  const { start, before, prayers } = reminderOptions.value, text = t.value.prayer.remind
+  const { start, before, prayers, suhoor, sunset } = reminderOptions.value, text = t.value.prayer.remind
   const out: Reminder[] = []
-  const today = keyOf('day', now)
+  const today = keyOf('day', now), fasting = new Set(fastingDays(now))
+  // They share tags with Fajr and Maghrib, so that each later reminder replaces them on screen.
+  for (const day of fasting) {
+    const times = prayerTimes(day), r = ramadanOf(day)!
+    if (!times) continue
+    const fajr = times.fajr.getTime(), isha = times.isha.getTime()
+    if (suhoor) out.push({ at: fajr - suhoor * MIN, until: fajr, tag: `${day}:fajr`, unless: fastId(day), title: text.suhoorTitle(timeText(times.fajr)), body: text.suhoorBody(suhoor, dayNumber(day) - dayNumber(r.start) + 1, r.days) })
+    if (sunset) out.push({ at: times.maghrib.getTime(), until: isha, tag: `${day}:maghrib`, title: text.sunsetTitle(timeText(times.maghrib)), body: text.sunsetBody(t.value.prayer.names.maghrib, timeText(times.isha)) })
+  }
   for (let n = -1; n < DAYS; n++) {
     const day = shift('day', today, n)
     for (const p of prayers) {
       const s = slotOf(day, p)
       if (!s) continue
       const name = t.value.prayer.names[p], tag = `${day}:${p}`, until = s.end.getTime()
-      if (start) out.push({ at: s.start.getTime(), until, tag, title: text.startTitle(name, timeText(s.start)), body: text.startBody(timeText(s.end)) })
+      // At sunset in Ramadan, the reminder to break the fast is enough.
+      if (start && !(p === 'maghrib' && sunset && fasting.has(day))) out.push({ at: s.start.getTime(), until, tag, title: text.startTitle(name, timeText(s.start)), body: text.startBody(timeText(s.end)) })
       if (!before) continue
       const unless = `prayer:${day}:${p}`
       if (p === 'isha') {
@@ -76,7 +97,7 @@ async function find(): Promise<ReminderState> {
   return sent() && await subscriptionNow() ? 'on' : 'off'
 }
 
-const fingerprint = (now: Date) => JSON.stringify([keyOf('day', now), language.value, prayerSettings(), reminderOptions.value])
+const fingerprint = (now: Date) => JSON.stringify([keyOf('day', now), language.value, prayerSettings(), reminderOptions.value, fastingDays(now)])
 async function upload(sub: PushSubscription, now: Date) {
   const plan = fingerprint(now)
   await api('/api/push', { subscription: sub.toJSON(), reminders: schedule(now) })
@@ -131,7 +152,7 @@ export function startReminders(now: Ref<Date>) {
   // A tapped notification brings an open app to the prayers.
   navigator.serviceWorker?.addEventListener('message', (e) => { if (typeof e.data?.open === 'string') location.hash = e.data.open })
   let timer: ReturnType<typeof setTimeout> | undefined
-  watch([now, language, reminderOptions, () => JSON.stringify(prayerSettings()), () => syncStatus.value.on], () => {
+  watch([now, language, reminderOptions, () => JSON.stringify([prayerSettings(), fastingDays(now.value)]), () => syncStatus.value.on], () => {
     clearTimeout(timer)
     timer = setTimeout(() => void refreshReminders(now.value), 1000)
   }, { immediate: true })

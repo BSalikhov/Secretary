@@ -1,5 +1,6 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
+import { setFast, setRamadanDates } from '../src/lib/fasting'
 import { setLanguage } from '../src/lib/i18n'
 import { defaultsFor, saveSettings } from '../src/lib/prayer'
 import { refreshReminders, reminderState, saveReminderOptions, schedule, sendTest, turnOff, turnOn, checkReminders } from '../src/lib/reminders'
@@ -66,6 +67,56 @@ test('follows the choices: only some prayers, no second reminder', () => {
   expect(new Set(schedule(ONE).map(r => r.title.split(',')[0]))).toEqual(new Set(['Fajr']))
   saveReminderOptions({ start: false, before: 15 })
   expect(schedule(ONE)[0]).toMatchObject({ title: 'Fajr: 15 min left' })
+})
+/** 13:00 in Tashkent on 7 February 2027, the day before Ramadan. */
+const EVE = new Date(Date.UTC(2027, 1, 7, 8))
+const fasting = (now = EVE) => schedule(now).filter(r => /^(Suhoor|Time to break)/.test(r.title))
+const dayOf = (r: { at: number }) => new Date(r.at + 5 * 36e5).toISOString().slice(0, 10)
+test('in Ramadan, reminds an hour before Fajr and at sunset', () => {
+  inTashkent()
+  const all = schedule(EVE), first = all.filter(r => dayOf(r) === '2027-02-08')
+  const fajr = first.find(r => r.title.startsWith('Fajr, '))!, [suhoor, sunset] = fasting()
+  expect(fajr.at - suhoor!.at).toBe(60 * 60_000)
+  expect(suhoor).toMatchObject({ title: `Suhoor ends at ${clock(fajr.at)}`, body: '60 min left. Day 1 of 29 of Ramadan.', until: fajr.at, tag: fajr.tag, unless: 'fast:2027-02-08' })
+  expect(sunset!.title).toBe(`Time to break your fast, ${clock(sunset!.at)}`)
+  expect(sunset!.body).toMatch(/^Maghrib is until \d\d:\d\d\.$/)
+  // One notification at sunset, not two.
+  expect(first.filter(r => r.at === sunset!.at)).toHaveLength(1)
+  expect(fasting()).toHaveLength(58)
+  expect(all.length).toBeLessThanOrEqual(500)
+})
+test('there are no fasting reminders outside Ramadan', () => {
+  inTashkent()
+  expect(fasting(ONE)).toEqual([])
+  expect(new Set(fasting().map(dayOf))).not.toContain('2027-03-09')
+})
+test('fasting reminders follow the choices, whatever the prayers', () => {
+  inTashkent()
+  saveReminderOptions({ prayers: [], suhoor: 30, sunset: false })
+  expect(schedule(EVE)).toHaveLength(29)
+  expect(schedule(EVE)[0]!.body).toContain('30 min left')
+  saveReminderOptions({ suhoor: 0, sunset: true })
+  expect(schedule(EVE)).toHaveLength(29)
+  // Without the one at sunset, Maghrib has its own again.
+  saveReminderOptions({ prayers: ['maghrib'], sunset: false })
+  expect(schedule(EVE).filter(r => r.title.startsWith('Maghrib, '))).toHaveLength(30)
+})
+test('a day that is missed or left out has no fasting reminders', () => {
+  inTashkent()
+  setFast('2027-02-08', 'out'); setFast('2027-02-09', 'missed'); setFast('2027-02-10', 'fasted')
+  expect(dayOf(fasting()[0]!)).toBe('2027-02-10')
+  expect(schedule(EVE).some(r => dayOf(r) === '2027-02-08' && r.title.startsWith('Maghrib, '))).toBe(true)
+})
+test('corrected dates and marked days send a new plan', async () => {
+  inTashkent(); await connect('k'); await turnOn(EVE)
+  setRamadanDates(1448, '2027-02-09', 29); await refreshReminders(EVE)
+  expect(pushes()).toHaveLength(2)
+  expect(dayOf(pushes()[1]!.body.reminders.find((r: any) => r.title.startsWith('Suhoor')))).toBe('2027-02-09')
+  setFast('2027-02-09', 'missed'); await refreshReminders(EVE)
+  expect(pushes()).toHaveLength(3)
+  // A day kept changes nothing.
+  setFast('2027-02-10', 'fasted'); await refreshReminders(EVE)
+  expect(pushes()).toHaveLength(3)
 })
 test('no place, no reminders', () => { expect(schedule(ONE)).toEqual([]) })
 

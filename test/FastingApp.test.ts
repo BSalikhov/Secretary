@@ -142,3 +142,7 @@ test('the two lists to make up lead to each other', () => {
   expect(href('Prayers')).toBe('#/prayer/makeup')
   now.value = new Date(2026, 11, 31, 12)
 })
+test('the page of today leads to the reminders', () => {
+  open()
+  expect(screen.getAllByRole('link', { name: 'Reminders' }).map(a => a.getAttribute('href'))).toEqual(['#/prayer/reminders', '#/prayer/reminders'])
+})
