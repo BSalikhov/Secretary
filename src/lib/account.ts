@@ -11,7 +11,7 @@ export const MIN_PASSWORD = 8
 export const people = shallowRef<{ id: string; name: string }[]>([])
 
 /** What is kept on a device for one person, besides their data. Language stays: it belongs to the device. */
-const PERSONAL = ['secretary.lastBackup', 'secretary.reminders', 'secretary.reminderTopics', 'secretary.remindersHint']
+const PERSONAL = ['secretary.lastBackup', 'secretary.reminders', 'secretary.reminderTopics', 'secretary.remindersHint', 'secretary.quran']
 
 /**
  * What the server checks instead of the password. Made slowly, so that guessing from a stolen database is slow too.

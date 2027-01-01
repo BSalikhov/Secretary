@@ -1,6 +1,6 @@
 # Secretary
 
-A personal "super app": a menu of small apps in one installable, offline-first PWA. It has a planner, a prayer app, a fasting app, a book tracker and a helper for Fantasy Premier League (FPL).
+A personal "super app": a menu of small apps in one installable, offline-first PWA. It has a planner, a prayer app, a fasting app, a book tracker, a Quran reader and a helper for Fantasy Premier League (FPL).
 Read `docs/ROADMAP.md` for what is done, what is next and what is already decided. Update it when you finish something.
 
 ## Commands
@@ -45,6 +45,9 @@ npm run e2e        # builds, then runs every scenario in e2e/ in Chromium, side 
 - `src/lib/books.ts` holds books: a `book`, one `reading` for each book, round and day (`from` and `to`), and a `readDay` that lets the server skip a reminder. The place is the last `to`; a note keeps the place it was written for. Reading again starts a new round. There is no streak, and no day is called missed.
 - Football: `worker/fpl.ts` passes on a fixed list of FPL's public addresses without opening the answers, as the free plan has 10 ms of processor time. `src/lib/fplData.ts` cuts them down on the device; FPL's own names stay in that file. `fplPoints.ts` works out points, `fplTeam.ts` the squad, `fplAdvice.ts` the advice and its track record, `fpl.ts` joins them. The public copy is in Cache Storage (`secretary-fpl`), not in the records. Rules, chips and deadlines come from the data, never from an article.
   FPL shows a team only as it was at the last deadline, so transfers since then are `fplMove` records. Team numbers change every season. The gain of a transfer is the team's, not the gap between two players. Never ask for the FPL password.
+- Quran: **never write, correct or translate a verse, a note or a colour**. The texts are published files in `public/quran`, unchanged and with checksums in the tests; sources, licences and every known difference are in `docs/quran-texts.md`. `quranTexts.ts` reads them, `quranMap.ts` has surahs, parts, pages and names, `quran.ts` the records. A verse is its place in the whole, 1 to 6236. Tanzil writes the basmala inside the first verse; `parseArabic` sets it apart.
+  The place saves itself while scrolling; "read up to here" moves only when the person says so. The credits to Tanzil, QuranEnc and Quran.ws must stay on screen.
+  Arabic verses are drawn by `VerseWords.vue` from outlines (`shapes.json`), so every mark can have its own colour and looks the same in every browser. Changing `arabic.txt` means running both scripts in `scripts/` again. The band, the gold medallions and the key follow the printed mushaf the owner chose; keep their colours in the variables `--rule-*`, `--gold`, `--medal` and `--band`.
 - Give no religious rulings: say "left out" or "does not count", without reasons.
 - Reminders: `src/lib/reminders.ts` sends 30 days of ready texts to `/api/push`. The worker's job (`worker/reminders.ts`, every minute) sends those that are due, unless the prayer's record exists. `worker/push.ts` does web push encryption, checked against RFC 8291's example. Its plan also covers fasting in Ramadan and is sent again when dates or marks change it (`fastingDays`). `public/push.js` shows them, and a tap opens the reminder's `open` page. Each device turns on prayers, reading and football separately (`secretary.reminderTopics`); signing out turns off all. The push keys are made on first use and kept in the database; a new database means everyone turns reminders on again.
 - `src/ui/state.ts` holds shared state: the clock, the address, messages with undo, and `all` (the planner's items).
@@ -62,6 +65,8 @@ Touch targets are at least 40px, and nothing may scroll sideways at 320px.
 
 ## Traps
 
+- Verses of Arabic share lines, so never read the place back after the app itself has scrolled: it would creep up the page.
+- WebKit on Linux puts stacked Arabic marks at the wrong height in any font. That is one reason why verses are drawn as outlines.
 - A grid without `minmax(0, 1fr)` is stretched by one long line of text, and the whole page with it.
 - The book sheet opens inside the menu, so rules for the menu's own header need `.home > header`.
 - iPhones have web push only in the installed app, and show the permission question only straight from a tap: call `requestPermission` before any `await`.

@@ -1,0 +1,3 @@
+# Checked by a checksum, so their line endings must never change.
+public/quran/* -text
+test/quran-data.xml -text

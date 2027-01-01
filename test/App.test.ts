@@ -153,7 +153,7 @@ test('the main page is a menu of apps, with the planner and its day at a glance'
   addItem({ title: 'Call the bank', horizon: 'day', period: '2026-12-31', percent: 50 })
   addItem({ title: 'Read', horizon: 'day', period: '2026-12-31' })
   await open('')
-  expect(screen.getAllByRole('listitem')).toHaveLength(5)
+  expect(screen.getAllByRole('listitem')).toHaveLength(6)
   expect(href(/^Planner/)).toBe('#/today')
   screen.getByText('2 open today, 25% done')
   screen.getByText('Call the bank, Read')

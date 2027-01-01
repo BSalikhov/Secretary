@@ -1,5 +1,6 @@
 import '@fontsource-variable/commissioner/wght.css'
 import '@fontsource-variable/literata/opsz.css'
+import '@fontsource/amiri-quran/400.css'
 import './styles.css'
 import { createApp } from 'vue'
 import { startReminders } from './lib/reminders'

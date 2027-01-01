@@ -27,6 +27,7 @@ Nothing is half finished. **Waiting for:** the owner to confirm that reminders a
 - [x] Prayer reminders: when a prayer begins, and near its end if it is not marked; choice of prayers and minutes; a test button; steps for installing on iPhone
 - [x] Books: where you stopped and whether you read today, from the menu in two taps; pages, percent or audio time; notes and quotes, finish date, days with reading, a reading reminder
 - [x] Fantasy football: what to change in the FPL team before each deadline, with reasons and how sure; team, players, comparison, fixtures, how good the advice was, deadline reminders
+- [x] Quran: Arabic with the recitation rules (tajweed) in colour as in the printed mushaf the owner chose, Alouddin Mansur's Uzbek translation with notes, surahs and 30 parts, the place kept by itself, saved verses, a plan to finish
 - [x] Accounts for the family: invitation links, name and password, separate data, backups and reminders for each person; new password links and removal by the owner
 - [x] Glass design over a scene that follows the time of day; the sky can be chosen in Settings
 
@@ -34,6 +35,9 @@ Nothing is half finished. **Waiting for:** the owner to confirm that reminders a
 
 - [ ] "New version ready" message with an **Update now** button
 - [ ] Turn off the GitHub Pages copy once the owner has moved their plans to the Cloudflare address
+
+## Later ideas for the Quran, not asked for
+- Audio, a daily reminder, the Muslim Board's own translation if it gives permission
 
 ## Next apps
 
@@ -71,6 +75,10 @@ Each gets its own short design, agreed with the owner before building. These are
 | No link from books to goals, and no reading timer | Both add work or rules for little. Days shows books finished in the year |
 | Football advice from four plain parts, not a learned model | Each number can be explained. Tested on gameweeks 7 to 18: 4.6 points a player, 3.9 by form, 3.0 for a regular starter |
 | FPL's answers are cut down on the device | The free server has too little processor time. A packed answer is the size of a photo |
+| Alouddin Mansur's translation, in Cyrillic as published | The best known of those that may be republished. None is called official by a source; the Board's own were not found with permission. See `docs/quran-texts.md` |
+| The Quran's place and "read up to here" are two things | Opening Yasin on a Friday must not lose the place in Al-Baqarah |
+| Arabic verses are drawn as outlines, not as text | Only so can a small mark have its own colour, and look right in every browser |
+| Surah names in Russian are the meanings | That is how the source gives them |
 | A menu with only working apps | No "coming soon" tiles |
 
 Design and first plan of the planner: `docs/superpowers/`.

@@ -11,6 +11,9 @@ import PlannerApp from './PlannerApp.vue'
 import PlannerTile from './PlannerTile.vue'
 import PrayerApp from './PrayerApp.vue'
 import PrayerTile from './PrayerTile.vue'
+import QuranApp from './QuranApp.vue'
+import QuranTile from './QuranTile.vue'
+import QuranTileAction from './QuranTileAction.vue'
 
 export interface MiniApp {
   /** Where its tile leads. */
@@ -32,4 +35,5 @@ export const apps: MiniApp[] = [
   { href: '#/fasting', title: () => t.value.fasting.title, pages: ['fasting'], app: FastingApp, tile: FastingTile },
   { href: '#/books', title: () => t.value.books.title, pages: ['books'], app: BooksApp, tile: BookTile, action: BookTileAction },
   { href: '#/fantasy', title: () => t.value.fantasy.title, pages: ['fantasy'], app: FplApp, tile: FplTile },
+  { href: '#/quran', title: () => t.value.quran.title, pages: ['quran'], app: QuranApp, tile: QuranTile, action: QuranTileAction },
 ]

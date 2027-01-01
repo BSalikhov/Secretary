@@ -12,6 +12,9 @@
   /* Dials: what is left, the gaps in between, small marks */
   --track: rgb(44 56 124 / .2); --track-soft: rgb(44 56 124 / .1); --gap: #f3f5fe; --tick: #7680b4; --leaf: #93a1d4; --leaf-aim: #7686c4; --holy: #fbe0a6;
   --late: #6f86e0; --missed: #dc4f6d;
+  --rule-madd6: #8e1f63; --rule-madd5: #ce1c7e; --rule-madd246: #b84c00; --rule-madd2: #8a6400; --rule-ghunnah: #2d7b3d; --rule-silent: #716c69; --rule-heavy: #1b45ad; --rule-qalqalah: #0074ad;
+  /* A printed mushaf: its letters, medallions and the band over a surah */
+  --letters: #11131d; --gold: #b98d35; --gold-line: #6d4d10; --medal: #d9eefb; --band: #0f7f78; --band-line: #f0cf86;
   --blur: blur(22px) saturate(1.5);
   --display: 'Literata Variable', Georgia, serif;
   --dial-text: 8.5rem; --on-sky: #1a2150;
@@ -29,6 +32,9 @@
   --action: #f3f5ff; --on-action: #1b2458;
   --track: rgb(178 190 255 / .24); --track-soft: rgb(178 190 255 / .12); --gap: #2b3680; --tick: #8f9ce0; --leaf: #5765b4; --leaf-aim: #a9b6f2; --holy: #55609f;
   --late: #93a8ff; --missed: #f2728d;
+  --rule-madd6: #d79bff; --rule-madd5: #ff86c8; --rule-madd246: #ff9a4d; --rule-madd2: #eac24f; --rule-ghunnah: #6fd787; --rule-silent: #b0acb4; --rule-heavy: #8fb2ff; --rule-qalqalah: #5fd0ff;
+  /* A printed mushaf: its letters, medallions and the band over a surah */
+  --letters: #fff; --gold: #d3a94f; --gold-line: #3a2c0c; --medal: #2c3f8c; --band: #14666f; --band-line: #d3a94f;
   color-scheme: dark;
 }
 @media (prefers-reduced-transparency: reduce) { :root { --glass: var(--solid); --sheet: var(--solid); --surface: color-mix(in srgb, var(--solid), var(--ink) 7%); --blur: none; } }
@@ -717,3 +723,68 @@ nav.main > a[aria-current] .icon { stroke: var(--focus); }
 .more { display: flex; margin-top: 1rem; justify-content: space-between; align-items: center; min-height: 52px; text-decoration: none; font-weight: 600; } .more .icon { color: var(--muted); }
 @media (min-width: 60rem) { .today.full { grid-template-columns: minmax(0, 1fr) 24rem; } .week-sky .hub .plate { display: none; } .week-sky .hub { grid-template-columns: minmax(0, 1fr); } .week-sky .hub dl { display: grid; grid-template-columns: 1fr 1fr; gap: 0 1rem; } .hub dl div:last-child { text-align: right; } .hub dd { margin: 0; } .frame .lists section { max-width: 44rem; } }
 @media (max-width: 22rem) { .past .sure { display: none; } .hub { grid-template-columns: minmax(0, 7.5rem) minmax(8.25rem, 1fr); gap: .8rem; } .man svg { width: 40px; height: 40px; } .man b { font-size: .75rem; } }
+
+/* Quran. The rosette has a petal for each part. Around the verses nothing moves, shines or shows through. */
+.ar { font-family: 'Amiri Quran', 'Amiri', serif; direction: rtl; overflow-wrap: normal; }
+.shamsa { display: block; width: 100%; }
+.shamsa .petal { fill: var(--track); } .shamsa .aim .petal { fill: color-mix(in srgb, var(--leaf-aim) 70%, transparent); } .shamsa .read { fill: var(--turquoise); }
+.shamsa .now .petal { stroke: var(--saffron); stroke-width: 3; } .shamsa .bead { fill: var(--saffron); }
+.shamsa-dial .middle { inset: 26%; } .shamsa-dial b { font-size: 2.8rem; line-height: 1; }
+.apps li:has(> .stop) .shamsa { margin-bottom: -3.4rem; }
+a.button.stop { min-height: 54px; border-radius: 27px; } .page > a.stop { display: flex; }
+.now-book a { min-height: 40px; display: inline-grid; align-content: center; }
+.read-to { margin: 0; text-decoration: none; justify-content: space-between; gap: .5rem; padding-block: .5rem; line-height: 1.3; } .read-to .icon { flex: none; color: var(--muted); }
+.tabs button { flex: 1 1 0; min-height: 40px; padding: 0 .5rem; border-radius: 20px; background: none; color: inherit; font-weight: 400; outline-offset: -3px; } .tabs button:active { scale: 1; }
+.tabs [aria-selected=true] { background: var(--action); color: var(--on-action); font-weight: 600; }
+.look-up { position: relative; display: block; margin-bottom: .5rem; } .look-up .icon { position: absolute; left: .8rem; top: 11px; width: 22px; color: var(--muted); } .look-up input { padding-left: 2.6rem; border-radius: 22px; }
+.suras a { display: flex; align-items: center; gap: .85rem; min-height: 62px; padding: .35rem 0; border-bottom: 1px solid var(--line); text-decoration: none; outline-offset: -3px; } .suras li:last-child a { border: 0; }
+.suras b { font: 500 1.1rem/1.3 var(--display); } .suras .ar { flex: none; font-size: 1.35rem; line-height: 1.7; }
+.no { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--track-soft); font: 500 1rem/1 var(--display); font-variant-numeric: tabular-nums; } .no.whole { background: var(--turquoise); color: var(--night); } .no .icon { width: 20px; }
+.share { flex: none; }
+.sources p { margin-top: .6rem; color: var(--muted); font-size: .95rem; } .sources a { color: var(--focus); }
+.page.reader { background: var(--solid); -webkit-backdrop-filter: none; backdrop-filter: none; } .reader .list-link.list-link { display: grid !important; }
+.reader .heading { flex-wrap: nowrap; } .reader .heading > div { min-width: 0; } .reader .pager a { padding: 0; }
+.reader-bar { position: sticky; top: env(safe-area-inset-top); z-index: 1; display: flex; align-items: center; gap: .5rem; margin: .5rem -1.15rem 0; padding: .4rem 1.15rem; background: var(--solid); }
+/* On iPhones the page runs under the clock. */
+.reader-bar::before { content: ''; position: absolute; inset: auto 0 100%; height: env(safe-area-inset-top); background: inherit; clip-path: inset(0); }
+.reader-bar .tabs { flex: 1; margin: 0; } .reader-bar .size { flex: none; width: 48px; height: 48px; padding: 0; border-radius: 50%; background: var(--track-soft); color: inherit; }
+.tip { margin: .75rem 0 0; padding: .7rem 1rem; border-radius: 16px; background: var(--track-soft); font-size: .95rem; }
+.opening { margin-top: .75rem; text-align: center; font-size: calc(1.35rem + var(--step) * .15rem); line-height: 2.1; }
+.flow { margin-top: .5rem; text-align: center; font-size: calc(1.45rem + var(--step) * .22rem); line-height: 2.35; cursor: pointer; }
+/* A box of its own is never stretched or broken, so a pause sign stays over its word. */
+.stay { display: inline-block; white-space: nowrap; line-height: 1; }
+.sign { position: relative; display: inline-grid; vertical-align: middle; width: max(40px, 1.45em); height: max(40px, 1.45em); min-height: 0; margin: -.3em 0; padding: 0; background: none; color: var(--focus); font: inherit; line-height: 1; } .sign > * { grid-area: 1 / 1; place-self: center; }
+.sign svg { width: 1.3em; height: 1.43em; } .sign b { font: 400 .58em/1 'Amiri Quran', serif; color: var(--ink); translate: 0 -.17em; }
+.kept > .no.no { background: color-mix(in srgb, var(--turquoise) 45%, transparent); }
+.upto > .no.no { background: var(--saffron); color: var(--night); }
+.meanings { margin-top: .5rem; } .meanings li { display: flex; gap: .85rem; padding: .7rem 0; border-bottom: 1px solid var(--line); cursor: pointer; } .meanings li > div { min-width: 0; flex: 1; }
+.meanings .no { min-height: 0; padding: 0; margin-top: -.3rem; color: var(--ink); }
+.meaning, .other:not(.ar) { font: 400 calc(1rem + var(--step, 2) * .09rem)/1.6 var(--display); white-space: pre-line; }
+.mark { display: inline; min-height: 0; padding: .6rem .35rem; margin: -.6rem 0; border-radius: 6px; background: none; color: var(--focus); font: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.foot { margin-top: .6rem; padding: .7rem .9rem; border-radius: 14px; background: var(--track-soft); font-size: .95rem; white-space: pre-line; cursor: auto; }
+.ending { margin-top: 1.5rem; background: var(--track-soft); } .credit { margin-top: 1rem; font-size: .875rem; text-align: center; } .credit a { display: inline-grid; align-content: center; min-height: 40px; color: var(--muted); }
+.other { max-height: 46dvh; overflow: auto; } .other.ar { font-size: 1.7rem; line-height: 2.2; }
+.sizes { display: flex; align-items: center; gap: 1rem; padding: .5rem 0 1rem; } .sizes button { flex: none; width: 56px; height: 52px; padding: 0; } .steps-of { flex: 1; display: flex; gap: 5px; } .steps-of i { flex: 1; height: 8px; border-radius: 4px; background: var(--track); } .steps-of .on { background: var(--turquoise); }
+.sheet:has(.sizes)::backdrop { background: none; }
+.saved-verses li { display: flex; align-items: center; gap: .5rem; border-bottom: 1px solid var(--line); } .saved-verses a { flex: 1; min-width: 0; padding: .8rem 0; text-decoration: none; } .saved-verses b { font-weight: 600; } .saved-verses button { flex: none; width: 44px; }
+.quoted { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; color: var(--muted); } .quoted.ar { color: var(--ink); font-size: 1.35rem; line-height: 2; -webkit-line-clamp: 1; }
+.calculate small { margin: 0; } .own-days { margin-top: 1.25rem; } .own-days button { margin-top: .75rem; }
+@media (min-width: 60rem) { .sky .shamsa-dial { width: 17rem; } .shamsa-dial b { font-size: 3.2rem; } .page.reader { margin-top: 1rem; } .reader-bar { margin-inline: -1.9rem; padding-inline: 1.9rem; } .flow { text-align: justify; text-align-last: center; font-size: calc(1.7rem + var(--step) * .25rem); } }
+@media (max-width: 22rem) { .reader h1 { font-size: 1.45rem; } .reader-bar { margin-inline: -.9rem; padding-inline: .9rem; } }
+@media (max-height: 680px) and (max-width: 59.99rem) { .shamsa-dial { width: 10.5rem; } .shamsa-dial b { font-size: 2.1rem; } .shamsa-dial .middle { line-height: 1.1; } }
+.what-colours { display: flex; gap: .7rem; padding: 0; text-align: left; line-height: 1.25; width: 100%; margin-top: .5rem; min-height: 40px; background: none; color: var(--muted); font-weight: 500; font-size: .95rem; } .what-colours span { display: flex; gap: 3px; }
+.rule { width: 10px; height: 10px; border-radius: 50%; background: var(--r); } .rules li { display: flex; align-items: center; gap: .9rem; min-height: 46px; border-bottom: 1px solid var(--line); } .rules .rule { flex: none; width: 18px; height: 18px; }
+.label { color: var(--muted); font-size: .875rem; }
+/* Colours of the recitation rules. They follow the print's hues, and are readable in every sky. */
+.madd6 { --r: var(--rule-madd6); } .madd5 { --r: var(--rule-madd5); } .madd246 { --r: var(--rule-madd246); } .madd2 { --r: var(--rule-madd2); } .ghunnah { --r: var(--rule-ghunnah); } .silent { --r: var(--rule-silent); } .heavy { --r: var(--rule-heavy); } .qalqalah { --r: var(--rule-qalqalah); }
+/* Words are outlines. Their box is one letter high and stands on the line; what goes above and below it is still drawn. */
+.verse-words { color: var(--letters); } .word { display: inline-block; height: 1em; overflow: visible; vertical-align: baseline; fill: currentColor; } .word .on { fill: var(--r); }
+.said { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.sign .gold { fill: var(--gold); stroke: none; } .sign .line { fill: none; stroke: var(--gold-line); stroke-width: 1; } .sign .field { fill: var(--medal); stroke: var(--gold-line); stroke-width: 1; }
+.sign b.long { font-size: .46em; } .kept .sign .field { fill: var(--turquoise); } .upto .sign .field { fill: var(--saffron); } .kept .sign b, .upto .sign b { color: var(--night); }
+.band { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: .6rem; margin: 1.1rem 0 .5rem; padding: .5rem .6rem; border-radius: 20px; background: var(--band); box-shadow: inset 0 0 0 2px var(--band-line), inset 0 0 0 4px var(--band); overflow: hidden; }
+.band > svg { position: absolute; inset: 0; width: 100%; height: 100%; opacity: .5; } .band pattern path { fill: none; stroke: var(--band-line); stroke-width: 1; }
+.band > span { position: relative; } .roundel { display: grid; place-items: center; min-width: 42px; height: 42px; padding: 0 .3rem; border-radius: 21px; background: var(--band); box-shadow: inset 0 0 0 1.5px var(--band-line); color: #fff; font: 400 1.15rem/1 'Amiri Quran', serif; }
+.roundel b { font-weight: 400; translate: 0 -.17em; }
+.plaque { display: grid; justify-items: center; padding: .1rem 1rem .4rem; border-radius: 30px; background: var(--solid); box-shadow: 0 0 0 1.5px var(--band-line); text-align: center; } .plaque .ar { font-size: 1.55rem; line-height: 1.75; color: var(--letters); } .plaque small { line-height: 1.2; }
+.key-at-end { margin-top: 1.5rem; padding: .4rem 1rem; border-radius: 16px; border: 1.5px solid var(--band-line); } .key-at-end .rules { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); column-gap: 1.5rem; } .key-at-end li { min-height: 34px; border: 0; font-size: .9rem; line-height: 1.25; } .key-at-end .rule { width: 13px; height: 13px; }

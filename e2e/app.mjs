@@ -35,10 +35,10 @@ export async function device(date, { init, ...opts } = {}) {
   return page
 }
 export const go = (p, hash) => p.evaluate(h => { location.hash = h }, hash)
-export const shot = async (p, name) => {
+export const shot = async (p, name, fullPage = true) => {
   const wide = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth)
   assert.ok(wide <= 0, `${name} scrolls sideways by ${wide}px`)
-  if (shots) await p.screenshot({ path: join(shots, `${name}.png`), fullPage: true })
+  if (shots) await p.screenshot({ path: join(shots, `${name}.png`), fullPage })
 }
 export const add = async (p, label, text, area) => {
   const form = p.locator('form.add', { has: p.getByLabel(label, { exact: true }) })

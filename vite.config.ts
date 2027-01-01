@@ -22,7 +22,8 @@ export default defineConfig({
         { src: 'icon-maskable.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
       ],
     },
-    workbox: { importScripts: ['push.js'], globPatterns: ['**/*.{js,css,html,png,svg,woff2}'], navigateFallbackDenylist: [/^\/api\//] },
+    // The Quran's texts and word outlines are the .txt and .json files. They are large, so they are saved after the page has loaded.
+    workbox: { importScripts: ['push.js'], globPatterns: ['**/*.{js,css,html,png,svg,woff2,txt,json}'], maximumFileSizeToCacheInBytes: 4_000_000, navigateFallbackDenylist: [/^\/api\//] },
   })],
   server: { proxy: { '/api': 'http://localhost:8787' } },
   test: { include: ['test/**/*.test.ts'], setupFiles: 'test/setup.ts' },
