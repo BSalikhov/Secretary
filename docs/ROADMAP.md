@@ -5,7 +5,7 @@ Updated 1 January 2027. Tick things off here as they are finished.
 ## Now
 
 The app is live on Cloudflare with sync, deployed by GitHub Actions. The address is in the summary of the latest "Deploy to Cloudflare" run.
-Nothing is half finished. **Waiting for:** the owner to confirm that reminders arrive on their iPhone; real delivery through Apple could not be tested here. **Next:** not chosen yet.
+Fantasy football is designed on the branch `claude/fpl-design` and waits for the owner's approval. **Waiting for:** the owner to confirm that reminders arrive on their iPhone; real delivery through Apple could not be tested here. **Next:** not chosen yet.
 
 ## Done
 
