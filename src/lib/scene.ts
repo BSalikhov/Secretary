@@ -34,12 +34,12 @@ export function phaseOf(now: Date): Phase {
   if (ms < s.rise.getTime() + 1.5 * HOUR) return 'dawn'
   return ms < s.set.getTime() - 1.25 * HOUR ? 'day' : 'dusk'
 }
-/** Where the sun or the moon stands in the scene, in its units. To the right of the dome, as the greeting is on the left. */
+/** Where the sun or the moon stands in the scene, in its units. To the right of the summit, as the greeting is on the left. */
 export function sunAt(now: Date): { x: number; y: number; moon: boolean } {
   const s = sun(now), part = (now.getTime() - s.rise.getTime()) / (s.set.getTime() - s.rise.getTime())
   const moon = part < 0 || part > 1
   // At night the moon takes the same way, a little lower.
   const night = ((now.getTime() - s.set.getTime()) / HOUR + 24) % 24 / 13
   const p = Math.min(1, Math.max(0, moon ? night : part))
-  return { x: Math.round(700 + 170 * p), y: Math.round(330 - (moon ? 170 : 185) * Math.sin(Math.PI * p)), moon }
+  return { x: Math.round(770 + 130 * p), y: Math.round(330 - (moon ? 140 : 150) * Math.sin(Math.PI * p)), moon }
 }

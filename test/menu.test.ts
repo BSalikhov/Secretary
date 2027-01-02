@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { fireEvent, render, waitFor } from '@testing-library/vue'
-import { beforeEach, expect, test } from 'vitest'
+import { beforeEach, expect, test, vi } from 'vitest'
 import { inMenuOrder, moveInMenu } from '../src/lib/menu'
 import { getRecord, put } from '../src/lib/store'
 import App from '../src/ui/App.vue'
@@ -62,4 +62,32 @@ test('in a grid, a tile is dragged to the place nearest to it', async () => {
   expect(screen.getAllByRole('listitem')[1]!.style.translate).toBe('-300px 200px')
   await at('pointerup', 550, 110)
   await waitFor(() => expect(tiles()).toEqual(['#/today', '#/fasting', '#/prayer', '#/books', '#/quran']))
+})
+test('the menu shows as a list, compact or as icons, and this device remembers it', async () => {
+  addBook({ title: 'Sapiens', unit: 'page', total: 400, from: 10, state: 'reading' }, '2026-12-31')
+  const { container } = render(App)
+  const list = () => container.querySelector('.apps')!.className
+  const view = (name: string) => screen.getByRole<HTMLInputElement>('radio', { name })
+  const update = () => screen.queryByRole('button', { name: 'Update page' })
+  screen.getByRole('group', { name: 'How the menu looks' })
+  expect([view('List').checked, list(), !!update()]).toEqual([true, 'apps list', true])
+  await click('Compact', 'radio')
+  expect([view('Compact').checked, list(), !!update()]).toEqual([true, 'apps compact', false])
+  await click('Icons', 'radio')
+  expect([list(), !!update(), localStorage.getItem('secretary.menuView')]).toEqual(['apps icons', false, 'icons'])
+  // The order can be changed in every view.
+  await click('Edit')
+  grip('Fasting').focus()
+  await fireEvent.keyDown(grip('Fasting'), { key: 'ArrowLeft' })
+  await waitFor(() => expect(tiles().slice(0, 3)).toEqual(['#/today', '#/fasting', '#/prayer']))
+  await click('List', 'radio')
+  expect(list()).toBe('apps list editing')
+})
+test('a saved view that is not known falls back to the list', async () => {
+  localStorage.setItem('secretary.menuView', 'broken')
+  vi.resetModules()
+  expect((await import('../src/lib/menu')).menuView.value).toBe('list')
+  localStorage.setItem('secretary.menuView', 'compact')
+  vi.resetModules()
+  expect((await import('../src/lib/menu')).menuView.value).toBe('compact')
 })

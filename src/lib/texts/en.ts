@@ -78,6 +78,7 @@ export const en = {
   /** The label of the handle that sorts by hand. */
   /** Above the menu: shows the handles for sorting, and hides them. */
   menuEdit: 'Edit', menuDone: 'Done',
+  menuView: { title: 'How the menu looks', list: 'List', compact: 'Compact', icons: 'Icons' },
   reorder: (title: string, n: number, total: number) => `Reorder ${title}, ${n} of ${total}`,
   forGoal: (title: string) => `For ${title}`,
   byYear: (year: string) => `By ${year}`,

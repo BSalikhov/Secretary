@@ -105,6 +105,7 @@ export const ru: Texts = {
 
   editItem: title => `Изменить: ${title}`,
   menuEdit: 'Изменить', menuDone: 'Готово',
+  menuView: { title: 'Вид меню', list: 'Список', compact: 'Компактно', icons: 'Значки' },
   reorder: (title, n, total) => `Изменить порядок: ${title}, ${n} из ${total}`,
   forGoal: title => `Для цели: ${title}`,
   byYear: year => `К ${year} году`,

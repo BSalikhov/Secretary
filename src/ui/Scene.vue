@@ -21,7 +21,7 @@ const lit = computed(() => PRAYERS.map(p => { const m = markOf(keyOf('day', now.
 const LANTERNS = [[486, 512], [572, 470], [512, 412], [604, 366], [556, 306]] as const
 // Fixed, so that the sky is the same every night.
 const scatter = (n: number) => { const s = Math.sin(n) * 43758.5453; return s - Math.floor(s) }
-const stars = Array.from({ length: 120 }, (_, i) => ({ x: Math.round(scatter(i + 1) * 2400 - 600), y: Math.round(scatter(i * 3.7 + 9) * 340), r: i % 7 ? 1.1 : 2 }))
+const stars = Array.from({ length: 180 }, (_, i) => ({ x: Math.round(scatter(i + 1) * 3600 - 1200), y: Math.round(scatter(i * 3.7 + 9) * 340), r: i % 7 ? 1.1 : 2 }))
 /** Pines far away, and in front: place, foot, size. */
 const pines = [[40, 1], [96, .8], [150, 1.05], [236, .85], [292, 1], [352, .8], [410, .9], [806, .85], [862, 1], [924, .8], [980, 1.1], [1046, .85], [1110, 1], [1168, .8]] as const
 const front = [[300, 640, 1.9], [392, 618, 1.35], [470, 650, 1.7], [668, 628, 1.3], [872, 648, 1.9], [936, 622, 1.4]] as const
@@ -30,7 +30,7 @@ const PINE = 'M0-60 13-36H7L18-16H10L23 6H-23L-10-16H-18L-7-36H-13z'
 
 <template>
   <div class="scene" aria-hidden="true">
-    <svg viewBox="-600 0 2400 700" preserveAspectRatio="xMidYMax slice">
+    <svg viewBox="-1200 0 3600 700" preserveAspectRatio="xMidYMax slice">
       <radialGradient id="halo"><stop offset="0" stop-color="#ffd269" /><stop offset=".35" stop-color="#ffc95c" stop-opacity=".6" /><stop offset="1" stop-color="#ffc95c" stop-opacity="0" /></radialGradient>
       <g class="stars"><circle v-for="(s, i) in stars" :key="i" :cx="s.x" :cy="s.y" :r="s.r" /></g>
       <g :class="body.moon ? 'moon' : 'sun'" :transform="`translate(${body.x} ${body.y})`">
@@ -47,7 +47,7 @@ const PINE = 'M0-60 13-36H7L18-16H10L23 6H-23L-10-16H-18L-7-36H-13z'
         <path class="hill" d="M-1 548Q160 500 330 536T640 540 960 532 1201 548V700H-1z" />
       </g>
       <!-- The mountain: planes of light and shade, as if folded from paper -->
-      <g transform="translate(36 14)">
+      <g transform="translate(90 14)">
       <g class="mountain">
         <path class="mid" d="M300 560 372 430 420 372 452 388 500 300 536 264 600 158 648 232 690 268 742 356 786 340 838 430 912 560z" />
         <path class="light" d="M600 158 536 264 560 330 520 420 548 560H430L452 470 424 430 452 388 500 300 536 264z" />

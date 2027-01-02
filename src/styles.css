@@ -42,7 +42,7 @@
 
 /* The scene */
 html { background: var(--end); }
-.scene { --h: clamp(21rem, 47vh, 30rem); position: fixed; inset: 0; z-index: -1; overflow: hidden;
+.scene { --h: clamp(15.5rem, 35.5vh, 23rem); position: fixed; inset: 0; z-index: -1; overflow: hidden;
   /* Below the land, soft light for the glass to catch. */
   background: radial-gradient(70% 24% at 8% 68%, var(--blob), transparent), radial-gradient(75% 26% at 100% 82%, var(--blob-2), transparent), radial-gradient(60% 20% at 25% 100%, var(--blob), transparent),
     linear-gradient(var(--ground) calc(var(--h) * .84), var(--mid) calc(var(--h) + 10vh), var(--end)); }
@@ -568,15 +568,15 @@ button.bell { padding: 0; background: none; }
 
 /* Home: the menu of apps */
 .home { max-width: 70rem; margin: 0 auto; padding: calc(1.1rem + env(safe-area-inset-top)) .75rem calc(1.5rem + env(safe-area-inset-bottom)); }
-.home > header { display: flex; justify-content: space-between; align-items: flex-start; gap: .5rem; min-height: clamp(15.5rem, 36vh, 23rem); padding: 0 .5rem; color: var(--on-sky); }
+.home > header { display: flex; justify-content: space-between; align-items: flex-start; gap: .5rem; min-height: clamp(11.75rem, 27vh, 17.5rem); padding: 0 .5rem 3.6rem; color: var(--on-sky); }
 .home > header > div { flex: 1; min-width: 0; }
 .home > header p { margin-top: .2rem; font-weight: 500; }
 .home h1 { font-size: clamp(1.7rem, 8.4vw, 3.2rem); line-height: 1.08; text-wrap: balance; overflow-wrap: break-word; }
 .home h1 b { font-weight: 800; }
 .round { position: relative; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; color: var(--ink); background: var(--glass); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); border: 1px solid var(--edge); }
 .round .dot { top: 8px; left: auto; right: 8px; }
-/* It stands on the meadow, beside the cabin, so the tiles stay where they were. */
-.menu-edit { display: flex; margin: -3.4rem 0 .65rem; }
+/* It stands on the meadow, so the tiles stay where they were. The space between is for the lowest lanterns. */
+.menu-edit { display: flex; justify-content: space-between; gap: .5rem; margin: -3.4rem 0 .65rem; }
 .menu-edit button { background: var(--glass); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); border: 1px solid var(--edge); color: var(--ink); }
 .apps { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 21rem), 1fr)); gap: .75rem; }
 .apps li { position: relative; }
@@ -596,6 +596,20 @@ button.bell { padding: 0; background: none; }
 .apps li:has(> .stop) .fan { margin-bottom: -3.4rem; }
 .apps .name { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 .dial.bare { display: block; }
+.views { display: flex; margin: 0; padding: 3px; border: 1px solid var(--edge); border-radius: 26px; background: var(--glass); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); }
+.views label { position: relative; display: grid; place-items: center; width: 44px; min-height: 40px; border-radius: 20px; color: var(--ink); cursor: pointer; }
+.views input { position: absolute; opacity: 0; width: 1px; height: 1px; min-height: 0; padding: 0; }
+.views label:has(:checked) { background: var(--action); color: var(--on-action); } .views label:has(:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; }
+.views label:last-child .icon { stroke-width: 3.4; }
+/* Compact: two tiles in a row on a phone. Icons: three, like a phone's own screen. The list's details stay out. */
+.apps.compact { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; } .apps.icons { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .6rem; }
+.apps:is(.compact, .icons) a { grid-template-columns: minmax(0, 1fr); align-content: start; min-height: 0; border-radius: 24px; }
+.compact a { gap: .6rem; padding: .85rem .9rem .95rem; } .compact a > :first-child { width: 4.75rem; margin-inline: 0; }
+.compact h2 { font-size: 1.3rem; line-height: 1.15; } .compact p { font-size: .9rem; line-height: 1.3; } .compact .next { display: none; } .compact .name { -webkit-line-clamp: 1; }
+.icons a { gap: .45rem; justify-items: center; padding: .8rem .3rem .7rem; text-align: center; } .icons a > :first-child { width: 4.25rem; }
+.icons a > div:last-child { width: 100%; } .icons h2 { font: 600 clamp(.78rem, 3.5vw, .95rem)/1.2 'Commissioner Variable', system-ui, sans-serif; overflow-wrap: break-word; } .icons p { display: none; }
+.compact .grip { inset: 0 0 auto auto; height: 52px; border-radius: 0 24px 0 24px; } .icons .grip { inset: 0; width: 100%; border-radius: 24px; justify-content: flex-end; align-items: flex-start; padding: .35rem .15rem; } .icons .grip .icon { width: 20px; }
+@media (min-width: 40rem) { .menu-edit { justify-content: flex-start; } .apps.compact { grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr)); } .apps.icons { grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr)); } }
 .page:not(.content *) { margin-bottom: calc(1.5rem + env(safe-area-inset-bottom)); }
 
 /* Inside an app: tab bar on phones, sidebar on wide screens */
@@ -622,7 +636,7 @@ nav.main > a[aria-current] .icon { stroke: var(--focus); }
 @media (min-width: 60rem) {
   .shell:has(.frame) { --bar: 0px; }
   .frame { display: grid; grid-template-columns: 15rem minmax(0, 1fr); gap: 1rem; max-width: 84rem; margin: 0 auto; padding: 0 1rem; }
-  .scene { --h: clamp(24rem, 64vh, 42rem); }
+  .scene { --h: clamp(18rem, 44vh, 30rem); }
   nav.main { position: sticky; inset: 1rem auto auto; height: auto; max-height: calc(100vh - 2rem); margin-top: 1rem; border-radius: 28px; overflow-y: auto; align-self: start; display: flex; flex-direction: column; align-items: stretch; gap: 2px; padding: .9rem .75rem; }
   nav.main > a, .periods a { display: flex; align-items: center; justify-content: flex-start; gap: .75rem; height: 44px; padding: 0 .75rem; font-size: 1rem; }
   nav.main > a { border-radius: 16px; }
@@ -647,7 +661,7 @@ nav.main > a[aria-current] .icon { stroke: var(--focus); }
   .sky .book-dial { width: 17rem; }
   .book-dial b { font-size: 3.2rem; }
   .shell:has(.frame) .toast { left: 15rem; bottom: 1.25rem; }
-  .home > header { min-height: clamp(18rem, 51vh, 34rem); padding-top: 1rem; }
+  .home > header { min-height: clamp(13.5rem, 35vh, 24rem); padding-top: 1rem; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .sheet { animation: rise .25s cubic-bezier(.2, .8, .2, 1); }

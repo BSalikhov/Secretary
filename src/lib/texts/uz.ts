@@ -84,6 +84,7 @@ export const uz: Texts = {
 
   editItem: title => `Tahrirlaş: ${title}`,
   menuEdit: 'Tahrirlaş', menuDone: 'Tayyor',
+  menuView: { title: 'Menyu körinişi', list: 'Röyxat', compact: 'Ixçam', icons: 'Belgilar' },
   reorder: (title, n, total) => `Tartibini özgartiriş: ${title}, ${total} tadan ${n}-si`,
   forGoal: title => `Maqsad: ${title}`,
   byYear: year => `${year}-yilgaça`,

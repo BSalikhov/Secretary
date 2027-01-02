@@ -128,6 +128,10 @@ await run('fantasy', async () => {
     for (const h of ['', '/team', '/players', '/fixtures', '/record', '/reminder', '/start']) { await go(p, `/fantasy${h}`); await settle(p); await shot(p, `${code}-small-fantasy${h.replace('/', '-')}`); if (h !== '/record') await contrast(p, `${code} ${sky} ${h}`) }
     await go(p, '/fantasy'); await p.locator('.advice .open').first().tap(); await sheetShot(p, `${code}-small-fantasy-sheet`); await contrast(p, `${code} ${sky} sheet`)
     await go(p, '/'); await settle(p); await shot(p, `${code}-small-fantasy-tile`)
+    for (const [n, view] of [[1, 'compact'], [2, 'icons']]) {
+      await p.locator('.views label').nth(n).click(); await p.locator(`.apps.${view}`).waitFor(); await shot(p, `${code}-small-fantasy-${view}`)
+      assert.deepEqual(await p.evaluate(() => [...document.querySelectorAll('.apps h2')].filter(h => h.scrollWidth > h.clientWidth).map(h => h.textContent)), [], `names cut off in ${view}`)
+    }
   }))
   if (shots) console.log(`FPL was asked ${asked.length} times`)
 })

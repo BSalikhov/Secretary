@@ -17,6 +17,7 @@ Nothing is half finished. The Quran app was published on 2 January 2027. **Waiti
 - [x] Backup file, daily server backups (30 kept), sync between devices
 - [x] Menu of apps as the main page; a back arrow leads to it, and the phone bar has Goals instead of Home
 - [x] Sorting the apps in the menu: Edit shows a handle on each tile to drag, or with the arrow keys on it; the order syncs
+- [x] Three looks of the menu, chosen beside Edit: list, compact (two in a row on phones) and icons; each device keeps its own
 - [x] Sorting open plans by dragging a handle, or with the arrow keys on it; the order syncs
 - [x] Languages: English, Russian and Uzbek (the new Latin letters: ö, ğ, ş, ç), chosen in Settings
 - [x] Deploys to GitHub Pages (no sync) and Cloudflare (with sync)

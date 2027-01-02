@@ -1,3 +1,4 @@
+import { shallowRef } from 'vue'
 import { getState, put } from './store'
 
 const ID = 'menu'
@@ -12,4 +13,14 @@ export function moveInMenu(ids: string[], from: number, to: number) {
   const order = [...ids]
   order.splice(to, 0, ...order.splice(from, 1))
   put({ id: ID, type: 'menu', order })
+}
+
+export const MENU_VIEWS = ['list', 'compact', 'icons'] as const
+export type MenuView = typeof MENU_VIEWS[number]
+const KEY = 'secretary.menuView', saved = localStorage.getItem(KEY) as MenuView
+/** How the menu looks on this device: a phone and a laptop have different room. */
+export const menuView = shallowRef<MenuView>(MENU_VIEWS.includes(saved) ? saved : 'list')
+export function setMenuView(v: MenuView) {
+  menuView.value = v
+  try { localStorage.setItem(KEY, v) } catch { /* It lasts until the app is closed. */ }
 }

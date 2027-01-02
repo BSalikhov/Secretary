@@ -36,7 +36,7 @@ npm run e2e        # builds, then runs every scenario in e2e/ in Chromium, side 
   The device stretches the password (PBKDF2) and sends only the result; the server keeps a hash of it. Changing `proof()` or `loginOf()` would lock everyone out.
 - Signing out empties the device. Anything new that is kept in local storage for a person goes into `PERSONAL` in `src/lib/account.ts`.
 - The tables `records`, `backups` and `devices` are from before accounts. They were copied to the owner once and are only kept as a fallback.
-- To add an app: a component, a menu tile, and an entry in `src/ui/apps.ts`, with an optional `action`: a button on the tile. `ownerOnly` hides an app from everyone but the owner. The menu's order is the `menu` record; a new app comes last. Settings belong to the menu, not to an app.
+- To add an app: a component, a menu tile, and an entry in `src/ui/apps.ts`, with an optional `action`: a button on the tile. `ownerOnly` hides an app from everyone but the owner. The menu has three views (`menuView`, kept on the device); only the list shows `action` and a tile's `.next` line. The menu's order is the `menu` record; a new app comes last. Settings belong to the menu, not to an app.
 - Interface text lives in `src/lib/texts/{en,ru,uz}.ts`, never in a component. Use `t` from `src/lib/i18n.ts` (`t.value` in scripts).
   Add each text to all three as a whole phrase; `vue-tsc` fails if one is missing. Records keep keys, never translated words.
 - `src/lib/prayer.ts` holds prayer times (the `adhan` library) and marks. Times are shown in the place's time zone, not the device's. Isha lasts until the next day's Fajr.

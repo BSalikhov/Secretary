@@ -198,6 +198,21 @@ await run('planner', async () => {
       await go(p, h); await p.waitForTimeout(100); await shot(p, `${code}${h.replaceAll('/', '-')}`)
     }
     await p.getByRole('heading', { name: heading }).waitFor()
+    // The other two looks of the menu, and sorting in them
+    await go(p, '/')
+    for (const [n, view] of [[1, 'compact'], [2, 'icons']]) {
+      await p.locator('.views label').nth(n).click(); await p.locator(`.apps.${view}`).waitFor(); await shot(p, `${code}-menu-${view}`)
+      const over = await p.evaluate(() => [...document.querySelectorAll('.apps h2')].filter(h => h.scrollWidth > h.clientWidth).map(h => h.textContent))
+      assert.deepEqual(over, [], `names cut off in ${view}`)
+    }
+    await p.locator('.menu-edit button').click()
+    const first = p.locator('.apps li').first(), name = await first.innerText()
+    const from = await first.locator('.grip').boundingBox(), to = await p.locator('.apps li').nth(1).boundingBox()
+    await p.mouse.move(from.x + 20, from.y + 20); await p.mouse.down(); await p.mouse.move(to.x + 50, to.y + 30, { steps: 5 }); await p.mouse.up()
+    await p.waitForFunction(n => document.querySelectorAll('.apps li')[1].innerText === n, name)
+    await shot(p, `${code}-menu-icons-edit`)
+    await p.locator('.menu-edit button').click(); await p.reload(); await p.locator('.apps.icons').waitFor()
+    await p.locator('.views label').first().click()
     await go(p, '/today')
     await p.getByRole('button', { name: edit }).click()
     await p.waitForTimeout(300); await shot(p, `${code}-edit`)
