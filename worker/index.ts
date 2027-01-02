@@ -61,15 +61,19 @@ async function sync(req: Request, db: DB, user: string): Promise<Response> {
     return json({ error: 'Expected { since, changes } with at most 100 valid records' }, 400)
 
   const day = new Date().toISOString().slice(0, 10)
-  const before = await db.batch([
+  const [today, newest] = await db.batch([
+    db.prepare(`SELECT 1 FROM user_backups WHERE user = ?1 AND day = ?2 LIMIT 1`).bind(user, day),
+    db.prepare(`SELECT COALESCE(MAX(seq), 0) AS seq FROM user_records WHERE user = ?1`).bind(user),
+  ])
+  // Only once a day: looking for old backups reads every row of every backup, and D1 counts the rows read.
+  if (!today!.results.length) await db.batch([
     db.prepare(`INSERT INTO user_backups (user, day, id, data) SELECT user, ?2, id, data FROM user_records
       WHERE user = ?1 AND NOT EXISTS (SELECT 1 FROM user_backups WHERE user = ?1 AND day = ?2)`).bind(user, day),
     db.prepare(`DELETE FROM user_backups WHERE user = ?1 AND day NOT IN
       (SELECT DISTINCT day FROM user_backups WHERE user = ?1 ORDER BY day DESC LIMIT ${KEEP_BACKUPS})`).bind(user),
-    db.prepare(`SELECT COALESCE(MAX(seq), 0) AS seq FROM user_records WHERE user = ?1`).bind(user),
   ])
   // A device that is ahead of the database was synced with one that no longer exists.
-  const reset = since > before.at(-1)!.results[0].seq
+  const reset = since > newest!.results[0].seq
   const from = reset ? 0 : since
 
   const after = await db.batch([

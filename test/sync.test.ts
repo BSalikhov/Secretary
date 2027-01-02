@@ -41,6 +41,14 @@ test('snapshots the state before each day\'s first sync and keeps 30', async () 
   expect(records.find((r: any) => r.id === '1').title).toBe('day 31')
   expect((await call('/api/backups/2020-01-01')).status).toBe(404)
 })
+test('only the first sync of a day goes through the old backups, as D1 counts the rows read', async () => {
+  await sync(0, rec('1', 1))
+  await sync(0)
+  const run: string[] = [], prepare = env.DB.prepare
+  env.DB.prepare = sql => { run.push(sql); return prepare(sql) }
+  await sync(0, rec('1', 2))
+  expect(run.filter(sql => sql.includes('user_backups'))).toEqual([expect.stringMatching(/^SELECT 1 .* LIMIT 1$/)])
+})
 test('client: 250 records upload in batches, and again after the database is replaced', async () => {
   vi.stubGlobal('fetch', (p: string, init: RequestInit) => worker.fetch(new Request('https://x' + p, init), env))
   const { put, getState } = await import('../src/lib/store')
